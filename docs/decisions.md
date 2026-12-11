@@ -1,0 +1,32 @@
+# Decisions
+
+Owner decisions that span more than one repository, numbered `PLAT-DEC-NNN`. A decision that
+concerns one repository stays in that repository's own register; this page links to them and
+copies none. Rows 002 to 005 record rules the Owner had already approved in the project before this
+repository existed, with the date and the register where each was first written.
+
+| ID | Status | Decision | Rationale |
+| --- | --- | --- | --- |
+| PLAT-DEC-001 | Approved | Owner decision 2026-12-11: the platform has its own public repository, `forge-platform`, and site at <https://cesarcastrocuba.github.io/forge-platform/>. It holds the platform's home page, the products, the architecture, the library, the roadmap and this register, and no product code. The site is built like the forges' sites (CoreForge's docs-site generator with the DesignForge theme). The repository registry stays in CoreForge (`sdlc/repos.json`, `CF-DEC-006`): the site reads it at the CoreForge commit it pins. The hub stays the library of record; this site links to it and copies nothing from its catalog. | No page presented the platform as a whole: CoreForge's README introduced the family of forges and cross-repository rules lived only in each repository's register or in notes. Keeping the registry in CoreForge keeps the base free of a dependency on this repository, since the repository settings read it. |
+| PLAT-DEC-002 | Approved | Owner decision 2026-12-11, first recorded with CoreForge `CF-DEC-005` and DiagramForge `DG-DEC-001`: every extraction to a shared repository deletes the original in the forge it left; no copy is kept. The [extraction clean-up table](roadmap.md#extraction-clean-up) tracks each move until the copy is gone from `main`. | Two copies drift; one copy is the only way to know which one the products use. |
+| PLAT-DEC-003 | Approved | Rule of every repository's `AGENTS.md`: a repository installs another at a released commit and never imports a sibling checkout; released tags are never moved or deleted, and the hub's history and `toolkit-v*` tags are never rewritten because earlier pins install from them. | A pin to a commit gives reproducible builds; a moved tag would change what an old edition was built with. |
+| PLAT-DEC-004 | Approved | Owner decision 2026-12-11, first recorded as DesignForge `DF-DEC-003`: every site of the platform draws the same header and footer from DesignForge; a site's own pages, menus and footer lead are its only differences. | The forges' sites had drifted apart in their header and footer; one source keeps them the same. |
+| PLAT-DEC-005 | Approved | Owner decision 2026-12-10, first recorded in the SDLC baseline (CoreForge `CF-DEC-001`): every repository uses `<type>/<topic>` branches, Conventional Commit pull-request titles and squash merges, and runs CoreForge's SDLC baseline pinned to a release. | One way of working across every repository, checked by the same reusable workflows. |
+
+## Where each repository keeps its decisions
+
+| Repository | Register |
+| --- | --- |
+| CoreForge | [`CF-DEC`](https://github.com/cesarcastrocuba/coreforge/blob/main/docs/decisions.md) |
+| DesignForge | [`DF-DEC`](https://github.com/cesarcastrocuba/designforge/blob/main/docs/decisions.md) |
+| DiagramForge | [`DG-DEC`](https://github.com/cesarcastrocuba/diagramforge/blob/main/docs/decisions.md) |
+| HandbookForge | [`HF-DEC`](https://github.com/cesarcastrocuba/handbookforge/blob/main/docs/decisions.md) |
+| Handbook Hub | [`HUB-DEC`](https://github.com/cesarcastrocuba/handbooks-hub/blob/main/docs/decisions.md) |
+| DocForge | No register yet; its specifications under [`docs/specs/`](https://github.com/cesarcastrocuba/docforge/tree/main/docs/specs) |
+| Each handbook | Its own `DECISIONS.md` |
+
+## Recording a decision
+
+1. Add the proposal in a pull request with context, alternatives and consequences.
+2. Keep the status **Proposed** until the Owner confirms it.
+3. Do not rewrite an approved decision; supersede it with a new row that references the old ID.
