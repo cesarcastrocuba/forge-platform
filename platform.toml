@@ -7,6 +7,6 @@ handbookforge = "Handbooks: the toolkit, the standard profile and the book templ
 docforge = "Documents: architecture documents, CVs and slide decks written in Markdown and published as Word, PDF and PowerPoint, with the checks each document type needs."
 designforge = "The shared look: themes, design tokens, fonts, stylesheets, the common header and footer, and the DOCX and Typst references."
 diagramforge = "Diagrams: architecture diagrams written as YAML and drawn as SVG, PDF, PNG, draw.io, Mermaid, PlantUML and native Word and PowerPoint shapes."
-mediaforge = "Videos: chapter videos built from the books (in preparation in its own project)."
+mediaforge = "Videos: chapter videos built from the books (being built in its own project)."
 handbooks-hub = "The library: the catalog of approved book releases and the portal where readers find every handbook."
 handbooks-template = "The book template that a new handbook starts from, published from HandbookForge."
