@@ -6,6 +6,8 @@ here, so the lists never drift from the repositories they describe:
 - ``<!-- products -->``: the forges, the hub and the template, from CoreForge's repository
   registry (``sdlc/repos.json``) plus the one-line role of each in ``platform.toml``;
 - ``<!-- library -->``: the books and the case sites, from the same registry;
+- ``<!-- versions -->``: the stack each repository uses next to the registry's ``stack``, from the
+  results of ``scripts/collect_stack.py`` (``--stack``); without them the page says so;
 - a fenced ``diagram`` block: drawn by DiagramForge as an SVG data URL, so a page needs no
   extra files.
 
@@ -13,7 +15,7 @@ The registry is read from the CoreForge commit pinned in ``requirements-site.txt
 that installs the site generator), so one line decides which registry the site shows. CoreForge's
 docs-site generator then builds the site from ``build/pages`` (``site.toml``).
 
-    python scripts/build_pages.py [--registry repos.json] [--out build/pages]
+    python scripts/build_pages.py [--registry repos.json] [--stack build/stack.json] [--out build/pages]
 """
 
 from __future__ import annotations
@@ -102,6 +104,55 @@ def library_tables(registry: Mapping[str, Any]) -> str:
     return "\n".join(parts)
 
 
+def _versions(values: Sequence[str]) -> str:
+    return ", ".join(values) if values else "—"
+
+
+def versions_tables(results: Sequence[Mapping[str, Any]] | None, registry: Mapping[str, Any]) -> str:
+    """The registry's stack, then what each repository uses and where it differs."""
+
+    if not results:
+        return "> [!NOTE]\n> The versions were not collected for this build (`scripts/collect_stack.py`).\n"
+    stack = registry.get("stack", {})
+    python = stack.get("python", {})
+    lines = [
+        "| Expected | Value |",
+        "| --- | --- |",
+        f"| Lowest Python a package supports | {python.get('minimum', '—')} |",
+        f"| Python in CI | {python.get('ci', '—')} |",
+        f"| Quarto | {stack.get('quarto', '—')} |",
+        f"| Runner | {stack.get('runner', '—')} |",
+    ]
+    lines += [f"| `{name}` | {version} or later |" for name, version in sorted(stack.get("actions", {}).items())]
+    lines += [
+        "",
+        "| Repository | Package Python | CI Python | Quarto | Runner | Actions | Matches |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    differences = []
+    for result in results:
+        data = result.get("data", {})
+        found = data.get("found", {})
+        name = data.get("repo", "?")
+        problems = result.get("problems", [])
+        matches = "Yes" if result.get("ok", not problems) else f"[{len(problems)} differences](#{name})"
+        lines.append(
+            f"| {name} | {found.get('requires_python') or '—'} | {_versions(found.get('python', []))} "
+            f"| {_versions(found.get('quarto', []))} | {_versions(found.get('runners', []))} "
+            f"| {len(found.get('actions', {}))} | {matches} |"
+        )
+        if problems:
+            differences.append(f"### {name}\n")
+            for problem in problems:
+                where = f" (`{problem['file']}`)" if problem.get("file") else ""
+                differences.append(f"- {problem.get('message', problem.get('code', ''))}{where}")
+            differences.append("")
+    text = "\n".join(lines) + "\n"
+    if differences:
+        text += "\n## Differences\n\n" + "\n".join(differences)
+    return text
+
+
 def draw(source: str) -> str:
     """One DiagramForge YAML diagram as an ``<img>`` with an SVG data URL."""
 
@@ -119,8 +170,15 @@ def draw(source: str) -> str:
     )
 
 
-def render(text: str, registry: Mapping[str, Any], roles: Mapping[str, str]) -> str:
+def render(
+    text: str,
+    registry: Mapping[str, Any],
+    roles: Mapping[str, str],
+    stack: Sequence[Mapping[str, Any]] | None = None,
+) -> str:
     text = text.replace("<!-- products -->", products_table(registry, roles))
+    if "<!-- versions -->" in text:
+        text = text.replace("<!-- versions -->", versions_tables(stack, registry))
     text = text.replace("<!-- library -->", library_tables(registry))
     return _DIAGRAM.sub(lambda match: draw(match.group(1)), text)
 
@@ -138,7 +196,9 @@ def sources(root: Path) -> list[Path]:
     return [root / name for name in PAGES] + sorted((root / "docs").glob("*.md"))
 
 
-def build(root: Path, out: Path, registry: Mapping[str, Any]) -> list[Path]:
+def build(
+    root: Path, out: Path, registry: Mapping[str, Any], stack: Sequence[Mapping[str, Any]] | None = None
+) -> list[Path]:
     roles = tomllib.loads((root / "platform.toml").read_text(encoding="utf-8"))["roles"]
     problems = check_roles(registry, roles)
     if problems:
@@ -149,7 +209,7 @@ def build(root: Path, out: Path, registry: Mapping[str, Any]) -> list[Path]:
     for source in sources(root):
         target = out / source.relative_to(root)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(render(source.read_text(encoding="utf-8"), registry, roles), encoding="utf-8")
+        target.write_text(render(source.read_text(encoding="utf-8"), registry, roles, stack), encoding="utf-8")
         written.append(target)
     return written
 
@@ -157,14 +217,16 @@ def build(root: Path, out: Path, registry: Mapping[str, Any]) -> list[Path]:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--registry", type=Path, help="a repos.json (default: CoreForge's at the pinned commit)")
+    parser.add_argument("--stack", type=Path, help="the results of scripts/collect_stack.py, for the Versions page")
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "pages")
     args = parser.parse_args(argv)
     if args.registry:
         registry = json.loads(args.registry.read_text(encoding="utf-8"))
     else:
         registry = fetch_registry(coreforge_commit(ROOT / "requirements-site.txt"))
+    stack = json.loads(args.stack.read_text(encoding="utf-8")) if args.stack else None
     try:
-        written = build(ROOT, args.out, registry)
+        written = build(ROOT, args.out, registry, stack)
     except ValueError as exc:
         print(exc, file=sys.stderr)
         return 1

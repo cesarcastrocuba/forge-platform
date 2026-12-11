@@ -12,4 +12,6 @@ All notable changes to this repository are recorded here. The site is not versio
   fills the product and library lists from CoreForge's repository registry and draws the
   architecture diagram with DiagramForge.
 - `PLAT-DEC-001` to `PLAT-DEC-005` and the extraction clean-up table, moved from CoreForge.
+- The Versions page: the registry's shared stack and what each active repository uses, read with
+  CoreForge's stack check (`scripts/collect_stack.py`, CoreForge v0.10.0).
 - The CoreForge SDLC baseline: `hygiene` and `content` workflows, Dependabot, security policy.
