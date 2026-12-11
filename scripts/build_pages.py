@@ -108,12 +108,24 @@ def _versions(values: Sequence[str]) -> str:
     return ", ".join(values) if values else "—"
 
 
+def _pinned(entry: Any) -> str:
+    """A registry pin's version: ``{version, sha}`` since CoreForge 0.12.0, a bare string before."""
+
+    return str(entry.get("version", "—")) if isinstance(entry, Mapping) else str(entry)
+
+
+def _forges(found: Mapping[str, Sequence[str]]) -> str:
+    return "; ".join(f"{name} {_versions(versions)}" for name, versions in sorted(found.items())) or "—"
+
+
 def versions_tables(results: Sequence[Mapping[str, Any]] | None, registry: Mapping[str, Any]) -> str:
     """The registry's stack, then what each repository uses and where it differs."""
 
     if not results:
         return "> [!NOTE]\n> The versions were not collected for this build (`scripts/collect_stack.py`).\n"
-    stack = registry.get("stack", {})
+    # The stack the check compared against (CoreForge's registry on main, scripts/collect_stack.py),
+    # else the registry's.
+    stack = results[0].get("data", {}).get("expected") or registry.get("stack", {})
     python = stack.get("python", {})
     lines = [
         "| Expected | Value |",
@@ -121,13 +133,15 @@ def versions_tables(results: Sequence[Mapping[str, Any]] | None, registry: Mappi
         f"| Lowest Python a package supports | {python.get('minimum', '—')} |",
         f"| Python in CI | {python.get('ci', '—')} |",
         f"| Quarto | {stack.get('quarto', '—')} |",
+        f"| uv | {stack.get('uv', '—')} |",
         f"| Runner | {stack.get('runner', '—')} |",
     ]
-    lines += [f"| `{name}` | {version} or later |" for name, version in sorted(stack.get("actions", {}).items())]
+    lines += [f"| {name} | {_pinned(entry)} |" for name, entry in sorted(stack.get("forges", {}).items())]
+    lines += [f"| `{name}` | {_pinned(entry)} |" for name, entry in sorted(stack.get("actions", {}).items())]
     lines += [
         "",
-        "| Repository | Package Python | CI Python | Quarto | Runner | Actions | Matches |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| Repository | Package Python | CI Python | Quarto | uv | Runner | Forges | Actions | Matches |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     differences = []
     for result in results:
@@ -138,7 +152,8 @@ def versions_tables(results: Sequence[Mapping[str, Any]] | None, registry: Mappi
         matches = "Yes" if result.get("ok", not problems) else f"[{len(problems)} differences](#{name})"
         lines.append(
             f"| {name} | {found.get('requires_python') or '—'} | {_versions(found.get('python', []))} "
-            f"| {_versions(found.get('quarto', []))} | {_versions(found.get('runners', []))} "
+            f"| {_versions(found.get('quarto', []))} | {_versions(found.get('uv', []))} "
+            f"| {_versions(found.get('runners', []))} | {_forges(found.get('forges', {}))} "
             f"| {len(found.get('actions', {}))} | {matches} |"
         )
         if problems:
