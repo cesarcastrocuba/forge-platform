@@ -99,12 +99,19 @@ STACK = json.loads((ROOT / "tests" / "fixtures" / "stack.json").read_text(encodi
 
 def test_versions_show_the_expected_stack_and_each_repository() -> None:
     text = build_pages.versions_tables(STACK, REGISTRY)
-    assert "| Python in CI | 3.12 |" in text
-    assert "| `actions/checkout` | v7.0.1 or later |" in text
-    assert "| coreforge | >=3.11 | 3.11, 3.12 |" in text and "| Yes |" in text
-    assert "[9 differences](#docforge)" in text
-    assert "## Differences" in text and "### docforge" in text
-    assert "actions/checkout v4.4.0; the stack needs v7.0.1 or later" in text
+    assert "| Python in CI | 3.14 |" in text and "| uv | 0.13.14 |" in text
+    assert "| `actions/checkout` | v7.0.1 |" in text and "| handbookforge | v0.29.0 |" in text
+    assert "| coreforge | >=3.14 | 3.14 | — | — | ubuntu-24.04 | designforge v0.4.3 | 8 | Yes |" in text
+    assert "| coreforge v0.12.1; handbookforge v0.29.0 |" in text
+    assert "[9 differences](#forge-platform)" in text
+    assert "## Differences" in text and "### forge-platform" in text
+    assert "designforge v0.4.1; the stack says v0.4.3 (`requirements-theme.txt`)" in text
+
+
+def test_versions_read_a_registry_from_before_coreforge_0_12() -> None:
+    registry = {"stack": {"python": {"minimum": "3.11", "ci": "3.12"}, "actions": {"actions/checkout": "v7.0.1"}}}
+    text = build_pages.versions_tables([{"ok": True, "problems": [], "data": {"repo": "x", "found": {}}}], registry)
+    assert "| `actions/checkout` | v7.0.1 |" in text and "| x | — | — | — | — | — | — | 0 | Yes |" in text
 
 
 def test_versions_without_results_say_so() -> None:

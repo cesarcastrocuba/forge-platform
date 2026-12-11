@@ -15,3 +15,12 @@ All notable changes to this repository are recorded here. The site is not versio
 - The Versions page: the registry's shared stack and what each active repository uses, read with
   CoreForge's stack check (`scripts/collect_stack.py`, CoreForge v0.10.0).
 - The CoreForge SDLC baseline: `hygiene` and `content` workflows, Dependabot, security policy.
+
+### Changed
+
+- Shared stack (CoreForge `CF-DEC-008`, `CF-DEC-009`): Python 3.14, CoreForge v0.12.1 in every pin,
+  DesignForge v0.4.3; `CONTRIBUTING.md` carries the generated stack block that the hygiene check
+  verifies; Dependabot leaves forge pins to the alignment pull requests.
+- The Versions page reads CoreForge 0.12's registry (`{version, sha}` pins), adds uv and the forge
+  releases, and checks each repository exactly against the registry on CoreForge's `main`, as the
+  daily `stack-audit` does; fixtures refreshed from the live repositories.
