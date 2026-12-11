@@ -7,7 +7,7 @@ What the platform is building next, across repositories. Each forge's own plans 
 
 | Work | Repositories | State |
 | --- | --- | --- |
-| A link back to this site in the common header of every site | DesignForge, then each forge and the hub; books and case sites at their next edition | Planned |
+| A link back to this site in the header of every site (`PLAT-DEC-006`) | CoreForge PR 33 and DesignForge PR 14, then each forge, the hub and DocForge; books and case sites at their next edition | In progress |
 | One shared diagram renderer for the books, replacing their three copies of `scripts/render_diagrams.py` (DiagramForge phase D3) | DiagramForge, HandbookForge, the books | Planned |
 | The security trilogy: Security Architecture, Secure Software Delivery, Detection and Incident Response | Three new book repositories, on the next book template | Repositories created; indexes under review |
 | MediaForge: chapter videos built from the books | MediaForge, on CoreForge and DesignForge | Planned in its own project |
