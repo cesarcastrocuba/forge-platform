@@ -27,6 +27,7 @@ that span more than one repository. It holds no product code (`PLAT-DEC-001`).
   them apart.
 - [Library](docs/library.md): the handbooks and the case sites built with the forges.
 - [Roadmap](docs/roadmap.md): what is being built next.
+- [Versions](docs/versions.md): the shared technical stack and what each repository uses.
 - [Decisions](docs/decisions.md): the platform's own decisions and where each repository keeps
   its own.
 
