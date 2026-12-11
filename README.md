@@ -15,7 +15,7 @@ that span more than one repository. It holds no product code (`PLAT-DEC-001`).
 | --- | --- |
 | Read a handbook | The [Handbook Hub](https://cesarcastrocuba.github.io/handbooks-hub/), the library of every published book, or the [Library](docs/library.md) page |
 | Write a handbook | [HandbookForge](https://cesarcastrocuba.github.io/handbookforge/): the toolkit, the profile and the book template |
-| Write an architecture document, a CV or a slide deck | [DocForge](https://cesarcastrocuba.github.io/docforge/) and its worked [case sites](docs/library.md#case-sites) |
+| Write an architecture document, a CV or a slide deck | [DocForge](https://cesarcastrocuba.github.io/docforge/) and its worked [case sites](docs/library.md) |
 | Draw an architecture diagram | [DiagramForge](https://cesarcastrocuba.github.io/diagramforge/) |
 | Reuse the look of these sites | [DesignForge](https://cesarcastrocuba.github.io/designforge/) |
 | Set up a repository the way all of these are run | [CoreForge](https://cesarcastrocuba.github.io/coreforge/) and its SDLC baseline |
