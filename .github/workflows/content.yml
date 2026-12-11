@@ -1,0 +1,35 @@
+name: content
+
+# The content tier of the SDLC baseline: Markdown lint, links and a preview build of the site whose
+# links are checked offline. Source: https://github.com/cesarcastrocuba/coreforge/blob/main/sdlc/README.md
+# Dependabot keeps the pinned commit current. The weekly run (Monday 06:17 UTC) also checks
+# external URLs.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: content-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  content:
+    permissions:
+      contents: read
+    uses: cesarcastrocuba/coreforge/.github/workflows/reusable-content.yml@0ea76526b67eb123cc4478b9249100c157ebcb29 # v0.8.0
+    with:
+      enforce: true
+      external-links: ${{ github.event_name == 'schedule' }}
+      html-dir: site
+      build-command: |
+        python -m pip install --upgrade pip
+        python -m pip install -r requirements-site.txt
+        python -m pip install --no-deps -r requirements-theme.txt
+        make site OUT="$PREVIEW_DIR/site"

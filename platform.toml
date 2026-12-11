@@ -1,0 +1,12 @@
+# One line per product of the platform: what it does, shown on the Products page
+# (scripts/build_pages.py). Names are repositories of CoreForge's registry (sdlc/repos.json) of
+# kind forge, hub or template; the build fails when one is missing or unknown.
+[roles]
+coreforge = "The common base: the SDLC baseline every repository runs and the shared `coreforge` package (results, doctor, build info, site helpers, the docs-site generator, the repository registry)."
+handbookforge = "Handbooks: the toolkit, the standard profile and the book template that build each book's site, PDF and Word editions."
+docforge = "Documents: architecture documents, CVs and slide decks written in Markdown and published as Word, PDF and PowerPoint, with the checks each document type needs."
+designforge = "The shared look: themes, design tokens, fonts, stylesheets, the common header and footer, and the DOCX and Typst references."
+diagramforge = "Diagrams: architecture diagrams written as YAML and drawn as SVG, PDF, PNG, draw.io, Mermaid, PlantUML and native Word and PowerPoint shapes."
+mediaforge = "Videos: chapter videos built from the books (being built in its own project)."
+handbooks-hub = "The library: the catalog of approved book releases and the portal where readers find every handbook."
+handbooks-template = "The book template that a new handbook starts from, published from HandbookForge."

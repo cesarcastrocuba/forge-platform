@@ -1,0 +1,69 @@
+# The Forge Platform site, built by CoreForge's docs-site generator with the DesignForge site theme
+# (.github/workflows/pages.yml). build/pages is written by scripts/build_pages.py, which fills the
+# product and library lists from CoreForge's registry and draws the architecture diagram.
+title = "Forge Platform"
+description = "The home of the forges: what CoreForge, DesignForge, DiagramForge, HandbookForge, DocForge and MediaForge do, how they fit together, and the handbooks and case sites built with them."
+url = "https://cesarcastrocuba.github.io/forge-platform/"
+repository = "https://github.com/cesarcastrocuba/forge-platform"
+lead = "Forge Platform · the home of the forges"
+footer = "Content: CC BY-SA 4.0 · Code: MIT License"
+
+[[pages]]
+source = "build/pages/README.md"
+title = "Home"
+icon = "house"
+
+[[pages]]
+source = "build/pages/docs/products.md"
+output = "products.html"
+title = "Products"
+icon = "box-seam"
+
+[[pages]]
+source = "build/pages/docs/architecture.md"
+output = "architecture.html"
+title = "Architecture"
+icon = "diagram-3"
+
+[[pages]]
+source = "build/pages/docs/library.md"
+output = "library.html"
+title = "Library"
+icon = "collection"
+
+[[pages]]
+source = "build/pages/docs/roadmap.md"
+output = "roadmap.html"
+title = "Roadmap"
+icon = "signpost-split"
+
+[[pages]]
+source = "build/pages/docs/decisions.md"
+output = "decisions.html"
+title = "Decisions"
+menu = "Project"
+icon = "journal-text"
+
+[[pages]]
+source = "build/pages/STATUS.md"
+output = "status.html"
+title = "Status"
+menu = "Project"
+
+[[pages]]
+source = "build/pages/CHANGELOG.md"
+output = "changelog.html"
+title = "Changelog"
+menu = "Project"
+
+[[pages]]
+source = "build/pages/CONTRIBUTING.md"
+output = "contributing.html"
+title = "Contributing"
+menu = "Project"
+
+[[pages]]
+source = "build/pages/SECURITY.md"
+output = "security.html"
+title = "Security"
+menu = "Project"
