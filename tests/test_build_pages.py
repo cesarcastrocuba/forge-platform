@@ -92,3 +92,25 @@ def test_relative_links_point_to_site_pages() -> None:
             if "://" in target:
                 continue
             assert (source.parent / target).resolve() in pages, f"{source.name}: {target}"
+
+
+STACK = json.loads((ROOT / "tests" / "fixtures" / "stack.json").read_text(encoding="utf-8"))
+
+
+def test_versions_show_the_expected_stack_and_each_repository() -> None:
+    text = build_pages.versions_tables(STACK, REGISTRY)
+    assert "| Python in CI | 3.12 |" in text
+    assert "| `actions/checkout` | v7.0.1 or later |" in text
+    assert "| coreforge | >=3.11 | 3.11, 3.12 |" in text and "| Yes |" in text
+    assert "[9 differences](#docforge)" in text
+    assert "## Differences" in text and "### docforge" in text
+    assert "actions/checkout v4.4.0; the stack needs v7.0.1 or later" in text
+
+
+def test_versions_without_results_say_so() -> None:
+    assert "were not collected" in build_pages.versions_tables(None, REGISTRY)
+
+
+def test_the_versions_marker_is_filled_only_on_its_page() -> None:
+    page = build_pages.render("<!-- versions -->", REGISTRY, ROLES, STACK)
+    assert "| Repository | Package Python |" in page

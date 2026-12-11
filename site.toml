@@ -38,6 +38,13 @@ title = "Roadmap"
 icon = "signpost-split"
 
 [[pages]]
+source = "build/pages/docs/versions.md"
+output = "versions.html"
+title = "Versions"
+menu = "Project"
+icon = "list-check"
+
+[[pages]]
 source = "build/pages/docs/decisions.md"
 output = "decisions.html"
 title = "Decisions"

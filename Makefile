@@ -1,4 +1,4 @@
-.PHONY: check full pages site
+.PHONY: check full stack pages site
 
 PYTHON ?= python
 OUT ?= _site
@@ -8,9 +8,13 @@ check:
 	$(PYTHON) -m ruff check scripts tests
 	$(PYTHON) -m pytest -q
 
+# The stack of every active repository, from shallow clones (needs the network).
+stack:
+	$(PYTHON) scripts/collect_stack.py
+
 # The pages, filled from CoreForge's registry at the pinned commit (needs the network).
-pages:
-	$(PYTHON) scripts/build_pages.py
+pages: stack
+	$(PYTHON) scripts/build_pages.py --stack build/stack.json
 
 # The whole site: pages, the DesignForge theme and CoreForge's docs-site generator.
 site: pages
