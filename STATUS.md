@@ -17,5 +17,4 @@
 
 ## Next actions
 
-- Every book and case site shows the Forge Platform header link (`PLAT-DEC-006`) at its next
-  edition or release.
+- None open across repositories beyond the [Roadmap](docs/roadmap.md)'s Next table.
