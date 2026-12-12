@@ -8,7 +8,7 @@ What the platform is building next, across repositories. Each forge's own plans 
 | Work | Repositories | State |
 | --- | --- | --- |
 | A link back to this site in the header of every site (`PLAT-DEC-006`) | CoreForge PR 33 and DesignForge PR 14, then each forge, the hub and DocForge; books and case sites at their next edition | In progress |
-| One shared diagram renderer for the books, replacing their three copies of `scripts/render_diagrams.py` (DiagramForge phase D3) | DiagramForge, HandbookForge, the books | Planned |
+| One shared diagram renderer for the books, replacing their three copies of `scripts/render_diagrams.py` (DiagramForge phase D3) | DiagramForge, HandbookForge, the books | Done (2026-12-12): DiagramForge `0.2.0` `diagramforge.graphviz` (transparent style for new books), HandbookForge `0.30.0` `handbookforge diagrams` and the `diagrams` check step |
 | The security trilogy: Security Architecture, Secure Software Delivery, Detection and Incident Response | Three new book repositories, on the next book template | Repositories created; indexes under review |
 | MediaForge: chapter videos built from the books | MediaForge, on CoreForge and DesignForge | Planned in its own project |
 | Spanish editions of the handbooks | HandbookForge, the hub, the books | Proposed |
@@ -27,6 +27,6 @@ closed only when the copy is gone from `main` and the forge pins the released pa
 | DocForge look and web duplicates: copied fonts, `llms_txt`, `contrast_ratio`, the web look taken from HandbookForge | DesignForge `0.2.0` and CoreForge `0.7.0` | DocForge PR 54 | Done (2026-12-11) |
 | DesignForge's own `contrast_ratio` | CoreForge `0.7.0` | DesignForge PR 5 | Done (2026-12-11) |
 | Handbook site chrome that DocForge borrowed from HandbookForge | DesignForge `0.3.0` `sitechrome` | HandbookForge PR 26; DocForge PR 55 | Done (2026-12-11) |
-| The books' three `scripts/render_diagrams.py` copies | One shared renderer (DiagramForge phase D3) | One PR per book | Pending |
+| The books' three `scripts/render_diagrams.py` copies | DiagramForge `0.2.0` through HandbookForge `0.30.0` | SA PR 73, SW PR 72, EA PR 56 | Done (2026-12-12) |
 
 This table moved here from CoreForge's `STATUS.md` on 2026-12-11; it is kept here from now on.
