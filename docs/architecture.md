@@ -22,21 +22,23 @@ dependencies:
   - {from: books, to: handbookforge}
   - {from: cases, to: docforge}
   - {from: handbookforge, to: designforge}
+  - {from: handbookforge, to: diagramforge}
   - {from: docforge, to: designforge}
   - {from: docforge, to: diagramforge}
   - {from: mediaforge, to: designforge}
   - {from: designforge, to: coreforge}
 ```
 
-Every repository also runs CoreForge's SDLC baseline, and HandbookForge and DocForge pin the
-`coreforge` package directly; those lines are left out of the drawing to keep it readable.
+Every repository also runs CoreForge's SDLC baseline, and HandbookForge, DocForge and DesignForge
+use the `coreforge` package directly (DiagramForge does not); those lines are left out of the drawing to keep
+it readable.
 
 ## The layers
 
 | Layer | Repositories | Owns |
 | --- | --- | --- |
-| Base | CoreForge | The SDLC baseline (reusable workflows, repository settings, rulesets), the repository registry, the forge contract and the stdlib-only `coreforge` package: results and exit codes, `doctor`, build info and checksums, CI reports, release and pin checks, static-site helpers and the docs-site generator. |
-| Look and diagrams | DesignForge, DiagramForge | DesignForge: themes, tokens, fonts, stylesheets, the common header and footer and the DOCX and Typst references. DiagramForge: the YAML diagram model, its layout and every output format. |
+| Base | CoreForge | The SDLC baseline (reusable workflows, including the Pages workflow, repository settings, rulesets), the repository registry, the forge contract and the `coreforge` package: results and exit codes, `doctor`, build info, checksums and reproducible archives, CI reports, release, pin and stack checks, static-site helpers and the deployed-site check, documentation currency, the docs-site generator and, as the optional `evidence` extra, page screenshots and pixel comparison. |
+| Look and diagrams | DesignForge, DiagramForge | DesignForge: themes, tokens, fonts, stylesheets, the Quarto theme staging (`designforge.quarto`), the common header and footer, social cards, Word font embedding and the DOCX and Typst references. DiagramForge: the YAML diagram model, its layout, every output format, the document key palette, the books' Graphviz renderer and its own `diagramforge` command. |
 | Products | HandbookForge, DocForge, MediaForge | The product logic: book profiles, cross-references and editions; document types and their checks; video pipelines. |
 | Library and examples | Handbook Hub, the handbooks, the case sites, the book template | The content: each book owns its manuscript, each case site its documents, and the hub the catalog of approved releases. |
 
