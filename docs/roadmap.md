@@ -39,7 +39,7 @@ closed only when the copy is gone from `main` and the forge pins the released pa
 | DiagramForge commands inside DocForge (render, check, import, compare, icons) | DiagramForge `0.3.0` `diagramforge` command (`DG-DEC-003`) | DocForge `0.8.0` (its `docforge diagram` stays as a thin wrapper) | Done (2026-12-12) |
 | Solutions Architecture `generate_catalogs.py` (generated appendices) | HandbookForge `0.34.0` `handbookforge catalogs` (`HF-DEC-008`, opt-in `catalogs.yaml`) | SA book (`DEC-047`); other books opt in at their next edition | Done for SA (2026-12-12) |
 | HandbookForge `doc_currency`, book SEO head and sitemap code, three social-card drawings | CoreForge `0.16.0` `coreforge.currency`, `coreforge.site.set_head_tags`; DesignForge `0.8.0` `designforge.social.typst_card` | HandbookForge `0.34.0` | Done (2026-12-12) |
-| Screenshot and pixel-compare scripts (HandbookForge previews, DocForge brand parity) | CoreForge `0.16.0` `coreforge.evidence` (extra `evidence`) | HandbookForge `0.34.0`; DocForge PR 70; DiagramForge keeps its own `compare` (CoreForge `CF-DEC-010`) | HandbookForge done; DocForge in review |
+| Screenshot and pixel-compare scripts (HandbookForge previews, DocForge brand parity) | CoreForge `0.16.0` `coreforge.evidence` (extra `evidence`) | HandbookForge `0.34.0`; DocForge PR 70 (unreleased); DiagramForge keeps its own `compare` (CoreForge `CF-DEC-010`) | Done (2026-12-12) |
 
 This table moved here from CoreForge's `STATUS.md` on 2026-12-11; it is kept here from now on. The
 rows dated 2026-12-12 are the three waves of the second extraction plan.

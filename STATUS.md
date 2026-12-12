@@ -19,5 +19,3 @@
 
 - Every book and case site shows the Forge Platform header link (`PLAT-DEC-006`) at its next
   edition or release.
-- Close the last extraction row: DocForge's brand parity check on `coreforge.evidence`
-  (DocForge PR 70).
