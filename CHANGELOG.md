@@ -18,6 +18,8 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Changed
 
+- The `pages` workflow calls CoreForge's `reusable-pages.yml` v0.14.0 (build, deploy from main, then `site-check` of the deployed pages).
+- Pins CoreForge v0.14.0 (`52c4c12`) and DesignForge v0.6.0 (`47f8503`) where used; the CONTRIBUTING stack table is regenerated.
 - Shared stack (CoreForge `CF-DEC-008`, `CF-DEC-009`): Python 3.14, CoreForge v0.12.1 in every pin,
   DesignForge v0.4.3; `CONTRIBUTING.md` carries the generated stack block that the hygiene check
   verifies; Dependabot leaves forge pins to the alignment pull requests.
