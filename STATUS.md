@@ -1,12 +1,12 @@
 # Status
 
-**Updated:** 2026-12-12
+**Updated:** 2026-12-13
 
 ## Current state
 
 - The site is published at <https://cesarcastrocuba.github.io/forge-platform/> by the `pages`
   workflow, which calls CoreForge's `reusable-pages.yml`. Pages: home, products, architecture,
-  library, versions, roadmap and decisions (`PLAT-DEC-001` to `PLAT-DEC-006`).
+  library, testing, versions, roadmap and decisions (`PLAT-DEC-001` to `PLAT-DEC-007`).
 - The Products and Library pages come from CoreForge's repository registry, where this repository
   is registered with the `platform` kind; the Versions page comes from CoreForge's stack check of
   every active repository.
@@ -17,4 +17,5 @@
 
 ## Next actions
 
-- None open across repositories beyond the [Roadmap](docs/roadmap.md)'s Next table.
+- Roll out the testing strategy (`PLAT-DEC-007`) in the phases of the [Testing](docs/testing.md)
+  page; other work is in the [Roadmap](docs/roadmap.md)'s Next table.

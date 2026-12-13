@@ -25,6 +25,8 @@ that span more than one repository. It holds no product code (`PLAT-DEC-001`).
 - [Products](docs/products.md): every forge, the hub and the template, with links to their sites.
 - [Architecture](docs/architecture.md): the layers, who depends on whom, and the rules that keep
   them apart.
+- [Testing](docs/testing.md): the test types every repository runs, coverage, static analysis
+  and security tests.
 - [Library](docs/library.md): the handbooks and the case sites built with the forges.
 - [Roadmap](docs/roadmap.md): what is being built next.
 - [Versions](docs/versions.md): the shared technical stack and what each repository uses.
