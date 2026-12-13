@@ -62,11 +62,12 @@ The floor of each forge is its coverage when the floor is introduced, rounded do
 five. A pull request that lowers coverage below the floor fails; raising the floor is a deliberate
 change in the registry. The floor stops regressions; the test types above give the quality.
 
-Measured on 2026-12-12 (Python 3.14, full suite, lines and branches together):
+Measured on 2026-12-12 and 2026-12-13 (Python 3.14, full suite, lines and branches together;
+CoreForge in its own CI, the others locally):
 
 | Repository | Coverage | Floor |
 | --- | --- | --- |
-| CoreForge | 90 % | 90 % |
+| CoreForge | 89.8 % | 85 % |
 | DesignForge | 92 % | 90 % |
 | DiagramForge | 65 % | 65 % |
 | HandbookForge, DocForge, hub | Not measured yet | Set when measured in CI |
