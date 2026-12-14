@@ -9,6 +9,34 @@ audit catches what goes stale because of a release somewhere else.
 The checks live in CoreForge (`CF-DEC-012`) and run in every repository through the common tier
 of the SDLC baseline. They are being rolled out in phases (see [Rollout](#rollout)).
 
+<p class="fp-eyebrow">How it works</p>
+
+## Every fact has an owner
+
+```diagram
+type: dataflow
+title: "Documentation checked against its owners"
+elements:
+  - {id: author, kind: external, label: Author, at: [1, 0]}
+  - {id: docs, kind: store, label: "D1 README, STATUS, guides", at: [1, 1]}
+  - {id: check, kind: process, label: "1. Documentation job", at: [1, 2]}
+  - {id: audit, kind: process, label: "2. Daily audit", at: [2, 2]}
+  - {id: issue, kind: external, label: "Issue per repository", at: [2, 3]}
+  - {id: pr, kind: external, label: "Pull request", at: [1, 3]}
+  - {id: registry, kind: store, label: "D2 CoreForge registry", at: [0, 1]}
+  - {id: cli, kind: store, label: "D3 CLIs and other repositories", at: [0, 2]}
+relations:
+  - {from: author, to: docs, label: writes}
+  - {from: docs, to: check, label: "blocks, versions, commands, links"}
+  - {from: registry, to: check, label: versions and links}
+  - {from: cli, to: check, label: "--help and paths"}
+  - {from: check, to: pr, label: findings}
+  - {from: docs, to: audit, label: "every morning"}
+  - {from: audit, to: issue, label: "open, update, close"}
+```
+
+<p class="fp-eyebrow">The checks</p>
+
 ## What is checked
 
 | Check | What it compares | Owner of the fact | Command |
@@ -50,6 +78,8 @@ Docs: not needed because the change only renames a private helper
 When a pull request changes code (sources, scripts, workflows, `pyproject.toml`, lock or
 requirements files) and no documentation, the Documentation job asks for the second form. Tests,
 documents and Dependabot pull requests are exempt.
+
+<p class="fp-eyebrow">Every morning</p>
 
 ## Daily audit
 
