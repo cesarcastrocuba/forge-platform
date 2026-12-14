@@ -36,7 +36,7 @@ icon = "shield-check"
 source = "build/pages/docs/documentation.md"
 output = "documentation.html"
 title = "Documentation"
-icon = "journal-check"
+icon = "file-earmark-text"
 
 [[pages]]
 source = "build/pages/docs/library.md"
