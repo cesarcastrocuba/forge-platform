@@ -11,7 +11,7 @@
 - Every figure is generated at build: products, layers, tiers and books from CoreForge's repository
   registry (this repository has the `platform` kind), series order and editions from the hub's
   catalog, the Versions page from CoreForge's stack check of every active repository.
-- Pins: CoreForge `v0.16.0`, DesignForge `v0.8.0` (theme) and DiagramForge `v0.3.0` (architecture
+- Pins: CoreForge `v0.17.0`, DesignForge `v0.8.0` (theme) and DiagramForge `v0.3.0` (architecture
   diagram), as in the generated stack block of `CONTRIBUTING.md`.
 - CoreForge's extraction clean-up table lives on the [Roadmap](docs/roadmap.md); it records the
   three extraction waves of 2026-12-12.
