@@ -1,0 +1,99 @@
+{
+ "diagram": {
+  "classic": {
+   "person": {
+    "fill": "#1D2A2C",
+    "text": "#FFFFFF"
+   },
+   "system": {
+    "fill": "#0B5D5F",
+    "text": "#FFFFFF"
+   },
+   "container": {
+    "fill": "#17777A",
+    "text": "#FFFFFF"
+   },
+   "component": {
+    "fill": "#CFE6E3",
+    "text": "#0B3B3C"
+   },
+   "database": {
+    "fill": "#9A5B1E",
+    "text": "#FFFFFF"
+   },
+   "queue": {
+    "fill": "#9A5B1E",
+    "text": "#FFFFFF"
+   },
+   "external": {
+    "fill": "#7A8487",
+    "text": "#FFFFFF"
+   },
+   "boundary": {
+    "fill": "none",
+    "stroke": "#0B5D5F",
+    "text": "#0B5D5F"
+   },
+   "relation": {
+    "stroke": "#55666A",
+    "text": "#1D2A2C"
+   },
+   "line_accent": {
+    "stroke": "#0B5D5F"
+   }
+  },
+  "dataflow": {
+   "external": {
+    "fill": "#FFFDF8",
+    "stroke": "#55666A",
+    "text": "#1D2A2C"
+   },
+   "process": {
+    "fill": "#0B5D5F",
+    "stroke": "#0B5D5F",
+    "text": "#FFFFFF"
+   },
+   "store": {
+    "fill": "none",
+    "stroke": "#9A5B1E",
+    "text": "#1D2A2C"
+   },
+   "trust": {
+    "stroke": "#9A5B1E"
+   }
+  },
+  "swimlane": {
+   "start": {
+    "fill": "#FFFDF8",
+    "stroke": "#1D2A2C",
+    "text": "#1D2A2C"
+   },
+   "end": {
+    "fill": "#FFFDF8",
+    "stroke": "#1D2A2C",
+    "text": "#1D2A2C"
+   },
+   "task": {
+    "fill": "#0B5D5F",
+    "stroke": "#0B5D5F",
+    "text": "#FFFFFF"
+   },
+   "decision": {
+    "fill": "#FFFDF8",
+    "stroke": "#9A5B1E",
+    "text": "#7A4614"
+   },
+   "event": {
+    "fill": "#F6F1E7",
+    "stroke": "#55666A",
+    "text": "#1D2A2C"
+   },
+   "lane_even": {
+    "fill": "#F6F1E7"
+   },
+   "lane_odd": {
+    "fill": "#FFFDF8"
+   }
+  }
+ }
+}

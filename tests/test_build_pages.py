@@ -1,10 +1,11 @@
-"""Tests of scripts/build_pages.py, offline, with a snapshot of CoreForge's registry."""
+"""Tests of scripts/build_pages.py, offline, with snapshots of CoreForge's registry and the hub's catalog."""
 
 from __future__ import annotations
 
 import importlib.util
 import json
 import re
+import sys
 import tomllib
 from pathlib import Path
 
@@ -14,10 +15,18 @@ ROOT = Path(__file__).resolve().parent.parent
 SPEC = importlib.util.spec_from_file_location("build_pages", ROOT / "scripts" / "build_pages.py")
 assert SPEC and SPEC.loader
 build_pages = importlib.util.module_from_spec(SPEC)
+sys.modules["build_pages"] = build_pages  # dataclasses look the module up
 SPEC.loader.exec_module(build_pages)
 
 REGISTRY = json.loads((ROOT / "tests" / "fixtures" / "repos.json").read_text(encoding="utf-8"))
-ROLES = tomllib.loads((ROOT / "platform.toml").read_text(encoding="utf-8"))["roles"]
+PLATFORM = tomllib.loads((ROOT / "platform.toml").read_text(encoding="utf-8"))
+ROLES = PLATFORM["roles"]
+CATALOG = json.loads((ROOT / "tests" / "fixtures" / "catalog.json").read_text(encoding="utf-8"))
+STACK = json.loads((ROOT / "tests" / "fixtures" / "stack.json").read_text(encoding="utf-8"))
+
+
+def context(stack: object = STACK, catalog: object = CATALOG, decisions: str = "") -> object:
+    return build_pages.Context(registry=REGISTRY, platform=PLATFORM, stack=stack, catalog=catalog, decisions=decisions)
 
 
 def test_every_product_has_a_role_and_every_role_a_product() -> None:
@@ -34,35 +43,102 @@ def test_a_missing_role_is_reported() -> None:
     ]
 
 
-def test_products_list_forges_hub_and_template_only() -> None:
-    table = build_pages.products_table(REGISTRY, ROLES)
-    assert "**CoreForge**" in table and "**Handbook Hub**" in table and "**Handbook template**" in table
-    assert "Software Architecture Handbook" not in table
-    assert "| — |" in table  # the template has no site
+def test_product_cards_list_forges_hub_and_template_with_their_versions() -> None:
+    html = build_pages.products_html(context())
+    assert "<h3>CoreForge</h3>" in html and "<h3>Handbook Hub</h3>" in html and "<h3>Handbook template</h3>" in html
+    assert "Software Architecture Handbook" not in html
+    assert "v0.12.1" in html  # CoreForge's release in the stack fixture
+    assert "fp-card-planned" in html and "no release yet" in html  # MediaForge has no release
+    assert "Markdown export" in html  # a chip from platform.toml
 
 
-def test_library_lists_books_and_cases_with_their_llms_txt() -> None:
-    text = build_pages.library_tables(REGISTRY)
-    assert "### Handbooks" in text and "### Case sites" in text
-    assert "https://cesarcastrocuba.github.io/handbook-software-architecture/llms.txt" in text
-    assert "| Security Architecture Handbook | — |" in text and "In preparation" in text
-    assert "CoreForge" not in text
+def test_the_library_follows_the_catalog_series_order_with_case_sites() -> None:
+    html = build_pages.library_html(context())
+    trilogy = html.split("In preparation")[0]
+    order = [trilogy.index(title) for title in ("Enterprise Architecture Handbook", "Solutions Architecture Handbook", "Software Architecture Handbook")]
+    assert order == sorted(order)
+    assert "Architecture trilogy · Book 1" in html and "Edition 6.1.3" in html
+    assert "Enterprise architecture cases" in html
+    assert "Security Architecture Handbook" in html and "In preparation" in html
+    assert "CoreForge" not in html
+
+
+def test_the_shelf_shows_only_the_first_series() -> None:
+    html = build_pages.library_html(context(), limit=1)
+    assert "Architecture trilogy" in html and "Security Architecture Handbook" not in html
+
+
+def test_without_the_catalog_the_library_still_lists_every_book() -> None:
+    html = build_pages.library_html(context(catalog=None))
+    assert "Software Architecture Handbook" in html and "Book 1" not in html
+
+
+def test_figures_count_the_registry() -> None:
+    html = build_pages.figures_html(context())
+    forges = sum(1 for repo in REGISTRY["repos"] if repo["kind"] == "forge")
+    assert f"<b>{forges}</b><span>forges" in html
+    assert f"<b>{len(REGISTRY['repos'])}</b><span>repositories in one registry" in html
+
+
+def test_the_latest_decision_is_the_last_row() -> None:
+    decisions = (
+        "| PLAT-DEC-001 | Approved | Owner decision 2026-12-11: One home. More. |\n"
+        "| PLAT-DEC-002 | Approved | Owner decision 2026-12-12, by card: One copy. More text. |\n"
+    )
+    assert build_pages.latest_decision(decisions) == ("PLAT-DEC-002", "Approved", "One copy.")
+    assert build_pages.latest_decision("") is None
+
+
+def test_the_cleanup_progress_counts_done_rows() -> None:
+    roadmap = "## Extraction clean-up\n\n| Copy | To | By | State |\n| --- | --- | --- | --- |\n| a | b | c | Done (x) |\n| d | e | f | Open |\n"
+    html = build_pages.cleanup_progress(roadmap)
+    assert "<b>1</b>" in html and "of 2 copies deleted" in html and "width:50%" in html
+
+
+def test_tiers_come_from_the_registry() -> None:
+    html = build_pages.tiers_html(context())
+    for tier in REGISTRY["tiers"]:
+        assert f"reusable-{tier}.yml" in html
+
+
+def test_layers_follow_the_registry_then_platform_toml() -> None:
+    ctx = context()
+    core = next(repo for repo in REGISTRY["repos"] if repo["name"] == "coreforge")
+    assert ctx.layer(core) == "base"
+    assert ctx.layer({**core, "layer": "look"}) == "look"
+    html = build_pages.layers_html(ctx)
+    assert html.index("Library and examples") < html.index("Products") < html.index("Look and diagrams")
+
+
+def test_the_page_hero_takes_the_title_and_lead() -> None:
+    page = build_pages.render("# Title\n\nA lead with `code`.\n\n## Body\n", context(), "docs/x.md")
+    assert page.startswith('<section class="fp fp-hero">') and "<h1>Title</h1>" in page
+    assert "A lead with <code>code</code>." in page and "## Body" in page
+
+
+def test_the_home_hero_carries_the_stack_and_skips_github_only_text() -> None:
+    source = (ROOT / "README.md").read_text(encoding="utf-8")
+    page = build_pages.render(source, context(), "README.md")
+    assert "fp-home" in page and "fp-stack" in page
+    assert "Start here" not in page and "<!-- site:skip -->" not in page
+    assert 'id="choose-your-door"' in page
 
 
 def test_diagram_blocks_are_drawn_as_svg_data_urls() -> None:
     source = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
-    page = build_pages.render(source, REGISTRY, ROLES)
+    page = build_pages.render(source, context(), "docs/architecture.md")
     assert "```diagram" not in page
-    assert re.search(r'<img src="data:image/svg\+xml;base64,[A-Za-z0-9+/=]+" alt="How the forges', page)
+    assert re.search(r'<img src="data:image/svg\+xml;base64,[A-Za-z0-9+/=]+" alt="Readers find books', page)
+    assert "fp-figure-narrow" in page  # the dependency matrix
 
 
 def test_build_writes_every_page_with_markers_filled(tmp_path: Path) -> None:
-    written = build_pages.build(ROOT, tmp_path, REGISTRY)
+    written = build_pages.build(ROOT, tmp_path, REGISTRY, STACK, CATALOG)
     names = {path.relative_to(tmp_path).as_posix() for path in written}
-    assert {"README.md", "docs/products.md", "docs/library.md", "docs/architecture.md"} <= names
+    assert {"README.md", "docs/products.md", "docs/library.md", "docs/architecture.md", "docs/delivery.md"} <= names
     for path in written:
-        assert "<!-- products -->" not in path.read_text(encoding="utf-8")
-        assert "<!-- library -->" not in path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8")
+        assert not re.search(r"<!-- (doors|figures|shelf|latest|products|library|layers|cleanup-progress|tiers|stack-tiles|tools|versions) -->", text), path
 
 
 def test_site_toml_lists_every_built_page() -> None:
@@ -94,30 +170,22 @@ def test_relative_links_point_to_site_pages() -> None:
             assert (source.parent / target).resolve() in pages, f"{source.name}: {target}"
 
 
-STACK = json.loads((ROOT / "tests" / "fixtures" / "stack.json").read_text(encoding="utf-8"))
-
-
-def test_versions_show_the_expected_stack_and_each_repository() -> None:
+def test_versions_show_the_releases_and_each_repository() -> None:
     text = build_pages.versions_tables(STACK, REGISTRY)
-    assert "| Python in CI | 3.14 |" in text and "| uv | 0.13.14 |" in text
     assert "| `actions/checkout` | v7.0.1 |" in text and "| handbookforge | v0.29.0 |" in text
-    assert "| coreforge | >=3.14 | 3.14 | — | — | ubuntu-24.04 | designforge v0.4.3 | 8 | Yes |" in text
-    assert "| coreforge v0.12.1; handbookforge v0.29.0 |" in text
+    assert "| coreforge | >=3.14 | 3.14 | — | — | ubuntu-24.04 | designforge v0.4.3 | 8 | ✓ Yes |" in text
     assert "[9 differences](#forge-platform)" in text
     assert "## Differences" in text and "### forge-platform" in text
     assert "designforge v0.4.1; the stack says v0.4.3 (`requirements-theme.txt`)" in text
-
-
-def test_versions_read_a_registry_from_before_coreforge_0_12() -> None:
-    registry = {"stack": {"python": {"minimum": "3.11", "ci": "3.12"}, "actions": {"actions/checkout": "v7.0.1"}}}
-    text = build_pages.versions_tables([{"ok": True, "problems": [], "data": {"repo": "x", "found": {}}}], registry)
-    assert "| `actions/checkout` | v7.0.1 |" in text and "| x | — | — | — | — | — | — | 0 | Yes |" in text
 
 
 def test_versions_without_results_say_so() -> None:
     assert "were not collected" in build_pages.versions_tables(None, REGISTRY)
 
 
-def test_the_versions_marker_is_filled_only_on_its_page() -> None:
-    page = build_pages.render("<!-- versions -->", REGISTRY, ROLES, STACK)
-    assert "| Repository | Package Python |" in page
+def test_stack_tiles_and_tools() -> None:
+    ctx = context()
+    assert "<b>3.14</b>" in build_pages.stack_tiles(ctx) and "<b>0.13.14</b>" in build_pages.stack_tiles(ctx)
+    with_tools = context(stack=[{**STACK[0], "data": {**STACK[0]["data"], "expected": {"tools": {"ruff": "0.17.7"}}}}])
+    assert "| `ruff` | 0.17.7 |" in build_pages.tools_table(with_tools)
+    assert "lists no tools yet" in build_pages.tools_table(context(stack=None))

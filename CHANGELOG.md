@@ -7,6 +7,17 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Added
 
+- The redesigned site, a portal: a hero band on every page, the home's stack of four layers, three
+  doors, live figures, the "Markdown in, every format out" flow, the first series on the shelf and
+  the latest releases and decision; product cards with versions and chips; the Library by series in
+  reading order from the hub's catalog, each book with its case site; layer bands, a component map
+  and a dependency matrix on Architecture; clean-up progress on the Roadmap; stack tiles and a Tools
+  table on Versions. Its layout is `assets/platform.css`, appended to the DesignForge theme; the
+  diagrams are drawn by DiagramForge in the DesignForge colours (`assets/diagram-tokens.json`).
+- The Delivery page: the pull-request-to-site pipeline as a DiagramForge swimlane, the three check
+  tiers from CoreForge's registry and the guardrails on `main` and the releases.
+- The `pages` workflow also runs every six hours, so the generated figures follow the repositories
+  without a commit.
 - The Testing page (`PLAT-DEC-007`): the platform's testing strategy, with the test types
   required by kind of repository, the rules for every repository, coverage per type and the floors,
   the architecture rules, the static analysis, the security tests and the rollout.

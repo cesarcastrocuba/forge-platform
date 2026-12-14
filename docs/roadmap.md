@@ -19,6 +19,8 @@ What the platform is building next, across repositories. Each forge's own plans 
 Every extraction ends by deleting the original in the forge it left (`PLAT-DEC-002`). A row is
 closed only when the copy is gone from `main` and the forge pins the released package instead.
 
+<!-- cleanup-progress -->
+
 | Original copy | Moved to | Deleted by | State |
 | --- | --- | --- | --- |
 | DocForge `src/docforge/diagrams/` and its engine tests | DiagramForge `0.1.0` | DocForge PR 53 | Done (2026-12-11) |
