@@ -18,6 +18,9 @@ All notable changes to this repository are recorded here. The site is not versio
   tiers from CoreForge's registry and the guardrails on `main` and the releases.
 - The `pages` workflow also runs every six hours, so the generated figures follow the repositories
   without a commit.
+- The Documentation page (`PLAT-DEC-008`): how every repository's documentation is checked in
+  CI (generated blocks, versions in prose, commands, links between repositories, code changes
+  without documentation), the daily audit, how to fix each finding and the rollout.
 - The Testing page (`PLAT-DEC-007`): the platform's testing strategy, with the test types
   required by kind of repository, the rules for every repository, coverage per type and the floors,
   the architecture rules, the static analysis, the security tests and the rollout.
