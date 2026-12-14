@@ -18,6 +18,9 @@ All notable changes to this repository are recorded here. The site is not versio
   tiers from CoreForge's registry and the guardrails on `main` and the releases.
 - The `pages` workflow also runs every six hours, so the generated figures follow the repositories
   without a commit.
+- The Testing page (`PLAT-DEC-007`): the platform's testing strategy, with the test types
+  required by kind of repository, the rules for every repository, coverage per type and the floors,
+  the architecture rules, the static analysis, the security tests and the rollout.
 - The platform site (`PLAT-DEC-001`): home, products, architecture, library, roadmap and decisions,
   built by CoreForge's docs-site generator with the DesignForge theme. `scripts/build_pages.py`
   fills the product and library lists from CoreForge's repository registry and draws the

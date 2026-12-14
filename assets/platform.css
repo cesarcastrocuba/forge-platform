@@ -174,4 +174,4 @@
 }
 .fp-figure-narrow img { max-width: 620px; }
 .site-main .fp-band.fp-layer-3 code, .site-main .fp-band.fp-layer-2 code, .site-main .fp-band.fp-layer-1 code,
-.fp-card-dark code, .fp-hero code { background: rgba(255, 255, 255, .14); color: inherit; }
+.site-main .fp-card-dark code, .site-main .fp-hero code { background: rgba(255, 255, 255, .14); color: inherit; }
