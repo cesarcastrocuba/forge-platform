@@ -19,7 +19,7 @@ Sources:
 
 Markers: ``<!-- doors -->``, ``<!-- figures -->``, ``<!-- shelf -->``, ``<!-- latest -->``,
 ``<!-- products -->``, ``<!-- library -->``, ``<!-- layers -->``, ``<!-- cleanup-progress -->``,
-``<!-- tiers -->``, ``<!-- stack-tiles -->``, ``<!-- tools -->`` and ``<!-- versions -->``. A
+``<!-- tiers -->``, ``<!-- testing -->``, ``<!-- stack-tiles -->``, ``<!-- tools -->`` and ``<!-- versions -->``. A
 fenced ``diagram`` block is drawn by DiagramForge as an SVG data URL in the DesignForge colours
 (``assets/diagram-tokens.json`` through ``diagramforge.host``). Text between ``<!-- site:skip -->``
 and ``<!-- /site:skip -->`` is for GitHub readers only. Each page's leading title and paragraph
@@ -504,6 +504,36 @@ def tiers_html(ctx: Context) -> str:
     return f'<div class="fp fp-grid">{"".join(cards)}</div>\n'
 
 
+def testing_table(ctx: Context) -> str:
+    """Each active repository's test types and coverage floor, from the registry (PLAT-DEC-007)."""
+
+    testing = ctx.registry.get("testing") or {}
+    types = testing.get("types") or {}
+    kinds = testing.get("kinds") or {}
+    if not types:
+        return "> [!NOTE]\n> The registry this build read has no test types yet (`testing`, CoreForge 0.17.0).\n"
+    lines = [
+        "| Repository | Kind | Layer | Coverage floor | Required | Recommended or conditional |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for repo in ctx.repos():
+        if repo.get("status", "active") != "active":
+            continue
+        levels = kinds.get(repo["kind"], {})
+        required = [types[name]["title"] for name, level in levels.items() if level == "required" and name in types]
+        other = [
+            f"{types[name]['title']} ({level})"
+            for name, level in levels.items()
+            if level != "required" and name in types
+        ]
+        floor = (repo.get("coverage") or {}).get("floor")
+        lines.append(
+            f"| {repo['name']} | {repo['kind']} | {ctx.layer_title(ctx.layer(repo))} "
+            f"| {f'{floor} %' if floor is not None else '—'} | {', '.join(required) or '—'} | {', '.join(other) or '—'} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
 def stack_tiles(ctx: Context) -> str:
     stack = ctx.expected()
     python = stack.get("python", {})
@@ -625,6 +655,7 @@ def render(text: str, ctx: Context, page: str = "") -> str:
         "<!-- layers -->": lambda: layers_html(ctx),
         "<!-- cleanup-progress -->": lambda: cleanup_progress(text),
         "<!-- tiers -->": lambda: tiers_html(ctx),
+        "<!-- testing -->": lambda: testing_table(ctx),
         "<!-- stack-tiles -->": lambda: stack_tiles(ctx),
         "<!-- tools -->": lambda: tools_table(ctx),
         "<!-- versions -->": lambda: versions_tables(ctx.stack, ctx.registry),
