@@ -6,8 +6,9 @@
 
 - The site is published at <https://cesarcastrocuba.github.io/forge-platform/> by the `pages`
   workflow, which calls CoreForge's `reusable-pages.yml`, on every merge and every six hours.
-  Pages: home, products, architecture, library, roadmap, delivery, testing, versions and
-  decisions (`PLAT-DEC-001` to `PLAT-DEC-007`), in the portal layout of `assets/platform.css`.
+  Pages: home, products, architecture, library, roadmap, delivery, testing, documentation,
+  versions and decisions (`PLAT-DEC-001` to `PLAT-DEC-008`), in the portal layout of
+  `assets/platform.css`.
 - Every figure is generated at build: products, layers, tiers and books from CoreForge's repository
   registry (this repository has the `platform` kind), series order and editions from the hub's
   catalog, the Versions page from CoreForge's stack check of every active repository.
@@ -19,4 +20,6 @@
 ## Next actions
 
 - Roll out the testing strategy (`PLAT-DEC-007`) in the phases of the [Testing](docs/testing.md)
-  page; other work is in the [Roadmap](docs/roadmap.md)'s Next table.
+  page, and the documentation checks (`PLAT-DEC-008`) in the phases of the
+  [Documentation](docs/documentation.md) page; other work is in the [Roadmap](docs/roadmap.md)'s
+  Next table.

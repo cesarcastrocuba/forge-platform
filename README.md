@@ -22,8 +22,8 @@ This repository is the platform's home and builds its site,
 
 The site's pages are this repository's Markdown files, filled with live data when the site is
 built (`scripts/build_pages.py`): [Products](docs/products.md), [Architecture](docs/architecture.md),
-[Testing](docs/testing.md), [Library](docs/library.md), [Roadmap](docs/roadmap.md),
-[Delivery](docs/delivery.md), [Versions](docs/versions.md) and [Decisions](docs/decisions.md).
+[Testing](docs/testing.md), [Documentation](docs/documentation.md), [Library](docs/library.md),
+[Roadmap](docs/roadmap.md), [Delivery](docs/delivery.md), [Versions](docs/versions.md) and [Decisions](docs/decisions.md).
 <!-- /site:skip -->
 
 <!-- doors -->

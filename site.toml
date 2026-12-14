@@ -33,6 +33,12 @@ title = "Testing"
 icon = "shield-check"
 
 [[pages]]
+source = "build/pages/docs/documentation.md"
+output = "documentation.html"
+title = "Documentation"
+icon = "journal-check"
+
+[[pages]]
 source = "build/pages/docs/library.md"
 output = "library.html"
 title = "Library"
