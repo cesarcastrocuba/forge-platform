@@ -1,13 +1,13 @@
-# Forge Platform
+# Write technical knowledge once, publish it everywhere
 
-The Forge Platform is a set of open, independent tools for writing technical knowledge once and
-publishing it everywhere: handbooks with a reading site, PDF and Word editions; architecture
-documents, CVs and slide decks; and, soon, videos. Each tool is a *forge* with its own repository,
-releases and documentation site. They share one base, one look and one diagram engine, so
-everything they publish looks and behaves the same.
+The Forge Platform is a set of open, independent tools for writing technical knowledge in Markdown
+and YAML and publishing it everywhere: handbooks with a reading site, PDF, Word and Markdown
+editions; architecture documents, CVs and slide decks; and, soon, videos. Each tool is a forge with
+its own repository, releases and site, and they all share one base, one look and one diagram engine.
 
-This site is the platform's home: what each forge does, how they fit together, and the decisions
-that span more than one repository. It holds no product code (`PLAT-DEC-001`).
+<!-- site:skip -->
+This repository is the platform's home and builds its site,
+<https://cesarcastrocuba.github.io/forge-platform/>. It holds no product code (`PLAT-DEC-001`).
 
 ## Start here
 
@@ -20,16 +20,62 @@ that span more than one repository. It holds no product code (`PLAT-DEC-001`).
 | Reuse the look of these sites | [DesignForge](https://cesarcastrocuba.github.io/designforge/) |
 | Set up a repository the way all of these are run | [CoreForge](https://cesarcastrocuba.github.io/coreforge/) and its SDLC baseline |
 
-## The platform at a glance
+The site's pages are this repository's Markdown files, filled with live data when the site is
+built (`scripts/build_pages.py`): [Products](docs/products.md), [Architecture](docs/architecture.md),
+[Library](docs/library.md), [Roadmap](docs/roadmap.md), [Delivery](docs/delivery.md),
+[Versions](docs/versions.md) and [Decisions](docs/decisions.md).
+<!-- /site:skip -->
 
-- [Products](docs/products.md): every forge, the hub and the template, with links to their sites.
-- [Architecture](docs/architecture.md): the layers, who depends on whom, and the rules that keep
-  them apart.
-- [Library](docs/library.md): the handbooks and the case sites built with the forges.
-- [Roadmap](docs/roadmap.md): what is being built next.
-- [Versions](docs/versions.md): the shared technical stack and what each repository uses.
-- [Decisions](docs/decisions.md): the platform's own decisions and where each repository keeps
-  its own.
+<!-- doors -->
+
+<!-- figures -->
+
+<p class="fp-eyebrow">How it works</p>
+
+## Markdown in, every format out
+
+An author writes chapters and documents in Markdown and diagrams in YAML. A forge builds them with
+the DesignForge look and DiagramForge figures, checks the result and publishes the reading site, the
+PDF, Word and PowerPoint files and a Markdown edition. DocForge also works the other way: it turns
+existing PDF, Word and PowerPoint files into Markdown, with OCR for scanned pages.
+
+```diagram
+type: dataflow
+title: "Write once, publish everywhere"
+elements:
+  - {id: author, kind: external, label: Author, at: [1, 0]}
+  - {id: md, kind: store, label: "D1 Markdown and YAML sources", at: [1, 1]}
+  - {id: build, kind: process, label: "1. Build with a forge", at: [1, 2]}
+  - {id: check, kind: process, label: "2. Check and validate", at: [1, 3]}
+  - {id: reader, kind: external, label: Reader, at: [1, 4]}
+  - {id: look, kind: store, label: "D2 DesignForge look", at: [0, 2]}
+  - {id: figs, kind: store, label: "D3 DiagramForge figures", at: [2, 2]}
+boundaries:
+  - {id: repo, label: "One repository per book or case site", contains: [md, build, check, look, figs]}
+relations:
+  - {from: author, to: md, label: writes}
+  - {from: md, to: build, label: chapters}
+  - {from: look, to: build, label: tokens and fonts}
+  - {from: figs, to: build, label: SVG figures}
+  - {from: build, to: check, label: "site, PDF, Word, PPTX, Markdown"}
+  - {from: check, to: reader, label: release}
+```
+
+<p class="fp-eyebrow">The library</p>
+
+## Read the trilogies in order
+
+The books come in series, and the [Library](docs/library.md) shows each series in its reading
+order, with the case site that goes with each book. The order and the current edition come from the
+Handbook Hub's catalog; downloads and chapter summaries stay on the hub.
+
+<!-- shelf -->
+
+<p class="fp-eyebrow">What changed</p>
+
+## Releases and decisions
+
+<!-- latest -->
 
 ## Licensing
 

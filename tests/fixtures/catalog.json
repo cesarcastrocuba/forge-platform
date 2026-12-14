@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.3",
+  "books": [
+    {
+      "slug": "enterprise-architecture-handbook",
+      "title": "Enterprise Architecture Handbook",
+      "status": "published",
+      "reading_url": "https://cesarcastrocuba.github.io/handbook-enterprise-architecture/",
+      "github_edition": "https://github.com/cesarcastrocuba/handbook-enterprise-architecture/blob/read/README.md",
+      "series": {
+        "id": "architecture",
+        "title": "Architecture trilogy",
+        "position": 1
+      },
+      "latest_release": {
+        "version": "1.0.4"
+      }
+    },
+    {
+      "slug": "software-architecture-handbook",
+      "title": "Software Architecture Handbook",
+      "status": "published",
+      "reading_url": "https://cesarcastrocuba.github.io/handbook-software-architecture/",
+      "github_edition": "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/read/README.md",
+      "series": {
+        "id": "architecture",
+        "title": "Architecture trilogy",
+        "position": 3
+      },
+      "latest_release": {
+        "version": "1.0.3"
+      }
+    },
+    {
+      "slug": "solutions-architecture-handbook",
+      "title": "Solutions Architecture Handbook",
+      "status": "published",
+      "reading_url": "https://cesarcastrocuba.github.io/handbook-solutions-architecture/",
+      "github_edition": "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/read/README.md",
+      "series": {
+        "id": "architecture",
+        "title": "Architecture trilogy",
+        "position": 2
+      },
+      "latest_release": {
+        "version": "6.1.3"
+      }
+    }
+  ]
+}

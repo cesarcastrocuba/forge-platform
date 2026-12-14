@@ -2,13 +2,18 @@ name: pages
 
 # Builds the Forge Platform site with CoreForge's docs-site generator and the DesignForge site
 # theme through CoreForge's reusable Pages workflow (build, deploy to
-# https://cesarcastrocuba.github.io/forge-platform/, then site-check). The product and library lists
-# come from CoreForge's registry at the pinned commit (scripts/build_pages.py). Pull requests only build.
+# https://cesarcastrocuba.github.io/forge-platform/, then site-check). The pages are filled from
+# CoreForge's registry at the pinned commit, the hub's catalog and the stack of every active
+# repository (scripts/build_pages.py). Pull requests only build.
 on:
   pull_request:
   push:
     branches: [main]
   workflow_dispatch:
+  # Rebuilt every six hours so the figures, versions and library follow the repositories without a
+  # commit here (PLAT-DEC-001: every figure on the site is generated).
+  schedule:
+    - cron: "17 */6 * * *"
 
 permissions: {}
 

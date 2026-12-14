@@ -49,24 +49,24 @@
     },
     "forges": {
       "coreforge": {
-        "version": "v0.12.1",
-        "sha": "abc4600ef57a4b1514db5261de22c5851882282d"
+        "version": "v0.15.0",
+        "sha": "71511764f2be701be908e82c12bc8e51635ac097"
       },
       "designforge": {
-        "version": "v0.4.3",
-        "sha": "34f8668dcd908e254d0ff8c628d46a74e2111c13"
+        "version": "v0.7.0",
+        "sha": "f375affe26f6645343cad2d0cab4a3f0b2b0ac44"
       },
       "diagramforge": {
-        "version": "v0.1.0",
-        "sha": "0b2ab9bf2c87d4fdff8c37afe553ca6ebf0b2a85"
+        "version": "v0.3.0",
+        "sha": "541d1335ee472627130f1762e4f5c5586d8989c7"
       },
       "docforge": {
-        "version": "v0.5.3",
-        "sha": "52ee561d52eee1e980edf594a85e5c70136d146d"
+        "version": "v0.8.0",
+        "sha": "cd0ac4082eda34bfefa5b971eddfa2c793720f9d"
       },
       "handbookforge": {
-        "version": "v0.29.0",
-        "sha": "9e67809b886d79bec42c304ca088a111cf36b52f"
+        "version": "v0.33.0",
+        "sha": "86db8795733f71f7b67fa23c57cac7f6b188a790"
       }
     }
   },
@@ -172,7 +172,8 @@
         "python",
         "quarto",
         "coreforge",
-        "designforge"
+        "designforge",
+        "diagramforge"
       ]
     },
     {
@@ -358,10 +359,16 @@
       "name": "handbook-security-architecture",
       "kind": "book",
       "title": "Security Architecture Handbook",
-      "status": "pending",
+      "status": "active",
       "site": null,
       "checks": [
         "Fast checks"
+      ],
+      "uses": [
+        "python",
+        "quarto",
+        "coreforge",
+        "handbookforge"
       ]
     },
     {
@@ -398,7 +405,10 @@
         "uv",
         "coreforge",
         "docforge"
-      ]
+      ],
+      "pack": "architecture",
+      "read_branch": "read",
+      "companion_of": "handbook-solutions-architecture"
     },
     {
       "name": "docforge-software-architecture",
@@ -414,7 +424,10 @@
         "uv",
         "coreforge",
         "docforge"
-      ]
+      ],
+      "pack": "architecture",
+      "read_branch": "read",
+      "companion_of": "handbook-software-architecture"
     },
     {
       "name": "docforge-enterprise-architecture",
@@ -430,7 +443,10 @@
         "uv",
         "coreforge",
         "docforge"
-      ]
+      ],
+      "pack": "architecture",
+      "read_branch": "read",
+      "companion_of": "handbook-enterprise-architecture"
     }
   ]
 }
