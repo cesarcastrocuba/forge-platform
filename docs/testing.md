@@ -122,6 +122,13 @@ Bandit security rules). Until a forge is clean, a new rule runs in report-only m
 
 Penetration tests do not apply: every site is static, on GitHub Pages, without a server or forms.
 
+## By repository
+
+What each active repository must run, read from CoreForge's registry when the site is built: the
+test types of its kind (`testing.kinds`), its layer and its coverage floor, if it has one yet.
+
+<!-- testing -->
+
 ## Rollout
 
 | Phase | Work | State |
@@ -130,4 +137,4 @@ Penetration tests do not apply: every site is static, on GitHub Pages, without a
 | 2 | CoreForge: layers, coverage floors and test types in the registry; `coreforge arch-check`; architecture and coverage jobs in the code tier, report-only | In progress |
 | 3 | Forges and hub: new CoreForge pin, floors, test markers, missing tests by type, common Ruff rules, mypy, security additions | Planned |
 | 4 | Blocking: the new jobs become required checks of the code tier | Planned |
-| 5 | This page lists each repository's types, floor and rules from the registry | Planned |
+| 5 | This page lists each repository's types, floor and rules from the registry | Done (2026-12-14): types and floor per repository; the local rules follow with `[tool.coreforge.arch]` |

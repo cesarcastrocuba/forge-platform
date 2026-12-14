@@ -188,4 +188,15 @@ def test_stack_tiles_and_tools() -> None:
     assert "<b>3.14</b>" in build_pages.stack_tiles(ctx) and "<b>0.13.14</b>" in build_pages.stack_tiles(ctx)
     with_tools = context(stack=[{**STACK[0], "data": {**STACK[0]["data"], "expected": {"tools": {"ruff": "0.17.7"}}}}])
     assert "| `ruff` | 0.17.7 |" in build_pages.tools_table(with_tools)
-    assert "lists no tools yet" in build_pages.tools_table(context(stack=None))
+    assert "| `ruff` |" in build_pages.tools_table(context(stack=None))  # the pinned registry's
+    bare = build_pages.Context(registry={"repos": [], "stack": {}}, platform=PLATFORM)
+    assert "lists no tools yet" in build_pages.tools_table(bare)
+
+
+def test_the_testing_table_lists_each_active_repository() -> None:
+    table = build_pages.testing_table(context())
+    assert "| coreforge | forge | Base | 85 % | Unit, Contract" in table
+    assert "Golden (when it draws)" in table
+    assert "no test types yet" in build_pages.testing_table(
+        build_pages.Context(registry={"repos": []}, platform=PLATFORM)
+    )
