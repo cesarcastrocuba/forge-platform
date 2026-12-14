@@ -26,6 +26,12 @@ title = "Architecture"
 icon = "diagram-3"
 
 [[pages]]
+source = "build/pages/docs/testing.md"
+output = "testing.html"
+title = "Testing"
+icon = "check2-circle"
+
+[[pages]]
 source = "build/pages/docs/library.md"
 output = "library.html"
 title = "Library"
