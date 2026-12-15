@@ -3,9 +3,9 @@
    the exported theme's site.css by `make site`. Only this site uses it (owner decision 2026-12-13:
    the new look is for the platform site first). */
 
-.site-main:has(.fp) { max-width: 1240px; }
+.site-main { max-width: 1240px; }
 .site-main:has(.fp-hero) { padding-top: 0; }
-.site-main:has(.fp) p, .site-main:has(.fp) li { max-width: none; }
+.site-main p, .site-main li { max-width: none; }
 .site-main:has(.fp) h2 { border-top: 0; padding-top: 0; margin-top: 3.5rem; font-size: 2rem; letter-spacing: -.01em; }
 .site-main:has(.fp) table { display: table; }
 .fp-eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #9A5B1E; margin: 3.5rem 0 .25rem; }
