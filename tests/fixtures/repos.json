@@ -10,6 +10,10 @@
     "uv": "0.13.14",
     "runner": "ubuntu-24.04",
     "actions": {
+      "actions/attest": {
+        "version": "v4.2.2",
+        "sha": "1e69f48acb82d1966a394da916b4c1698aa569d6"
+      },
       "actions/checkout": {
         "version": "v7.0.1",
         "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1"
@@ -49,8 +53,8 @@
     },
     "forges": {
       "coreforge": {
-        "version": "v0.16.0",
-        "sha": "238e7335f987f2ce4cca51dc91d64519113f0fd1"
+        "version": "v0.18.0",
+        "sha": "10604bbf295c7299272dc404cc921aa9fd148cc6"
       },
       "designforge": {
         "version": "v0.8.0",
@@ -71,8 +75,10 @@
     },
     "tools": {
       "actionlint-py": "1.7.12.25",
+      "cyclonedx-bom": "9.0.2",
       "editorconfig-checker": "3.11.1",
       "gitleaks": "8.30.1",
+      "hypothesis": "6.173.3",
       "lychee": "0.24.2",
       "markdownlint-cli2": "0.24.2",
       "mypy": "2.4.1",
@@ -81,6 +87,7 @@
       "pytest": "9.2.0",
       "pytest-cov": "7.1.0",
       "ruff": "0.17.7",
+      "scorecard": "5.7.0",
       "shellcheck-py": "0.11.0.1",
       "typos": "1.53.0",
       "zizmor": "1.33.1"
@@ -99,7 +106,9 @@
     ],
     "code": [
       "code / Code checks",
-      "code / Minimum Python"
+      "code / Minimum Python",
+      "code / Architecture",
+      "code / Coverage"
     ]
   },
   "kinds": {
@@ -330,7 +339,10 @@
         "coreforge",
         "designforge",
         "diagramforge"
-      ]
+      ],
+      "coverage": {
+        "floor": 75
+      }
     },
     {
       "name": "docforge",
@@ -350,7 +362,10 @@
         "coreforge",
         "designforge",
         "diagramforge"
-      ]
+      ],
+      "coverage": {
+        "floor": 85
+      }
     },
     {
       "name": "designforge",
@@ -403,7 +418,10 @@
         "python",
         "coreforge",
         "designforge"
-      ]
+      ],
+      "coverage": {
+        "floor": 90
+      }
     },
     {
       "name": "forge-platform",
@@ -437,7 +455,10 @@
         "quarto",
         "coreforge",
         "handbookforge"
-      ]
+      ],
+      "coverage": {
+        "floor": 95
+      }
     },
     {
       "name": "handbooks-template",
