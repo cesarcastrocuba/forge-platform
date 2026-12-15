@@ -22,7 +22,7 @@ The last run of every workflow on each repository's `main`, read from GitHub whe
   read-only token). The hero, breadcrumbs, "On this page", search, Copy buttons, dark toggle,
   phone menu and `404.html` are DesignForge's and CoreForge's shared site parts (`DF-DEC-005`,
   `CF-DEC-014`); `assets/platform.css` keeps only the platform's own pictures.
-- Pins: CoreForge `v0.19.0`, DesignForge `v0.8.0` (theme) and DiagramForge `v0.3.0` (architecture
+- Pins: CoreForge `v0.20.0`, DesignForge `v0.9.0` (theme) and DiagramForge `v0.3.0` (architecture
   diagram), as in the generated stack block of `CONTRIBUTING.md`.
 - CoreForge's extraction clean-up table lives on the [Roadmap](docs/roadmap.md); it records the
   three extraction waves of 2026-12-12.

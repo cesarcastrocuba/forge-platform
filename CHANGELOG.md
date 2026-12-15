@@ -57,6 +57,8 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Changed
 
+- Pins CoreForge `v0.20.0` (`9f5438c`, the shared docs-site chrome) and DesignForge `v0.9.0`
+  (`d081ab9`, the shared site components).
 - One look with every product site (owner request 2026-12-15): the hero, breadcrumbs, "On this
   page", cards, doors, buttons, questions, search (the same dialog as the Quarto sites, Ctrl+K or
   /), Copy buttons, dark toggle, phone menu, reading progress and the 404 page now come from
