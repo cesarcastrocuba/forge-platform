@@ -257,6 +257,15 @@ def test_the_health_light_of_a_repository() -> None:
     assert build_pages.workflow_states(runs) == [{**{k: None for k in ("html_url", "created_at", "head_sha")}, **run}]
 
 
+def test_the_run_building_the_site_does_not_light_its_own_repository() -> None:
+    building = {"id": 7, "name": "pages", "event": "schedule", "status": "in_progress", "conclusion": None}
+    before = {"id": 6, "name": "pages", "event": "schedule", "status": "completed", "conclusion": "success"}
+    assert build_pages.health_state({"workflows": build_pages.workflow_states([building, before])}) == "amber"
+    states = build_pages.workflow_states([building, before], skip_run="7")
+    assert [run["conclusion"] for run in states] == ["success"]
+    assert build_pages.health_state({"workflows": states}) == "green"
+
+
 def test_health_tiles_strip_and_product_dots() -> None:
     ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, health=HEALTH)
     tiles = build_pages.health_html(ctx)
