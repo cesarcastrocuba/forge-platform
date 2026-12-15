@@ -2,7 +2,8 @@
 
 The Forge Platform is a set of open, independent tools for writing technical knowledge in Markdown
 and YAML and publishing it everywhere: handbooks with a reading site, PDF, Word and Markdown
-editions; architecture documents, CVs and slide decks; and, soon, videos. Each tool is a forge with
+editions; documents of every kind, from architecture documents to CVs, slide decks and proposals;
+and, soon, videos. Each tool is a forge with
 its own repository, releases and site, and they all share one base, one look and one diagram engine.
 
 <!-- site:skip -->
