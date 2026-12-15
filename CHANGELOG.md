@@ -71,3 +71,8 @@ All notable changes to this repository are recorded here. The site is not versio
 - The Versions page reads CoreForge 0.12's registry (`{version, sha}` pins), adds uv and the forge
   releases, and checks each repository exactly against the registry on CoreForge's `main`, as the
   daily `stack-audit` does; fixtures refreshed from the live repositories.
+
+### Fixed
+
+- The health light of the Forge Platform no longer shows amber because of the very run that
+  builds the site: that run is skipped and the one before it counts.

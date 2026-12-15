@@ -969,6 +969,7 @@ def fetch_health(registry: Mapping[str, Any], token: str | None = None) -> dict[
     """The last run of each workflow on every active repository's ``main``, from GitHub's API."""
 
     found: dict[str, dict[str, Any]] = {}
+    own_run = os.environ.get("GITHUB_RUN_ID")
     for repo in registry["repos"]:
         if repo.get("status", "active") != "active":
             continue
@@ -983,16 +984,22 @@ def fetch_health(registry: Mapping[str, Any], token: str | None = None) -> dict[
         except OSError as exc:
             print(f"warning: the workflows of {repo['name']} were not read ({exc})", file=sys.stderr)
             continue
-        found[repo["name"]] = {"workflows": workflow_states(runs)}
+        found[repo["name"]] = {"workflows": workflow_states(runs, skip_run=own_run)}
     return found
 
 
-def workflow_states(runs: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """The newest run of each workflow (pushes, schedules and manual runs), newest first."""
+def workflow_states(runs: Sequence[Mapping[str, Any]], skip_run: str | None = None) -> list[dict[str, Any]]:
+    """The newest run of each workflow (pushes, schedules and manual runs), newest first.
+
+    ``skip_run`` is the id of the run building this site: it is always in progress while it reads
+    the runs, so the platform's own light would always show amber. The run before it counts instead.
+    """
 
     latest: dict[str, dict[str, Any]] = {}
     for run in runs:
         if run.get("event") not in HEALTH_EVENTS or run.get("name") in latest:
+            continue
+        if skip_run and str(run.get("id")) == str(skip_run):
             continue
         latest[str(run.get("name"))] = {
             key: run.get(key) for key in ("name", "event", "status", "conclusion", "html_url", "created_at", "head_sha")
