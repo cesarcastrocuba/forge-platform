@@ -214,7 +214,7 @@ def hero(text: str, page: str, ctx: Context) -> str:
     forges = ctx.repos("forge")
     pill = f"{len(forges)} forges · {len(ctx.repos())} repositories · 1 registry"
     band = (
-        '<section class="site-hero site-hero-home"><div class="site-hero-in fp-hero-split"><div class="fp-hero-text">'
+        '<section class="site-hero site-hero-home"><div class="site-hero-in site-hero-split"><div class="site-hero-text">'
         f'<span class="site-pill">{escape(pill)}</span>'
         f"<h1>{escape(title)}</h1><p>{lead_html}</p>"
         '<p class="site-actions"><a class="site-btn" href="#choose-your-door">Choose your door</a>'

@@ -7,9 +7,6 @@
 .site-main:has(.fp) table { display: table; }
 .fp-mono { font-family: var(--font-mono); }
 
-/* The home hero: its text beside the stack of layers. */
-.fp-hero-split { display: flex; flex-wrap: wrap; gap: 3rem; align-items: center; }
-.fp-hero-text { flex: 1 1 520px; min-width: 0; }
 
 .fp-mono { font-family: var(--font-mono); }
 
