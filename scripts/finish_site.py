@@ -17,11 +17,10 @@ import json
 import re
 import shutil
 import sys
+import tomllib
 from collections.abc import Sequence
 from html import escape, unescape
 from pathlib import Path
-
-import tomllib
 
 ROOT = Path(__file__).resolve().parent.parent
 _MAIN = re.compile(r'<main id="content"[^>]*>(.*?)</main>', re.DOTALL)

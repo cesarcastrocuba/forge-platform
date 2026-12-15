@@ -37,6 +37,7 @@ import os
 import re
 import shutil
 import sys
+import tomllib
 import unicodedata
 import urllib.parse
 import urllib.request
@@ -45,8 +46,6 @@ from dataclasses import dataclass, field, replace
 from html import escape
 from pathlib import Path
 from typing import Any
-
-import tomllib
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ("README.md", "CONTRIBUTING.md", "SECURITY.md", "STATUS.md", "CHANGELOG.md")
