@@ -7,6 +7,13 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Added
 
+- Search from the header: a magnifier button (or `/`, Ctrl+K) opens a search dialog over the page,
+  closed with Escape or a click outside; code blocks get a dark panel and a copy button.
+- Get started opens with three path cards and numbered steps; the FAQ folds each answer; the
+  Glossary shows every term as a card with an index.
+- Icons for Get started, FAQ, Glossary, Site changelog and Security (Bootstrap Icons, MIT, added to
+  the theme by `scripts/theme_extras.py`; see `NOTICE.md`).
+
 - A clearer site map (owner decision 2026-12-15): Engineering and Project menus, the menu in each
   page's breadcrumb, "How we build" cards on the home page and an "On this page" row on long pages.
 - A light per repository: the last run of every workflow on `main`, read from GitHub at build, as
@@ -50,6 +57,8 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Changed
 
+- The home page presents DocForge for documents of every kind (architecture, CVs and cover letters,
+  slide decks, proposals, any Markdown), with examples on its door.
 - Page text and hero introductions use the full width of every page; the Security page has a hero.
 - Testing page: the strategy is in force (CoreForge 0.19.0, `CF-DEC-013`): coverage and floors of every forge and the hub, the security tests that run now (Ruff `S`, OpenSSF Scorecard, SBOM and attestations, input safety, mixed content) and the rollout state. CoreForge pinned at v0.19.0.
 - Pins CoreForge v0.17.0 (`5e2e9eb`); the Testing page lists each repository's test types and coverage floor from the registry (`PLAT-DEC-007` phase 5).

@@ -20,8 +20,7 @@ pages: stack
 # and CoreForge's docs-site generator; then the search index, the 404 page and the releases feed.
 site: pages
 	$(PYTHON) -m designforge.sitetheme export _theme
-	cat assets/platform.css >> _theme/site.css
-	cp assets/search.js _theme/search.js
+	$(PYTHON) scripts/theme_extras.py _theme
 	coreforge-docsite site.toml --theme-dir _theme --out $(OUT)
 	$(PYTHON) scripts/finish_site.py $(OUT)
 

@@ -3,8 +3,6 @@
 The words this site and the forges use, in alphabetical order, each with the page that explains it
 best.
 
-## Terms
-
 **Architecture check**: `coreforge arch-check`: a repository may pin only repositories in its own
 layer or the layers below, never one above, and pins may not form a cycle. See
 [Testing](testing.md).

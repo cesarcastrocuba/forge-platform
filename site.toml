@@ -2,7 +2,8 @@
 # (.github/workflows/pages.yml). build/pages is written by scripts/build_pages.py, which fills the
 # pages' markers from CoreForge's registry, the hub's catalog and the stack check, and draws the
 # DiagramForge diagrams. assets/platform.css is appended to the theme's site.css (Makefile `site`).
-# The bar: Home, the Start menu, three pages, then the Engineering and Project menus (a menu takes its first page's icon).
+# The bar: Home, the Start menu, three pages, then the Engineering and Project menus (a menu takes its first page's icon;
+# assets/icons.json adds the icons the DesignForge theme lacks).
 title = "Forge Platform"
 description = "The home of the forges: what CoreForge, DesignForge, DiagramForge, HandbookForge, DocForge and MediaForge do, how they fit together, and the handbooks and case sites built with them."
 url = "https://cesarcastrocuba.github.io/forge-platform/"
@@ -20,19 +21,21 @@ source = "build/pages/docs/get-started.md"
 output = "get-started.html"
 title = "Get started"
 menu = "Start"
-icon = "book"
+icon = "rocket-takeoff"
 
 [[pages]]
 source = "build/pages/docs/faq.md"
 output = "faq.html"
 title = "FAQ"
 menu = "Start"
+icon = "question-circle"
 
 [[pages]]
 source = "build/pages/docs/glossary.md"
 output = "glossary.html"
 title = "Glossary"
 menu = "Start"
+icon = "book-half"
 
 [[pages]]
 source = "build/pages/docs/products.md"
@@ -113,6 +116,7 @@ source = "build/pages/CHANGELOG.md"
 output = "changelog.html"
 title = "Site changelog"
 menu = "Project"
+icon = "journal-check"
 
 [[pages]]
 source = "build/pages/CONTRIBUTING.md"
@@ -126,3 +130,4 @@ source = "build/pages/SECURITY.md"
 output = "security.html"
 title = "Security"
 menu = "Project"
+icon = "shield-lock"

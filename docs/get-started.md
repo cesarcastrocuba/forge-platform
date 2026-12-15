@@ -3,6 +3,8 @@
 Three ways in, five minutes each: write a book with HandbookForge, write a document with DocForge,
 or draw a diagram with DiagramForge. Each path links to the product's own guide for the next step.
 
+<!-- paths -->
+
 ## Before you start
 
 You need Git and Python 3.14, the version every repository of the platform uses. DocForge runs through

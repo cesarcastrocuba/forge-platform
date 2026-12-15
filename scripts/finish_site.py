@@ -3,7 +3,7 @@
 Runs after CoreForge's docs-site generator (Makefile ``site``) on its output folder:
 
 - ``search.json``: every page split at its ``##`` sections (title, anchor, text), read by
-  ``assets/search.js``, which the theme folder copies into the site;
+  ``assets/site.js``, which the theme folder copies into the site;
 - ``404.html``: the home page's header and footer around a "page not found" band, with a ``<base>``
   so that it works at any depth (GitHub Pages serves it for every missing path);
 - the files ``scripts/build_pages.py`` left in ``build/extra`` (the Atom feed ``releases.xml``),
@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 _MAIN = re.compile(r'<main id="content"[^>]*>(.*?)</main>', re.DOTALL)
-_DROP = re.compile(r"<(script|style|svg|nav)\b.*?</\1>|<div class=\"fp-search\".*?</div></div>", re.DOTALL)
+_DROP = re.compile(r"<(script|style|svg|nav)\b.*?</\1>", re.DOTALL)
 _H2 = re.compile(r'<h2 id="([^"]+)">(.*?)</h2>', re.DOTALL)
 _TAGS = re.compile(r"<[^>]+>")
 TEXT_LIMIT = 1200
@@ -66,9 +66,8 @@ NOT_FOUND = """<section class="fp fp-hero"><div class="fp-hero-in"><div class="f
 <div class="fp-crumb"><a href="index.html">Home</a> / 404</div>
 <h1>This page is not here</h1>
 <p>The address may be old or mistyped. Search the site, or start from one of these pages.</p>
-</div></div><div class="fp-search" role="search"><label class="fp-sr" for="fp-q">Search the site</label>
-<input id="fp-q" type="search" placeholder="Search the site  /" autocomplete="off" hidden>
-<div class="fp-search-out" aria-live="polite"></div></div><script src="search.js" defer></script></section>
+<p><button class="fp-btn fp-btn-primary" type="button" data-fp-search>Search the site</button></p>
+</div></div><script src="site.js" defer></script></section>
 <div class="fp fp-grid fp-grid-4 fp-lost">
 <a class="fp-card fp-eng" href="index.html"><h3>Home</h3><p>What the platform is and where to start.</p></a>
 <a class="fp-card fp-eng" href="get-started.html"><h3>Get started</h3><p>A book, a document or a diagram in five minutes.</p></a>

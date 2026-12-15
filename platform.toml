@@ -4,7 +4,7 @@
 [roles]
 coreforge = "The common base: the SDLC baseline every repository runs, the repository registry and the shared `coreforge` package (results, doctor, build info and reproducible archives, release and stack checks, site helpers and checks, documentation currency, visual evidence, the docs-site generator)."
 handbookforge = "Handbooks: the toolkit, the standard profile and the book template that build each book's site, PDF and Word editions, with cross-book references, links to worked cases and generated catalogs."
-docforge = "Documents: architecture documents, CVs and slide decks written in Markdown and published as Word, PDF and PowerPoint, with the checks each document type needs."
+docforge = "Documents of every kind: architecture documents, CVs and cover letters, slide decks, business proposals or any Markdown, published as Word, PDF and PowerPoint with the checks each document type needs."
 designforge = "The shared look: themes, design tokens, fonts, stylesheets, the Quarto theme staging, the common header and footer, social cards, and the DOCX and Typst references."
 diagramforge = "Diagrams: architecture diagrams written as YAML and drawn as SVG, PDF, PNG, draw.io, Mermaid, PlantUML and native Word and PowerPoint shapes, with its own `diagramforge` command and the books' Graphviz renderer."
 mediaforge = "Videos: chapter videos built from the books (being built in its own project)."
@@ -64,9 +64,10 @@ icon = "pen"
 dark = true
 
 [[doors]]
-who = "Architects"
-title = "Write architecture documents"
-text = "ADRs, arc42 SADs, RFCs, threat models and 31 document types, plus CVs and slide decks, checked and published as Word, PDF, PowerPoint and Markdown. Bring your PDF, Word or PowerPoint files: DocForge turns them into Markdown, with OCR for scans."
+who = "Anyone who writes documents"
+title = "Write documents of every kind"
+text = "One Markdown draft becomes a checked Word, PDF, PowerPoint or Markdown document, in five packages. Bring your PDF, Word or PowerPoint files: DocForge turns them into Markdown, with OCR for scans."
+examples = ["Architecture: ADR, arc42 SAD, threat model", "CVs and cover letters", "Slide decks", "Business proposals", "Any Markdown, restyled"]
 link = "Start with DocForge"
 url = "https://cesarcastrocuba.github.io/docforge/"
 icon = "doc"

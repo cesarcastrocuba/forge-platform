@@ -203,17 +203,13 @@ def _a(url: str | None, text: str, cls: str = "") -> str:
 
 
 def search_html(ctx: Context) -> str:
-    """The search field of every hero; ``assets/search.js`` shows it and reads ``search.json``.
+    """The site script of every page: the search button in the header and copy buttons on code.
 
-    The script's address is absolute (the site's path): the docs-site generator sends every relative
-    address that is not a page to the repository on GitHub.
+    ``assets/site.js`` reads ``search.json``. Its address is absolute (the site's path): the
+    docs-site generator sends every relative address that is not a page to the repository on GitHub.
     """
 
-    return (
-        '<div class="fp-search" role="search"><label class="fp-sr" for="fp-q">Search the site</label>'
-        '<input id="fp-q" type="search" placeholder="Search the site  /" autocomplete="off" hidden>'
-        f'<div class="fp-search-out" aria-live="polite"></div></div><script src="{ctx.site_path}search.js" defer></script>'
-    )
+    return f'<script src="{ctx.site_path}site.js" defer></script>'
 
 
 def hero(text: str, page: str, ctx: Context) -> str:
@@ -293,9 +289,16 @@ def doors_html(ctx: Context) -> str:
             f'<span class="fp-icon">{icon(door.get("icon", "doc"))}</span>'
             f'<span class="fp-door-who">{escape(door["who"])}</span>'
             f'<h3>{escape(door["title"])}</h3><p>{escape(door["text"])}</p>'
+            f'{_examples(door.get("examples", []))}'
             f'<span class="fp-card-foot">{escape(door["link"])} <span aria-hidden="true">→</span></span></a>'
         )
     return f'<div class="fp fp-doors" id="choose-your-door">{"".join(cards)}</div>\n'
+
+
+def _examples(items: Sequence[str]) -> str:
+    if not items:
+        return ""
+    return '<span class="fp-chips fp-door-chips">' + "".join(f"<span>{escape(item)}</span>" for item in items) + "</span>"
 
 
 def figures_html(ctx: Context) -> str:
@@ -1097,6 +1100,60 @@ def releases_feed(ctx: Context, site_url: str, limit: int = 30) -> str:
     )
 
 
+# ---------------------------------------------------------------------------------------------
+# The Start pages: paths, questions and terms
+
+
+PATHS = (
+    ("handbookforge", "Write a handbook", "From the book template to a reading site, PDF and Word editions.", "#write-a-handbook", "HandbookForge"),
+    ("docforge", "Write a document", "Architecture, CVs, decks, proposals: Markdown in, Word and PDF out.", "#write-a-document", "DocForge"),
+    ("diagramforge", "Draw a diagram", "A diagram in YAML, drawn as SVG, PNG, PDF, draw.io or Mermaid.", "#draw-a-diagram", "DiagramForge"),
+)
+
+
+def paths_html() -> str:
+    """The three ways in on Get started, as cards that jump to their section."""
+
+    cards = "".join(
+        f'<a class="fp-card fp-path" href="{anchor}"><span class="fp-icon">{icon(name)}</span>'
+        f'<span class="fp-tag">{escape(product)} · 5 min</span><h3>{escape(title)}</h3><p>{escape(text)}</p>'
+        '<span class="fp-card-foot">Show the steps <span aria-hidden="true">↓</span></span></a>'
+        for name, title, text, anchor, product in PATHS
+    )
+    return f'<div class="fp fp-grid fp-grid-paths">{cards}</div>\n'
+
+
+_QUESTION = re.compile(r"^### ([^\n]+)\n\n(.*?)(?=^### |^## |\Z)", re.DOTALL | re.MULTILINE)
+_TERM = re.compile(r"^\*\*(.+?)\*\*: (.+?)(?=\n\n|\Z)", re.DOTALL | re.MULTILINE)
+
+
+def questions(text: str) -> str:
+    """Each ``### question`` and its answer as a folding card (the FAQ)."""
+
+    return _QUESTION.sub(
+        lambda m: f'<details class="fp-card fp-qa" markdown="1"><summary>{_md_inline(m.group(1))}</summary>\n\n'
+        f"{m.group(2).strip()}\n\n</details>\n\n",
+        text,
+    )
+
+
+def terms(text: str) -> str:
+    """Each ``**Term**: definition`` paragraph as a card with an anchor (the glossary)."""
+
+    found = _TERM.findall(text)
+    if not found:
+        return text
+    cards = "".join(
+        f'<div class="fp-card fp-term" id="{slug(term)}" markdown="1"><h3>{escape(term)}</h3>\n\n{" ".join(body.split())}\n\n</div>\n'
+        for term, body in found
+    )
+    letters = "".join(f'<a href="#{slug(term)}">{escape(term)}</a>' for term, _ in found)
+    first = _TERM.search(text)
+    assert first
+    rest = _TERM.sub("", text[first.start():]).strip()
+    return f'{text[:first.start()]}<nav class="fp fp-toc fp-term-index" aria-label="Terms"><span>Terms</span>{letters}</nav>\n\n<div class="fp fp-terms" markdown="1">\n{cards}</div>\n\n{rest}\n'
+
+
 _INSTALL = re.compile(r"<!-- install:([a-z-]+)(\[[a-z,]+\])? -->")
 
 
@@ -1128,6 +1185,7 @@ def render(text: str, ctx: Context, page: str = "") -> str:
         "<!-- releases -->": lambda: releases_html(ctx),
         "<!-- roadmap-board -->": lambda: roadmap_board(source),
         "<!-- decisions -->": lambda: decisions_html(source),
+        "<!-- paths -->": paths_html,
         "<!-- health -->": lambda: health_html(ctx),
         "<!-- health-strip -->": lambda: health_strip(ctx),
         "<!-- stack-tiles -->": lambda: stack_tiles(ctx),
@@ -1137,11 +1195,15 @@ def render(text: str, ctx: Context, page: str = "") -> str:
     for marker, make in markers.items():
         if marker in text:
             text = text.replace(marker, make())
+    if page == "docs/faq.md":
+        text = questions(text)
+    if page == "docs/glossary.md":
+        text = terms(text)
     text = _INSTALL.sub(lambda match: install_line(ctx, match.group(1), match.group(2) or ""), text)
     text = _DIAGRAM.sub(lambda match: draw(match.group(1)), text)
     toc = contents(text)
     text = hero(text, page, ctx)
-    if toc and page != "README.md" and text.startswith("<section class=\"fp fp-hero"):
+    if toc and page != "README.md" and "fp-grid-paths" not in text and text.startswith("<section class=\"fp fp-hero"):
         end = text.index("</section>\n") + len("</section>\n")
         text = text[:end] + toc + text[end:]
     return text

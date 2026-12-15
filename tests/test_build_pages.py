@@ -280,7 +280,7 @@ def test_the_releases_feed_is_atom() -> None:
 def test_every_hero_has_the_search_field_and_install_lines_follow_the_registry() -> None:
     ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, site_path="/site/")
     html = build_pages.render("# Title\n\nLead.\n\n<!-- install:diagramforge[pdf] -->\n", ctx, "docs/x.md")
-    assert '<script src="/site/search.js" defer>' in html
+    assert '<script src="/site/site.js" defer>' in html
     sha = REGISTRY["stack"]["forges"]["diagramforge"]["sha"]
     assert f"diagramforge[pdf] @ git+https://github.com/cesarcastrocuba/diagramforge@{sha}" in html
 
@@ -294,7 +294,7 @@ PAGE = """<!doctype html><html><head>
 <title>Testing · Forge Platform</title>
 <link rel="canonical" href="https://example.org/site/testing.html">
 </head><body><main id="content" class="site-wrap site-main">
-<section class="fp fp-hero"><h1>Testing</h1><p>One strategy.</p><div class="fp-search" role="search"><input id="fp-q"><div class="fp-search-out"></div></div><script src="/site/search.js" defer></script></section>
+<section class="fp fp-hero"><h1>Testing</h1><p>One strategy.</p><div class="fp-search" role="search"><input id="fp-q"><div class="fp-search-out"></div></div><script src="/site/site.js" defer></script></section>
 <h2 id="coverage">Coverage</h2><p>Floors &amp; types.</p><h2 id="rules">Rules</h2><p>Every repository.</p>
 </main></body></html>"""
 
@@ -309,8 +309,34 @@ def test_finish_site_writes_the_index_the_404_page_and_the_feed(tmp_path: Path) 
     index = json.loads((out / "search.json").read_text(encoding="utf-8"))
     assert [entry["url"] for entry in index] == ["index.html", "index.html#coverage", "index.html#rules"]
     assert index[1] == {"page": "Testing", "url": "index.html#coverage", "heading": "Coverage", "text": "Floors & types."}
-    assert "search.js" not in index[0]["text"]
+    assert "site.js" not in index[0]["text"]
     lost = (out / "404.html").read_text(encoding="utf-8")
     assert '<base href="https://example.org/site/">' in lost and "noindex" in lost and "canonical" not in lost
     assert "This page is not here" in lost
     assert (out / "releases.xml").is_file() and finish_site.FEED_LINK in (out / "index.html").read_text(encoding="utf-8")
+
+
+def test_the_start_pages_get_paths_questions_and_terms() -> None:
+    assert build_pages.paths_html().count('class="fp-card fp-path"') == 3
+    faq = build_pages.questions("## Using\n\n### Why?\n\nBecause.\n\n### How?\n\nLike this.\n")
+    assert faq.count('<details class="fp-card fp-qa" markdown="1"><summary>') == 2 and "<summary>Why?</summary>" in faq
+    glossary = build_pages.terms("Intro.\n\n**Pin**: A released\ncommit.\n\n**Forge**: A product.\n")
+    assert '<div class="fp-card fp-term" id="pin" markdown="1"><h3>Pin</h3>\n\nA released commit.' in glossary
+    assert '<a href="#forge">Forge</a>' in glossary and glossary.startswith("Intro.")
+
+
+def test_theme_extras_add_the_css_the_script_and_the_icons(tmp_path: Path) -> None:
+    spec = importlib.util.spec_from_file_location("theme_extras", ROOT / "scripts" / "theme_extras.py")
+    assert spec and spec.loader
+    extras = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(extras)
+    (tmp_path / "site.css").write_text("body{}", encoding="utf-8")
+    (tmp_path / "theme.json").write_text(json.dumps({"icons": {"book": "<svg>theme</svg>"}}), encoding="utf-8")
+    extras.extend(tmp_path)
+    assert ".fp-search-dialog" in (tmp_path / "site.css").read_text(encoding="utf-8")
+    assert (tmp_path / "site.js").is_file()
+    icons = json.loads((tmp_path / "theme.json").read_text(encoding="utf-8"))["icons"]
+    assert icons["book"] == "<svg>theme</svg>" and "shield-lock" in icons
+    pages = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))["pages"]
+    assert all(page.get("icon") for page in pages)  # every page has an icon the theme now knows
+    assert {page["icon"] for page in pages} <= set(icons) | {"house", "box-seam", "collection", "diagram-3", "gear", "shield-check", "file-earmark-text", "list-check", "signpost-split", "download", "journal-text", "clock-history", "people"}
