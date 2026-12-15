@@ -5,7 +5,7 @@
 
 .site-main:has(.fp) { max-width: 1240px; }
 .site-main:has(.fp-hero) { padding-top: 0; }
-.site-main:has(.fp) p, .site-main:has(.fp) li { max-width: 78ch; }
+.site-main:has(.fp) p, .site-main:has(.fp) li { max-width: none; }
 .site-main:has(.fp) h2 { border-top: 0; padding-top: 0; margin-top: 3.5rem; font-size: 2rem; letter-spacing: -.01em; }
 .site-main:has(.fp) table { display: table; }
 .fp-eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #9A5B1E; margin: 3.5rem 0 .25rem; }
@@ -19,7 +19,7 @@
 .fp-crumb { font-family: var(--font-mono); font-size: .8rem; color: #8FC2BE; }
 .fp-crumb a { color: #8FC2BE; }
 .site-main .fp-hero h1 { color: #F6F1E7; font-size: clamp(2.2rem, 5vw, 3.5rem); line-height: 1.05; font-weight: 700; margin: .8rem 0 1rem; max-width: 22ch; }
-.site-main .fp-hero p { color: #D6E7E4; font-size: 1.15rem; line-height: 1.55; margin: 0; max-width: 62ch; }
+.site-main .fp-hero p { color: #D6E7E4; font-size: 1.15rem; line-height: 1.55; margin: 0; max-width: none; }
 .fp-home .fp-hero-in { padding: 5rem 1.25rem 9rem; }
 .site-main .fp-home h1 { font-size: clamp(2.6rem, 6vw, 4rem); max-width: 18ch; }
 .fp-pill { display: inline-flex; align-items: center; gap: .6rem; font-family: var(--font-mono); font-size: .8rem; color: #BFE3DF; border: 1px solid #2C6466; border-radius: 999px; padding: .35rem .9rem; }

@@ -6,10 +6,10 @@ import importlib.util
 import json
 import re
 import sys
-import tomllib
 from pathlib import Path
 
 import pytest
+import tomllib
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = importlib.util.spec_from_file_location("build_pages", ROOT / "scripts" / "build_pages.py")
@@ -195,8 +195,50 @@ def test_stack_tiles_and_tools() -> None:
 
 def test_the_testing_table_lists_each_active_repository() -> None:
     table = build_pages.testing_table(context())
-    assert "| coreforge | forge | Base | 85 % | Unit, Contract" in table
-    assert "Golden (when it draws)" in table
+    row = table.split('<th scope="row">coreforge')[1].split("</tr>")[0]
+    assert "forge · Base" in row and '<td class="fp-floor">85 %</td>' in row and 'title="Required">●' in row
+    assert "◐ when it draws or publishes a site" in table  # the legend
     assert "no test types yet" in build_pages.testing_table(
         build_pages.Context(registry={"repos": []}, platform=PLATFORM)
     )
+
+
+RELEASES = json.loads((ROOT / "tests" / "fixtures" / "releases.json").read_text(encoding="utf-8"))
+
+
+def test_releases_group_the_latest_of_each_repository_and_skip_drafts() -> None:
+    ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, releases=RELEASES)
+    html = build_pages.releases_html(ctx)
+    assert html.index('<p class="fp-eyebrow">Forges</p>') < html.index('<p class="fp-eyebrow">Handbooks</p>')
+    assert "releases/tag/v0.19.0" in html  # CoreForge's latest in the fixture
+    draft = {"coreforge": [{"tag_name": "v9.9.9", "published_at": "2030-01-01", "draft": True}]}
+    assert "v9.9.9" not in build_pages.releases_html(build_pages.Context(registry=REGISTRY, platform=PLATFORM, releases=draft))
+    assert "were not read" in build_pages.releases_html(context())
+    recent = build_pages.recent_releases(ctx)
+    names = re.findall(r"<li><span>([^<]+)</span>", recent)
+    assert len(names) == len(set(names)) <= 5  # one line per repository
+
+
+def test_the_roadmap_board_and_the_decision_cards() -> None:
+    board = build_pages.roadmap_board((ROOT / "docs" / "roadmap.md").read_text(encoding="utf-8"))
+    assert '<section class="fp-col fp-col-done">' in board and "<header><b>Planned</b>" in board
+    cards = build_pages.decisions_html((ROOT / "docs" / "decisions.md").read_text(encoding="utf-8"))
+    ids = re.findall(r'id="(plat-dec-\d+)"', cards)
+    assert ids[0] == "plat-dec-008" and ids == sorted(ids, reverse=True)
+    assert "<p class=\"fp-big\">Owner decision" not in cards  # the preamble is folded, not the headline
+
+
+def test_long_pages_get_a_table_of_contents_and_a_crumb_with_their_menu() -> None:
+    text = "# Title\n\nLead paragraph.\n\n" + "".join(f"## Part `{n}` é\n\nText.\n\n" for n in range(5))
+    ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, menus={"docs/x.md": "Engineering"})
+    html = build_pages.render(text, ctx, "docs/x.md")
+    assert '<nav class="fp fp-toc"' in html and 'href="#part-0-e"' in html
+    assert "Engineering" in html.split("</section>")[0]
+    assert "fp-toc" not in build_pages.render(text.split("## Part `3`")[0], ctx, "docs/x.md")
+    assert build_pages.site_menus(ROOT / "site.toml")["docs/releases.md"] == "Project"
+
+
+def test_the_home_links_the_engineering_pages() -> None:
+    html = build_pages.engineering_html(context())
+    for page in ("delivery", "testing", "documentation", "versions"):
+        assert f'href="docs/{page}.md"' in html

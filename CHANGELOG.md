@@ -7,6 +7,18 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Added
 
+- A clearer site map (owner decision 2026-12-15): Engineering and Project menus, the menu in each
+  page's breadcrumb, "How we build" cards on the home page and an "On this page" row on long pages.
+- The Releases page: the latest release of every repository by group and a timeline of the last
+  ones, read from GitHub at build; the home page's latest releases show one per repository.
+- The Roadmap's Next table as a board (done, in progress, planned), the decisions as cards, a
+  matrix of test types by repository with tiles on Testing, and each product's pins, dependants
+  and coverage floor on Products.
+
+### Changed
+
+- Page text and hero introductions use the full width of the page.
+
 - The redesigned site, a portal: a hero band on every page, the home's stack of four layers, three
   doors, live figures, the "Markdown in, every format out" flow, the first series on the shelf and
   the latest releases and decision; product cards with versions and chips; the Library by series in
