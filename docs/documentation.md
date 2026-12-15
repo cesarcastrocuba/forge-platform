@@ -9,7 +9,7 @@ audit catches what goes stale because of a release somewhere else.
 The checks live in CoreForge (`CF-DEC-012`) and run in every repository through the common tier
 of the SDLC baseline. They are being rolled out in phases (see [Rollout](#rollout)).
 
-<p class="fp-eyebrow">How it works</p>
+<p class="site-eyebrow">How it works</p>
 
 ## Every fact has an owner
 
@@ -35,7 +35,7 @@ relations:
   - {from: audit, to: issue, label: "open, update, close"}
 ```
 
-<p class="fp-eyebrow">The checks</p>
+<p class="site-eyebrow">The checks</p>
 
 ## What is checked
 
@@ -79,7 +79,7 @@ When a pull request changes code (sources, scripts, workflows, `pyproject.toml`,
 requirements files) and no documentation, the Documentation job asks for the second form. Tests,
 documents and Dependabot pull requests are exempt.
 
-<p class="fp-eyebrow">Every morning</p>
+<p class="site-eyebrow">Every morning</p>
 
 ## Daily audit
 

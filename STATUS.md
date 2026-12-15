@@ -19,8 +19,10 @@ The last run of every workflow on each repository's `main`, read from GitHub whe
   registry (this repository has the `platform` kind), series order and editions from the hub's
   catalog, the Versions page from CoreForge's stack check of every active repository, the Releases
   page, the releases feed and the health lights from GitHub's API (read with the workflow's
-  read-only token). Every hero has the site search; `404.html` is generated.
-- Pins: CoreForge `v0.19.0`, DesignForge `v0.8.0` (theme) and DiagramForge `v0.3.0` (architecture
+  read-only token). The hero, breadcrumbs, "On this page", search, Copy buttons, dark toggle,
+  phone menu and `404.html` are DesignForge's and CoreForge's shared site parts (`DF-DEC-005`,
+  `CF-DEC-014`); `assets/platform.css` keeps only the platform's own pictures.
+- Pins: CoreForge `v0.20.0`, DesignForge `v0.9.1` (theme) and DiagramForge `v0.3.0` (architecture
   diagram), as in the generated stack block of `CONTRIBUTING.md`.
 - CoreForge's extraction clean-up table lives on the [Roadmap](docs/roadmap.md); it records the
   three extraction waves of 2026-12-12.

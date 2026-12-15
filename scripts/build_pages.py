@@ -39,7 +39,6 @@ import shutil
 import sys
 import tomllib
 import unicodedata
-import urllib.parse
 import urllib.request
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -102,11 +101,9 @@ class Context:
     catalog: Mapping[str, Any] | None = None
     decisions: str = ""
     pages: dict[str, str] = field(default_factory=dict)
-    menus: dict[str, str] = field(default_factory=dict)
     """The ``menu`` of each page in ``site.toml``, by its source path under build/pages."""
     releases: Mapping[str, Sequence[Mapping[str, Any]]] | None = None
     """The latest GitHub releases of each repository (``fetch_releases``), newest first."""
-    site_path: str = "/"
     """The path of the site's address (``/forge-platform/``), for files that are not pages."""
     health: Mapping[str, Mapping[str, Any]] | None = None
     """The state of each repository's workflows on its default branch (``fetch_health``)."""
@@ -202,44 +199,29 @@ def _a(url: str | None, text: str, cls: str = "") -> str:
 # Heroes
 
 
-def search_html(ctx: Context) -> str:
-    """The site script of every page: the search button in the header and copy buttons on code.
+def hero(text: str, page: str, ctx: Context) -> str:
+    """The home page's hero: its title and lead with the stack of layers beside them.
 
-    ``assets/site.js`` reads ``search.json``. Its address is absolute (the site's path): the
-    docs-site generator sends every relative address that is not a page to the repository on GitHub.
+    Every other page's leading title and paragraph become the shared hero of CoreForge's docs-site
+    generator (``site-hero``, with breadcrumbs), so only the home page draws its own.
     """
 
-    return f'<script src="{ctx.site_path}site.js" defer></script>'
-
-
-def hero(text: str, page: str, ctx: Context) -> str:
-    """The page's leading title and paragraph as a dark band; the home page also gets the stack."""
-
     match = _LEAD.match(text)
-    if not match:
+    if not match or page != "README.md":
         return text
     title, lead = match.group("title"), " ".join(match.group("lead").split())
     lead_html = _md_inline(re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", lead).replace("*", ""))
-    rest = text[match.end():]
-    if page == "README.md":
-        forges = ctx.repos("forge")
-        pill = f"{len(forges)} forges · {len(ctx.repos())} repositories · 1 registry"
-        band = (
-            '<section class="fp fp-hero fp-home"><div class="fp-hero-in"><div class="fp-hero-text">'
-            f'<span class="fp-pill">{escape(pill)}</span>'
-            f"<h1>{escape(title)}</h1><p>{lead_html}</p>"
-            '<div class="fp-actions"><a class="fp-btn fp-btn-primary" href="#choose-your-door">Choose your door</a>'
-            '<a class="fp-btn fp-btn-ghost" href="docs/architecture.md">See how it fits together</a></div>'
-            f"</div>{stack_html(ctx)}</div>{search_html(ctx)}</section>\n"
-        )
-    else:
-        band = (
-            '<section class="fp fp-hero"><div class="fp-hero-in"><div class="fp-hero-text">'
-            f'<div class="fp-crumb"><a href="{"../" if page.startswith("docs/") else ""}README.md">Home</a> / '
-            f"{escape(ctx.menus[page]) + ' / ' if ctx.menus.get(page) else ''}{escape(title)}</div>"
-            f"<h1>{escape(title)}</h1><p>{lead_html}</p></div></div>{search_html(ctx)}</section>\n"
-        )
-    return band + rest
+    forges = ctx.repos("forge")
+    pill = f"{len(forges)} forges · {len(ctx.repos())} repositories · 1 registry"
+    band = (
+        '<section class="site-hero site-hero-home"><div class="site-hero-in site-hero-split"><div class="site-hero-text">'
+        f'<span class="site-pill">{escape(pill)}</span>'
+        f"<h1>{escape(title)}</h1><p>{lead_html}</p>"
+        '<p class="site-actions"><a class="site-btn" href="#choose-your-door">Choose your door</a>'
+        '<a class="site-btn site-btn-ghost" href="docs/architecture.md">See how it fits together</a></p>'
+        f"</div>{stack_html(ctx)}</div></section>\n"
+    )
+    return band + text[match.end():]
 
 
 def stack_html(ctx: Context) -> str:
@@ -283,22 +265,22 @@ def stack_html(ctx: Context) -> str:
 def doors_html(ctx: Context) -> str:
     cards = []
     for door in ctx.platform.get("doors", []):
-        dark = " fp-card-dark" if door.get("dark") else ""
+        dark = " site-card-dark" if door.get("dark") else ""
         cards.append(
-            f'<a class="fp-card fp-door{dark}" href="{escape(door["url"], quote=True)}">'
-            f'<span class="fp-icon">{icon(door.get("icon", "doc"))}</span>'
-            f'<span class="fp-door-who">{escape(door["who"])}</span>'
+            f'<a class="site-card site-door{dark}" href="{escape(door["url"], quote=True)}">'
+            f'<span class="site-icon">{icon(door.get("icon", "doc"))}</span>'
+            f'<span class="site-card-who">{escape(door["who"])}</span>'
             f'<h3>{escape(door["title"])}</h3><p>{escape(door["text"])}</p>'
             f'{_examples(door.get("examples", []))}'
-            f'<span class="fp-card-foot">{escape(door["link"])} <span aria-hidden="true">→</span></span></a>'
+            f'<span class="site-card-foot">{escape(door["link"])} <span aria-hidden="true">→</span></span></a>'
         )
-    return f'<div class="fp fp-doors" id="choose-your-door">{"".join(cards)}</div>\n'
+    return f'<div class="fp site-doors" id="choose-your-door">{"".join(cards)}</div>\n'
 
 
 def _examples(items: Sequence[str]) -> str:
     if not items:
         return ""
-    return '<span class="fp-chips fp-door-chips">' + "".join(f"<span>{escape(item)}</span>" for item in items) + "</span>"
+    return '<span class="site-chips fp-door-chips">' + "".join(f"<span>{escape(item)}</span>" for item in items) + "</span>"
 
 
 def figures_html(ctx: Context) -> str:
@@ -342,7 +324,7 @@ def latest_html(ctx: Context) -> str:
     if ctx.releases:
         rows = recent_releases(ctx)
         releases = (
-            '<div class="fp-card"><div class="fp-card-top"><h3>Latest releases</h3>'
+            '<div class="site-card"><div class="fp-card-top"><h3>Latest releases</h3>'
             '<a href="docs/releases.md">All releases →</a></div>'
             f'<ul class="fp-list">{rows}</ul></div>'
         )
@@ -352,7 +334,7 @@ def latest_html(ctx: Context) -> str:
         for name, entry in sorted(forges.items(), key=lambda item: _title(ctx, item[0]))
     )
     releases = (
-        '<div class="fp-card"><div class="fp-card-top"><h3>Current releases</h3>'
+        '<div class="site-card"><div class="fp-card-top"><h3>Current releases</h3>'
         '<a href="docs/versions.md">Versions →</a></div>'
         f'<ul class="fp-list">{rows}</ul></div>'
     )
@@ -364,14 +346,14 @@ def _latest_grid(ctx: Context, releases: str) -> str:
     if decision:
         ident, status, text = decision
         decided = (
-            '<div class="fp-card fp-decision"><div class="fp-card-top"><h3>Latest platform decision</h3>'
+            '<div class="site-card fp-decision"><div class="fp-card-top"><h3>Latest platform decision</h3>'
             '<a href="docs/decisions.md">All decisions →</a></div>'
             f'<span class="fp-mono">{escape(ident)} · {escape(status)}</span>'
             f'<p class="fp-big">{_md_inline(text)}</p></div>'
         )
     else:
         decided = ""
-    return f'<div class="fp fp-grid fp-grid-wide">{releases}{decided}</div>\n'
+    return f'<div class="fp site-cards fp-grid-wide">{releases}{decided}</div>\n'
 
 
 def _title(ctx: Context, name: str) -> str:
@@ -397,25 +379,25 @@ def products_html(ctx: Context) -> str:
         released = name in forges
         planned = repo["kind"] == "forge" and not released
         version = _pinned(forges[name]) if released else ("no release yet" if planned else "")
-        style = " fp-card-planned" if planned else (" fp-card-dark" if layer == "products" else "")
+        style = " fp-card-planned" if planned else (" site-card-dark" if layer == "products" else "")
         tag = "Planned" if planned else ctx.layer_title(layer)
-        tag_cls = "fp-tag fp-tag-warm" if layer in ("base", "library") or planned else "fp-tag"
+        tag_cls = "site-tag fp-tag-warm" if layer in ("base", "library") or planned else "site-tag"
         chip_html = "".join(f"<span>{escape(chip)}</span>" for chip in chips.get(name, []))
         links = [_a(repo.get("site"), "Site"), _a(_repo_url(ctx.owner, name), "Repository")]
         if not repo.get("site"):
             links = links[1:]
         cards.append(
-            f'<article class="fp-card{style}"><div class="fp-card-top"><span class="fp-icon">{icon(name)}</span>'
+            f'<article class="site-card{style}"><div class="fp-card-top"><span class="site-icon">{icon(name)}</span>'
             f'<span class="{tag_cls}">{escape(tag)}</span></div>'
             f'<div class="fp-title-row"><h3>{health_dot(ctx, name)}{escape(repo["title"])}</h3>'
             f'{f"<span class=fp-version>{escape(version)}</span>" if version else ""}</div>'
             f"<p>{_md_inline(ctx.roles[name])}</p>"
-            f'{f"<div class=fp-chips>{chip_html}</div>" if chip_html else ""}'
+            f'{f"<div class=site-chips>{chip_html}</div>" if chip_html else ""}'
             f"{_product_facts(ctx, repo)}"
-            f'<div class="fp-card-foot">{"".join(links)}'
+            f'<div class="site-card-foot">{"".join(links)}'
             f'<span class="fp-muted">{escape(STATUS_LABEL.get(repo.get("status", "active"), ""))}</span></div></article>'
         )
-    return f'<div class="fp fp-grid">{"".join(cards)}</div>\n'
+    return f'<div class="fp site-cards">{"".join(cards)}</div>\n'
 
 
 def _product_facts(ctx: Context, repo: Mapping[str, Any]) -> str:
@@ -448,9 +430,9 @@ def _book_card(ctx: Context, repo: Mapping[str, Any], entry: Mapping[str, Any] |
     short = str(repo["title"]).replace(" Handbook", "")
     cover_cls = f"fp-cover-{position if 1 <= position <= 3 else (2 if published else 0)}"
     small = f"Edition {edition}" if edition else ("Published" if published else "In preparation")
-    tags = [f'<span class="fp-tag">{"Published" if published else "In preparation"}</span>']
+    tags = [f'<span class="site-tag">{"Published" if published else "In preparation"}</span>']
     if series:
-        tags.append(f'<span class="fp-tag fp-tag-warm">{escape(str(series.get("title")))} · Book {position}</span>')
+        tags.append(f'<span class="site-tag fp-tag-warm">{escape(str(series.get("title")))} · Book {position}</span>')
     links = []
     if repo.get("site"):
         links.append(_a(repo["site"], "Read online"))
@@ -469,8 +451,8 @@ def _book_card(ctx: Context, repo: Mapping[str, Any], entry: Mapping[str, Any] |
         f"<small>{escape(small)}</small><strong>{escape(short)}</strong></a>"
     )
     return (
-        f'<article class="fp-card fp-book">{cover}<div class="fp-book-body"><div class="fp-chips">{"".join(tags)}</div>'
-        f'<h3>{escape(str(repo["title"]))}</h3><div class="fp-card-foot" style="border:0;padding:0;margin:0">{"".join(links)}</div>'
+        f'<article class="site-card fp-book">{cover}<div class="fp-book-body"><div class="site-chips">{"".join(tags)}</div>'
+        f'<h3>{escape(str(repo["title"]))}</h3><div class="site-card-foot" style="border:0;padding:0;margin:0">{"".join(links)}</div>'
         f"{comp_html}</div></article>"
     )
 
@@ -504,7 +486,7 @@ def library_html(ctx: Context, limit: int | None = None) -> str:
         published = sum(1 for _, repo, _ in books if repo.get("site") and repo.get("status", "active") == "active")
         note = f" {published} of {len(books)} published. Read them in this order." if key not in ("pending", "more") else ""
         parts.append(
-            f'<div class="fp"><p class="fp-eyebrow">{escape(titles[key])}</p>'
+            f'<div class="fp"><p class="site-eyebrow">{escape(titles[key])}</p>'
             f'<p class="fp-note">{len(books)} {"book" if len(books) == 1 else "books"}.{note}'
             f"{hub_link if key not in ('pending', 'more') else ''}</p>"
             f'<div class="fp-shelf">{cards}</div></div>'
@@ -561,11 +543,11 @@ def tiers_html(ctx: Context) -> str:
         users = [repo for repo in ctx.repos() if tier in (repo.get("tiers") or kinds.get(repo["kind"], {}).get("tiers", []))]
         items = "".join(f"<li>{escape(job.split(' / ', 1)[-1])}</li>" for job in jobs)
         cards.append(
-            f'<div class="fp-card fp-tier fp-tier-{escape(tier)}"><span class="fp-mono" style="font-size:.78rem;color:#CFE6E3">'
+            f'<div class="site-card fp-tier fp-tier-{escape(tier)}"><span class="fp-mono" style="font-size:.78rem;color:#CFE6E3">'
             f"reusable-{escape(tier)}.yml</span><h3>{escape(tier.title())} tier</h3>"
             f"<p>{escape(TIER_TEXT.get(tier, ''))} {len(users)} repositories.</p><ul>{items}</ul></div>"
         )
-    return f'<div class="fp fp-grid">{"".join(cards)}</div>\n'
+    return f'<div class="fp site-cards">{"".join(cards)}</div>\n'
 
 
 LEVEL_MARK = {"required": ("●", "Required"), "recommended": ("○", "Recommended")}
@@ -701,20 +683,6 @@ def versions_tables(results: Sequence[Mapping[str, Any]] | None, registry: Mappi
 # Site map, contents, engineering, releases, roadmap board, decisions
 
 
-def site_menus(site_toml: Path) -> dict[str, str]:
-    """Each page's ``menu`` in ``site.toml`` (Engineering, Project), keyed by its source under build/pages."""
-
-    if not site_toml.is_file():
-        return {}
-    data = tomllib.loads(site_toml.read_text(encoding="utf-8"))
-    menus = {}
-    for entry in data.get("pages", []):
-        source = str(entry.get("source", "")).removeprefix("build/pages/")
-        if entry.get("menu"):
-            menus[source] = str(entry["menu"])
-    return menus
-
-
 def slug(heading: str) -> str:
     """The anchor Python-Markdown's ``toc`` extension gives a heading."""
 
@@ -722,18 +690,6 @@ def slug(heading: str) -> str:
     text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
     text = re.sub(r"[^\w\s-]", "", text).strip().lower()
     return re.sub(r"[-\s]+", "-", text)
-
-
-TOC_MIN = 5
-"""A page with this many ``##`` sections or more gets an "On this page" row under its hero."""
-
-
-def contents(text: str) -> str:
-    headings = re.findall(r"^## (.+)$", text, re.MULTILINE)
-    if len(headings) < TOC_MIN:
-        return ""
-    links = "".join(f'<a href="#{slug(h)}">{_md_inline(h)}</a>' for h in headings)
-    return f'<nav class="fp fp-toc" aria-label="On this page"><span>On this page</span>{links}</nav>\n'
 
 
 def engineering_html(ctx: Context) -> str:
@@ -756,11 +712,11 @@ def engineering_html(ctx: Context) -> str:
          f"{tools} pinned tools" if tools else "Pinned in one registry"),
     ]
     body = "".join(
-        f'<a class="fp-card fp-eng" href="{href}"><h3>{escape(title)}</h3><p>{escape(text)}</p>'
-        f'<span class="fp-card-foot"><span class="fp-mono">{escape(figure)}</span><span aria-hidden="true">→</span></span></a>'
+        f'<a class="site-card fp-eng" href="{href}"><h3>{escape(title)}</h3><p>{escape(text)}</p>'
+        f'<span class="site-card-foot"><span class="fp-mono">{escape(figure)}</span><span aria-hidden="true">→</span></span></a>'
         for href, title, text, figure in cards
     )
-    return f'<div class="fp fp-grid fp-grid-4">{body}</div>\n'
+    return f'<div class="fp site-cards fp-grid-4">{body}</div>\n'
 
 
 RELEASES_URL = "https://api.github.com/repos/{owner}/{name}/releases?per_page=5"
@@ -821,8 +777,8 @@ def releases_html(ctx: Context) -> str:
     parts = []
     for group in ("Forges", "Library", "Handbooks", "Case sites"):
         cards = [
-            f'<a class="fp-card fp-release" href="{escape(str(release["html_url"]), quote=True)}">'
-            f'<span class="fp-icon">{icon(repo["name"] if repo["name"] in ICONS else "book")}</span>'
+            f'<a class="site-card fp-release" href="{escape(str(release["html_url"]), quote=True)}">'
+            f'<span class="site-icon">{icon(repo["name"] if repo["name"] in ICONS else "book")}</span>'
             f'<span class="fp-release-name">{escape(str(repo["title"]))}</span>'
             f'<b class="fp-mono">{escape(str(release["tag_name"]))}</b>'
             f'<span class="fp-note">{_day(release["published_at"])}</span></a>'
@@ -830,7 +786,7 @@ def releases_html(ctx: Context) -> str:
             if KIND_GROUP.get(repo["kind"]) == group
         ]
         if cards:
-            parts.append(f'<p class="fp-eyebrow">{group}</p><div class="fp fp-grid fp-grid-releases">{"".join(cards)}</div>')
+            parts.append(f'<p class="site-eyebrow">{group}</p><div class="fp site-cards fp-grid-releases">{"".join(cards)}</div>')
     rows = "".join(
         f'<li><span class="fp-mono fp-date">{_day(release["published_at"])}</span>'
         f'<span>{escape(str(repo["title"]))}</span>'
@@ -885,7 +841,7 @@ def roadmap_board(roadmap: str) -> str:
     for work, repos, state in (row[:3] for row in _table_rows(section) if len(row) >= 3):
         column = next((name for name, words in BOARD if state.startswith(words)), "In progress")
         columns[column].append(
-            f'<article class="fp-card fp-task"><h3>{_md_cell(work)}</h3>'
+            f'<article class="site-card fp-task"><h3>{_md_cell(work)}</h3>'
             f'<p class="fp-note">{_md_cell(repos)}</p><p>{_md_cell(state)}</p></article>'
         )
     body = "".join(
@@ -908,9 +864,9 @@ def decisions_html(decisions: str) -> str:
         first = body.partition(". ")[0]
         first = first[:1].upper() + first[1:]
         cards.append(
-            f'<article class="fp-card fp-dec" id="{ident.lower()}"><div class="fp-card-top">'
+            f'<article class="site-card fp-dec" id="{ident.lower()}"><div class="fp-card-top">'
             f'<span class="fp-mono">{escape(ident)}</span>'
-            f'<span class="fp-tag">{escape(status)}{" · " + date.group(1) if date else ""}</span></div>'
+            f'<span class="site-tag">{escape(status)}{" · " + date.group(1) if date else ""}</span></div>'
             f'<p class="fp-big">{_md_cell(first.rstrip(".") + ".")}</p>'
             f'<details><summary>Decision and rationale</summary><p>{_md_cell(text)}</p>'
             f'<p><strong>Why:</strong> {_md_cell(rationale)}</p></details></article>'
@@ -1048,12 +1004,12 @@ def health_html(ctx: Context) -> str:
         detail = ", ".join(_a(run.get("html_url"), str(run.get("name"))) for run in shown) if shown else f"{len(workflows)} workflows"
         when = max((str(run.get("created_at") or "") for run in workflows), default="")
         tiles.append(
-            f'<a class="fp-card fp-health fp-health-{state}" href="{_repo_url(ctx.owner, repo["name"])}/actions">'
+            f'<a class="site-card fp-health fp-health-{state}" href="{_repo_url(ctx.owner, repo["name"])}/actions">'
             f'<span class="fp-dot fp-dot-{state}" aria-hidden="true"></span>'
             f'<b>{escape(_title(ctx, repo["name"]))}</b><span class="fp-note">{escape(HEALTH_LABEL[state])}</span>'
             f'<span class="fp-note fp-mono">{_strip_links(detail)}{" · " + _day(when) if when else ""}</span></a>'
         )
-    return f'{health_strip(ctx, link=False)}<div class="fp fp-grid fp-grid-health">{"".join(tiles)}</div>\n'
+    return f'{health_strip(ctx, link=False)}<div class="fp site-cards fp-grid-health">{"".join(tiles)}</div>\n'
 
 
 def _strip_links(html: str) -> str:
@@ -1122,12 +1078,12 @@ def paths_html() -> str:
     """The three ways in on Get started, as cards that jump to their section."""
 
     cards = "".join(
-        f'<a class="fp-card fp-path" href="{anchor}"><span class="fp-icon">{icon(name)}</span>'
-        f'<span class="fp-tag">{escape(product)} · 5 min</span><h3>{escape(title)}</h3><p>{escape(text)}</p>'
-        '<span class="fp-card-foot">Show the steps <span aria-hidden="true">↓</span></span></a>'
+        f'<a class="site-card fp-path" href="{anchor}"><span class="site-icon">{icon(name)}</span>'
+        f'<span class="site-tag">{escape(product)} · 5 min</span><h3>{escape(title)}</h3><p>{escape(text)}</p>'
+        '<span class="site-card-foot">Show the steps <span aria-hidden="true">↓</span></span></a>'
         for name, title, text, anchor, product in PATHS
     )
-    return f'<div class="fp fp-grid fp-grid-paths">{cards}</div>\n'
+    return f'<div class="fp site-cards fp-grid-paths">{cards}</div>\n'
 
 
 _QUESTION = re.compile(r"^### ([^\n]+)\n\n(.*?)(?=^### |^## |\Z)", re.DOTALL | re.MULTILINE)
@@ -1138,7 +1094,7 @@ def questions(text: str) -> str:
     """Each ``### question`` and its answer as a folding card (the FAQ)."""
 
     return _QUESTION.sub(
-        lambda m: f'<details class="fp-card fp-qa" markdown="1"><summary>{_md_inline(m.group(1))}</summary>\n\n'
+        lambda m: f'<details class="site-card site-qa" markdown="1"><summary>{_md_inline(m.group(1))}</summary>\n\n'
         f"{m.group(2).strip()}\n\n</details>\n\n",
         text,
     )
@@ -1151,14 +1107,14 @@ def terms(text: str) -> str:
     if not found:
         return text
     cards = "".join(
-        f'<div class="fp-card fp-term" id="{slug(term)}" markdown="1"><h3>{escape(term)}</h3>\n\n{" ".join(body.split())}\n\n</div>\n'
+        f'<div class="site-card fp-term" id="{slug(term)}" markdown="1"><h3>{escape(term)}</h3>\n\n{" ".join(body.split())}\n\n</div>\n'
         for term, body in found
     )
     letters = "".join(f'<a href="#{slug(term)}">{escape(term)}</a>' for term, _ in found)
     first = _TERM.search(text)
     assert first
     rest = _TERM.sub("", text[first.start():]).strip()
-    return f'{text[:first.start()]}<nav class="fp fp-toc fp-term-index" aria-label="Terms"><span>Terms</span>{letters}</nav>\n\n<div class="fp fp-terms" markdown="1">\n{cards}</div>\n\n{rest}\n'
+    return f'{text[:first.start()]}<nav class="fp site-toc fp-term-index" aria-label="Terms"><span>Terms</span>{letters}</nav>\n\n<div class="fp fp-terms" markdown="1">\n{cards}</div>\n\n{rest}\n'
 
 
 _INSTALL = re.compile(r"<!-- install:([a-z-]+)(\[[a-z,]+\])? -->")
@@ -1208,12 +1164,7 @@ def render(text: str, ctx: Context, page: str = "") -> str:
         text = terms(text)
     text = _INSTALL.sub(lambda match: install_line(ctx, match.group(1), match.group(2) or ""), text)
     text = _DIAGRAM.sub(lambda match: draw(match.group(1)), text)
-    toc = contents(text)
-    text = hero(text, page, ctx)
-    if toc and page != "README.md" and "fp-grid-paths" not in text and text.startswith("<section class=\"fp fp-hero"):
-        end = text.index("</section>\n") + len("</section>\n")
-        text = text[:end] + toc + text[end:]
-    return text
+    return hero(text, page, ctx)
 
 
 def check_roles(registry: Mapping[str, Any], roles: Mapping[str, str]) -> list[str]:
@@ -1250,10 +1201,8 @@ def build(
         stack=stack,
         catalog=catalog,
         decisions=decisions.read_text(encoding="utf-8") if decisions.is_file() else "",
-        menus=site_menus(root / "site.toml"),
         releases=releases,
         health=health,
-        site_path=urllib.parse.urlsplit(site_url).path or "/",
     )
     if out.exists():
         shutil.rmtree(out)

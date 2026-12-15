@@ -57,6 +57,16 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Changed
 
+- Pins CoreForge `v0.20.0` (`9f5438c`, the shared docs-site chrome) and DesignForge `v0.9.1`
+  (`fcd258c`, the shared site components).
+- One look with every product site (owner request 2026-12-15): the hero, breadcrumbs, "On this
+  page", cards, doors, buttons, questions, search (the same dialog as the Quarto sites, Ctrl+K or
+  /), Copy buttons, dark toggle, phone menu, reading progress and the 404 page now come from
+  DesignForge (`DF-DEC-005`) and CoreForge's docs-site generator (`CF-DEC-014`). Removed the
+  platform's own copies: `assets/site.js`, `assets/icons.json`, the search and 404 code of
+  `scripts/finish_site.py`, the hero, crumb and contents code of `scripts/build_pages.py` and about
+  90 lines of `assets/platform.css`.
+
 - The home page presents DocForge for documents of every kind (architecture, CVs and cover letters,
   slide decks, proposals, any Markdown), with examples on its door.
 - Page text and hero introductions use the full width of every page; the Security page has a hero.
