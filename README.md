@@ -30,6 +30,8 @@ built (`scripts/build_pages.py`): [Products](docs/products.md), [Architecture](d
 
 <!-- figures -->
 
+<!-- health-strip -->
+
 <p class="fp-eyebrow">How it works</p>
 
 ## Markdown in, every format out

@@ -1,0 +1,705 @@
+{
+ "coreforge": {
+  "workflows": [
+   {
+    "name": "ci",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/coreforge/actions/runs/49507189025",
+    "created_at": "2026-12-15T09:23:43Z",
+    "head_sha": "270e0e1eae178b25a1018e8842b39c22e1204065"
+   },
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/coreforge/actions/runs/49507189145",
+    "created_at": "2026-12-15T09:23:43Z",
+    "head_sha": "270e0e1eae178b25a1018e8842b39c22e1204065"
+   },
+   {
+    "name": "content",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/coreforge/actions/runs/49507189039",
+    "created_at": "2026-12-15T09:23:43Z",
+    "head_sha": "270e0e1eae178b25a1018e8842b39c22e1204065"
+   },
+   {
+    "name": "code",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/coreforge/actions/runs/49507189319",
+    "created_at": "2026-12-15T09:23:43Z",
+    "head_sha": "270e0e1eae178b25a1018e8842b39c22e1204065"
+   },
+   {
+    "name": "pages",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/coreforge/actions/runs/49507189089",
+    "created_at": "2026-12-15T09:23:43Z",
+    "head_sha": "270e0e1eae178b25a1018e8842b39c22e1204065"
+   },
+   {
+    "name": "docs-audit",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/coreforge/actions/runs/49498682982",
+    "created_at": "2026-12-15T08:34:26Z",
+    "head_sha": "642fee9cf7e0950e4ff61e9f6a4126478f2d2cef"
+   },
+   {
+    "name": "stack-audit",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/coreforge/actions/runs/49497757914",
+    "created_at": "2026-12-15T08:28:56Z",
+    "head_sha": "642fee9cf7e0950e4ff61e9f6a4126478f2d2cef"
+   },
+   {
+    "name": "release",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/coreforge/actions/runs/49427366903",
+    "created_at": "2026-12-15T00:15:34Z",
+    "head_sha": "c4ab4f01ca9819c9e5212117caf9191abb1bcae2"
+   },
+   {
+    "name": "scorecard-audit",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/coreforge/actions/runs/49424142914",
+    "created_at": "2026-12-14T23:55:33Z",
+    "head_sha": "56c6c3d38db8a6cdd770bf38720ad41c3b05496f"
+   }
+  ]
+ },
+ "handbookforge": {
+  "workflows": [
+   {
+    "name": "pages",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbookforge/actions/runs/49497100474",
+    "created_at": "2026-12-15T08:24:54Z",
+    "head_sha": "e8b2e5198aa4be25e43c1221f4d8d966099366d8"
+   },
+   {
+    "name": "code",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbookforge/actions/runs/49497100542",
+    "created_at": "2026-12-15T08:24:54Z",
+    "head_sha": "e8b2e5198aa4be25e43c1221f4d8d966099366d8"
+   },
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbookforge/actions/runs/49497100511",
+    "created_at": "2026-12-15T08:24:54Z",
+    "head_sha": "e8b2e5198aa4be25e43c1221f4d8d966099366d8"
+   },
+   {
+    "name": "ci",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbookforge/actions/runs/49497100212",
+    "created_at": "2026-12-15T08:24:53Z",
+    "head_sha": "e8b2e5198aa4be25e43c1221f4d8d966099366d8"
+   },
+   {
+    "name": "release",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbookforge/actions/runs/49494032134",
+    "created_at": "2026-12-15T08:05:56Z",
+    "head_sha": "43e91734702d031c4ccf0d7244c130d12af70434"
+   },
+   {
+    "name": "clean-clone",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "failure",
+    "html_url": "https://github.com/cesarcastrocuba/handbookforge/actions/runs/49438581951",
+    "created_at": "2026-12-15T01:28:51Z",
+    "head_sha": "01445395b979154054152f3b92b933a414c4eb19"
+   }
+  ]
+ },
+ "docforge": {
+  "workflows": [
+   {
+    "name": "Pages",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge/actions/runs/49507199187",
+    "created_at": "2026-12-15T09:23:47Z",
+    "head_sha": "99139629b396dd9635968fc1d0a61914ef07e6ba"
+   },
+   {
+    "name": "CI",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge/actions/runs/49507198171",
+    "created_at": "2026-12-15T09:23:46Z",
+    "head_sha": "99139629b396dd9635968fc1d0a61914ef07e6ba"
+   },
+   {
+    "name": "code",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge/actions/runs/49507198822",
+    "created_at": "2026-12-15T09:23:46Z",
+    "head_sha": "99139629b396dd9635968fc1d0a61914ef07e6ba"
+   },
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge/actions/runs/49507198939",
+    "created_at": "2026-12-15T09:23:46Z",
+    "head_sha": "99139629b396dd9635968fc1d0a61914ef07e6ba"
+   }
+  ]
+ },
+ "designforge": {
+  "workflows": [
+   {
+    "name": "ci",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/designforge/actions/runs/49430982718",
+    "created_at": "2026-12-15T00:38:54Z",
+    "head_sha": "c9f0dbcb8b70f0ac3392e6486aaf7c33a4eb5349"
+   },
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/designforge/actions/runs/49430982994",
+    "created_at": "2026-12-15T00:38:54Z",
+    "head_sha": "c9f0dbcb8b70f0ac3392e6486aaf7c33a4eb5349"
+   },
+   {
+    "name": "code",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/designforge/actions/runs/49430983013",
+    "created_at": "2026-12-15T00:38:54Z",
+    "head_sha": "c9f0dbcb8b70f0ac3392e6486aaf7c33a4eb5349"
+   },
+   {
+    "name": "pages",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/designforge/actions/runs/49430983056",
+    "created_at": "2026-12-15T00:38:54Z",
+    "head_sha": "c9f0dbcb8b70f0ac3392e6486aaf7c33a4eb5349"
+   },
+   {
+    "name": "release",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/designforge/actions/runs/49022261020",
+    "created_at": "2026-12-12T20:26:40Z",
+    "head_sha": "f9650df35606319ae52d21376ff0eb40d42a4d82"
+   }
+  ]
+ },
+ "diagramforge": {
+  "workflows": [
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/diagramforge/actions/runs/49430992156",
+    "created_at": "2026-12-15T00:38:58Z",
+    "head_sha": "214baf020134173062c9c089e7b06ab719ab38da"
+   },
+   {
+    "name": "pages",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/diagramforge/actions/runs/49430991950",
+    "created_at": "2026-12-15T00:38:58Z",
+    "head_sha": "214baf020134173062c9c089e7b06ab719ab38da"
+   },
+   {
+    "name": "code",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/diagramforge/actions/runs/49430991115",
+    "created_at": "2026-12-15T00:38:57Z",
+    "head_sha": "214baf020134173062c9c089e7b06ab719ab38da"
+   },
+   {
+    "name": "ci",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/diagramforge/actions/runs/49430991036",
+    "created_at": "2026-12-15T00:38:57Z",
+    "head_sha": "214baf020134173062c9c089e7b06ab719ab38da"
+   },
+   {
+    "name": "release",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/diagramforge/actions/runs/48997759564",
+    "created_at": "2026-12-12T16:28:45Z",
+    "head_sha": "541d1335ee472627130f1762e4f5c5586d8989c7"
+   }
+  ]
+ },
+ "forge-platform": {
+  "workflows": [
+   {
+    "name": "content",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/forge-platform/actions/runs/49439343595",
+    "created_at": "2026-12-15T01:33:54Z",
+    "head_sha": "12b961bc1af5acee07d7dc4a3f6235f2e363ce7b"
+   },
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/forge-platform/actions/runs/49431009575",
+    "created_at": "2026-12-15T00:39:05Z",
+    "head_sha": "12b961bc1af5acee07d7dc4a3f6235f2e363ce7b"
+   },
+   {
+    "name": "pages",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/forge-platform/actions/runs/49431009321",
+    "created_at": "2026-12-15T00:39:04Z",
+    "head_sha": "12b961bc1af5acee07d7dc4a3f6235f2e363ce7b"
+   },
+   {
+    "name": "ci",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/forge-platform/actions/runs/49431008950",
+    "created_at": "2026-12-15T00:39:04Z",
+    "head_sha": "12b961bc1af5acee07d7dc4a3f6235f2e363ce7b"
+   }
+  ]
+ },
+ "handbooks-hub": {
+  "workflows": [
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbooks-hub/actions/runs/49495320202",
+    "created_at": "2026-12-15T08:13:56Z",
+    "head_sha": "22b83e8673c43ea3f6163eb05e2bd12e5ade30e7"
+   },
+   {
+    "name": "portal-pages",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbooks-hub/actions/runs/49495319639",
+    "created_at": "2026-12-15T08:13:56Z",
+    "head_sha": "22b83e8673c43ea3f6163eb05e2bd12e5ade30e7"
+   },
+   {
+    "name": "code",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbooks-hub/actions/runs/49495320125",
+    "created_at": "2026-12-15T08:13:56Z",
+    "head_sha": "22b83e8673c43ea3f6163eb05e2bd12e5ade30e7"
+   },
+   {
+    "name": "ci",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbooks-hub/actions/runs/49495319554",
+    "created_at": "2026-12-15T08:13:56Z",
+    "head_sha": "22b83e8673c43ea3f6163eb05e2bd12e5ade30e7"
+   }
+  ]
+ },
+ "handbooks-template": {
+  "workflows": [
+   {
+    "name": "template-release",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbooks-template/actions/runs/49497680289",
+    "created_at": "2026-12-15T08:28:27Z",
+    "head_sha": "29f852a9adb0d50c6658fd03ff151a7cf6692f6f"
+   },
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbooks-template/actions/runs/49497605439",
+    "created_at": "2026-12-15T08:28:00Z",
+    "head_sha": "29f852a9adb0d50c6658fd03ff151a7cf6692f6f"
+   },
+   {
+    "name": "ci",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbooks-template/actions/runs/49497604863",
+    "created_at": "2026-12-15T08:28:00Z",
+    "head_sha": "29f852a9adb0d50c6658fd03ff151a7cf6692f6f"
+   },
+   {
+    "name": "content",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbooks-template/actions/runs/49497605377",
+    "created_at": "2026-12-15T08:28:00Z",
+    "head_sha": "29f852a9adb0d50c6658fd03ff151a7cf6692f6f"
+   }
+  ]
+ },
+ "handbook-sample-01": {
+  "workflows": [
+   {
+    "name": "content",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-sample-01/actions/runs/49495311179",
+    "created_at": "2026-12-15T08:13:53Z",
+    "head_sha": "c4853bf27aee4ba3b8c09b3c8b78ae1c9c0c84e0"
+   },
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-sample-01/actions/runs/49495311441",
+    "created_at": "2026-12-15T08:13:53Z",
+    "head_sha": "c4853bf27aee4ba3b8c09b3c8b78ae1c9c0c84e0"
+   },
+   {
+    "name": "ci",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-sample-01/actions/runs/49495310632",
+    "created_at": "2026-12-15T08:13:53Z",
+    "head_sha": "c4853bf27aee4ba3b8c09b3c8b78ae1c9c0c84e0"
+   }
+  ]
+ },
+ "handbook-solutions-architecture": {
+  "workflows": [
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-solutions-architecture/actions/runs/49497057999",
+    "created_at": "2026-12-15T08:24:38Z",
+    "head_sha": "80d49e0aad7326aad4867d4744c5c5612c6db6e1"
+   },
+   {
+    "name": "content",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-solutions-architecture/actions/runs/49497058079",
+    "created_at": "2026-12-15T08:24:38Z",
+    "head_sha": "80d49e0aad7326aad4867d4744c5c5612c6db6e1"
+   },
+   {
+    "name": "ci",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-solutions-architecture/actions/runs/49497057700",
+    "created_at": "2026-12-15T08:24:37Z",
+    "head_sha": "80d49e0aad7326aad4867d4744c5c5612c6db6e1"
+   },
+   {
+    "name": "release",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-solutions-architecture/actions/runs/48971417145",
+    "created_at": "2026-12-12T11:57:49Z",
+    "head_sha": "9d3cbde9c698e902718c4ddf546c10092a3ff104"
+   }
+  ]
+ },
+ "handbook-software-architecture": {
+  "workflows": [
+   {
+    "name": "ci",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-software-architecture/actions/runs/49497066271",
+    "created_at": "2026-12-15T08:24:41Z",
+    "head_sha": "289b629a2ac995b12f2a521128976672148f5616"
+   },
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-software-architecture/actions/runs/49497067106",
+    "created_at": "2026-12-15T08:24:41Z",
+    "head_sha": "289b629a2ac995b12f2a521128976672148f5616"
+   },
+   {
+    "name": "content",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-software-architecture/actions/runs/49497067205",
+    "created_at": "2026-12-15T08:24:41Z",
+    "head_sha": "289b629a2ac995b12f2a521128976672148f5616"
+   },
+   {
+    "name": "release",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-software-architecture/actions/runs/48971418829",
+    "created_at": "2026-12-12T11:57:50Z",
+    "head_sha": "ec0a7851dcc8d45409ffaca819a0ff8f481e1283"
+   }
+  ]
+ },
+ "handbook-enterprise-architecture": {
+  "workflows": [
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-enterprise-architecture/actions/runs/49497075846",
+    "created_at": "2026-12-15T08:24:44Z",
+    "head_sha": "c4948fe818c89d501a069b50c3b69672043e6507"
+   },
+   {
+    "name": "ci",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-enterprise-architecture/actions/runs/49497075302",
+    "created_at": "2026-12-15T08:24:44Z",
+    "head_sha": "c4948fe818c89d501a069b50c3b69672043e6507"
+   },
+   {
+    "name": "content",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-enterprise-architecture/actions/runs/49497075734",
+    "created_at": "2026-12-15T08:24:44Z",
+    "head_sha": "c4948fe818c89d501a069b50c3b69672043e6507"
+   },
+   {
+    "name": "release",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-enterprise-architecture/actions/runs/48971420325",
+    "created_at": "2026-12-12T11:57:51Z",
+    "head_sha": "93a3f0923577f679d7af8d218f65d2aa5b2ceb00"
+   }
+  ]
+ },
+ "handbook-security-architecture": {
+  "workflows": [
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-security-architecture/actions/runs/49496499389",
+    "created_at": "2026-12-15T08:21:13Z",
+    "head_sha": "1b96a51bdf81b96efe753fd8f8385dd89c4aa8ed"
+   },
+   {
+    "name": "ci",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-security-architecture/actions/runs/49496498959",
+    "created_at": "2026-12-15T08:21:13Z",
+    "head_sha": "1b96a51bdf81b96efe753fd8f8385dd89c4aa8ed"
+   },
+   {
+    "name": "content",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/handbook-security-architecture/actions/runs/49496499402",
+    "created_at": "2026-12-15T08:21:13Z",
+    "head_sha": "1b96a51bdf81b96efe753fd8f8385dd89c4aa8ed"
+   }
+  ]
+ },
+ "docforge-solutions-architecture": {
+  "workflows": [
+   {
+    "name": "content",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/actions/runs/49441317420",
+    "created_at": "2026-12-15T01:47:52Z",
+    "head_sha": "fda3fe52e63edc5ae8c0c481abdbf89b23902989"
+   },
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/actions/runs/49430952622",
+    "created_at": "2026-12-15T00:38:42Z",
+    "head_sha": "fda3fe52e63edc5ae8c0c481abdbf89b23902989"
+   },
+   {
+    "name": "CI",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/actions/runs/49430951485",
+    "created_at": "2026-12-15T00:38:42Z",
+    "head_sha": "fda3fe52e63edc5ae8c0c481abdbf89b23902989"
+   },
+   {
+    "name": "Release",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/actions/runs/49035028107",
+    "created_at": "2026-12-12T22:33:52Z",
+    "head_sha": "73c4fa363c6b0c538b0f620ecb293d7e3cb37abd"
+   }
+  ]
+ },
+ "docforge-software-architecture": {
+  "workflows": [
+   {
+    "name": "content",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge-software-architecture/actions/runs/49442755714",
+    "created_at": "2026-12-15T01:58:06Z",
+    "head_sha": "68f6ac04725956c0cf0132d14eb90306337f152a"
+   },
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge-software-architecture/actions/runs/49430960752",
+    "created_at": "2026-12-15T00:38:45Z",
+    "head_sha": "68f6ac04725956c0cf0132d14eb90306337f152a"
+   },
+   {
+    "name": "CI",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge-software-architecture/actions/runs/49430960082",
+    "created_at": "2026-12-15T00:38:45Z",
+    "head_sha": "68f6ac04725956c0cf0132d14eb90306337f152a"
+   },
+   {
+    "name": "Release",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge-software-architecture/actions/runs/49035030248",
+    "created_at": "2026-12-12T22:33:53Z",
+    "head_sha": "8e878189d89516d4a86f25a4b09a66b18d07d03a"
+   }
+  ]
+ },
+ "docforge-enterprise-architecture": {
+  "workflows": [
+   {
+    "name": "content",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/actions/runs/49438571091",
+    "created_at": "2026-12-15T01:28:46Z",
+    "head_sha": "cf676c3a4c5fb05ad69668242a2504c381c51b23"
+   },
+   {
+    "name": "CI",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/actions/runs/49430972070",
+    "created_at": "2026-12-15T00:38:50Z",
+    "head_sha": "cf676c3a4c5fb05ad69668242a2504c381c51b23"
+   },
+   {
+    "name": "hygiene",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/actions/runs/49430972434",
+    "created_at": "2026-12-15T00:38:50Z",
+    "head_sha": "cf676c3a4c5fb05ad69668242a2504c381c51b23"
+   },
+   {
+    "name": "Release",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/actions/runs/49035962725",
+    "created_at": "2026-12-12T22:43:30Z",
+    "head_sha": "0656c013d23362e23691ca4bf78e81b505e27860"
+   }
+  ]
+ }
+}

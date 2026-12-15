@@ -242,3 +242,75 @@ def test_the_home_links_the_engineering_pages() -> None:
     html = build_pages.engineering_html(context())
     for page in ("delivery", "testing", "documentation", "versions"):
         assert f'href="docs/{page}.md"' in html
+
+
+HEALTH = json.loads((ROOT / "tests" / "fixtures" / "health.json").read_text(encoding="utf-8"))
+
+
+def test_the_health_light_of_a_repository() -> None:
+    run = {"name": "ci", "event": "push", "status": "completed", "conclusion": "success"}
+    assert build_pages.health_state({"workflows": [run]}) == "green"
+    assert build_pages.health_state({"workflows": [run, {**run, "name": "docs", "conclusion": "failure"}]}) == "red"
+    assert build_pages.health_state({"workflows": [{**run, "status": "in_progress", "conclusion": None}]}) == "amber"
+    assert build_pages.health_state(None) == "unknown"
+    runs = [{**run, "conclusion": "success"}, {**run, "conclusion": "failure"}, {**run, "name": "pr", "event": "pull_request"}]
+    assert build_pages.workflow_states(runs) == [{**{k: None for k in ("html_url", "created_at", "head_sha")}, **run}]
+
+
+def test_health_tiles_strip_and_product_dots() -> None:
+    ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, health=HEALTH)
+    tiles = build_pages.health_html(ctx)
+    assert tiles.count('class="fp-card fp-health ') == sum(1 for r in REGISTRY["repos"] if r.get("status", "active") == "active")
+    assert "repositories with every workflow passing" in build_pages.health_strip(ctx)
+    assert 'class="fp-dot fp-dot-' in build_pages.products_html(ctx)
+    assert "fp-dot" not in build_pages.products_html(context())
+    assert "were not read" in build_pages.health_html(context())
+
+
+def test_the_releases_feed_is_atom() -> None:
+    import xml.etree.ElementTree as ET
+
+    ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, releases=RELEASES)
+    feed = ET.fromstring(build_pages.releases_feed(ctx, "https://example.org/site/"))
+    entries = feed.findall("{http://www.w3.org/2005/Atom}entry")
+    assert 0 < len(entries) <= 30
+    assert feed.find("{http://www.w3.org/2005/Atom}title").text == "Forge Platform releases"
+
+
+def test_every_hero_has_the_search_field_and_install_lines_follow_the_registry() -> None:
+    ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, site_path="/site/")
+    html = build_pages.render("# Title\n\nLead.\n\n<!-- install:diagramforge[pdf] -->\n", ctx, "docs/x.md")
+    assert '<script src="/site/search.js" defer>' in html
+    sha = REGISTRY["stack"]["forges"]["diagramforge"]["sha"]
+    assert f"diagramforge[pdf] @ git+https://github.com/cesarcastrocuba/diagramforge@{sha}" in html
+
+
+FINISH = importlib.util.spec_from_file_location("finish_site", ROOT / "scripts" / "finish_site.py")
+assert FINISH and FINISH.loader
+finish_site = importlib.util.module_from_spec(FINISH)
+FINISH.loader.exec_module(finish_site)
+
+PAGE = """<!doctype html><html><head>
+<title>Testing · Forge Platform</title>
+<link rel="canonical" href="https://example.org/site/testing.html">
+</head><body><main id="content" class="site-wrap site-main">
+<section class="fp fp-hero"><h1>Testing</h1><p>One strategy.</p><div class="fp-search" role="search"><input id="fp-q"><div class="fp-search-out"></div></div><script src="/site/search.js" defer></script></section>
+<h2 id="coverage">Coverage</h2><p>Floors &amp; types.</p><h2 id="rules">Rules</h2><p>Every repository.</p>
+</main></body></html>"""
+
+
+def test_finish_site_writes_the_index_the_404_page_and_the_feed(tmp_path: Path) -> None:
+    out, extra = tmp_path / "site", tmp_path / "extra"
+    out.mkdir()
+    extra.mkdir()
+    (out / "index.html").write_text(PAGE, encoding="utf-8")
+    (extra / "releases.xml").write_text("<feed/>", encoding="utf-8")
+    finish_site.finish(out, extra, "https://example.org/site/")
+    index = json.loads((out / "search.json").read_text(encoding="utf-8"))
+    assert [entry["url"] for entry in index] == ["index.html", "index.html#coverage", "index.html#rules"]
+    assert index[1] == {"page": "Testing", "url": "index.html#coverage", "heading": "Coverage", "text": "Floors & types."}
+    assert "search.js" not in index[0]["text"]
+    lost = (out / "404.html").read_text(encoding="utf-8")
+    assert '<base href="https://example.org/site/">' in lost and "noindex" in lost and "canonical" not in lost
+    assert "This page is not here" in lost
+    assert (out / "releases.xml").is_file() and finish_site.FEED_LINK in (out / "index.html").read_text(encoding="utf-8")

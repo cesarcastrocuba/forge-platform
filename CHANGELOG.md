@@ -9,15 +9,18 @@ All notable changes to this repository are recorded here. The site is not versio
 
 - A clearer site map (owner decision 2026-12-15): Engineering and Project menus, the menu in each
   page's breadcrumb, "How we build" cards on the home page and an "On this page" row on long pages.
+- A light per repository: the last run of every workflow on `main`, read from GitHub at build, as
+  tiles on Status, a strip on the home page and a dot on each product card.
+- The Start menu: Get started (a book, a document or a diagram in five minutes, with the install
+  line the registry pins), FAQ and Glossary.
+- Site search in every hero (`assets/search.js`, `search.json` written by `scripts/finish_site.py`)
+  and a styled 404 page.
+- An Atom feed of the releases (`releases.xml`), linked from every page's head and from Releases.
 - The Releases page: the latest release of every repository by group and a timeline of the last
   ones, read from GitHub at build; the home page's latest releases show one per repository.
 - The Roadmap's Next table as a board (done, in progress, planned), the decisions as cards, a
   matrix of test types by repository with tiles on Testing, and each product's pins, dependants
   and coverage floor on Products.
-
-### Changed
-
-- Page text and hero introductions use the full width of the page.
 
 - The redesigned site, a portal: a hero band on every page, the home's stack of four layers, three
   doors, live figures, the "Markdown in, every format out" flow, the first series on the shelf and
@@ -47,6 +50,7 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Changed
 
+- Page text and hero introductions use the full width of every page; the Security page has a hero.
 - Testing page: the strategy is in force (CoreForge 0.19.0, `CF-DEC-013`): coverage and floors of every forge and the hub, the security tests that run now (Ruff `S`, OpenSSF Scorecard, SBOM and attestations, input safety, mixed content) and the rollout state. CoreForge pinned at v0.19.0.
 - Pins CoreForge v0.17.0 (`5e2e9eb`); the Testing page lists each repository's test types and coverage floor from the registry (`PLAT-DEC-007` phase 5).
 - Pins CoreForge v0.15.0 (`7151176`), DesignForge v0.7.0 (`f375aff`) and DiagramForge v0.3.0 (`541d133`) where used; the CONTRIBUTING stack table is regenerated.

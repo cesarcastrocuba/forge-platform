@@ -38,6 +38,7 @@ import re
 import shutil
 import sys
 import unicodedata
+import urllib.parse
 import urllib.request
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -106,6 +107,10 @@ class Context:
     """The ``menu`` of each page in ``site.toml``, by its source path under build/pages."""
     releases: Mapping[str, Sequence[Mapping[str, Any]]] | None = None
     """The latest GitHub releases of each repository (``fetch_releases``), newest first."""
+    site_path: str = "/"
+    """The path of the site's address (``/forge-platform/``), for files that are not pages."""
+    health: Mapping[str, Mapping[str, Any]] | None = None
+    """The state of each repository's workflows on its default branch (``fetch_health``)."""
 
     @property
     def roles(self) -> Mapping[str, str]:
@@ -198,6 +203,20 @@ def _a(url: str | None, text: str, cls: str = "") -> str:
 # Heroes
 
 
+def search_html(ctx: Context) -> str:
+    """The search field of every hero; ``assets/search.js`` shows it and reads ``search.json``.
+
+    The script's address is absolute (the site's path): the docs-site generator sends every relative
+    address that is not a page to the repository on GitHub.
+    """
+
+    return (
+        '<div class="fp-search" role="search"><label class="fp-sr" for="fp-q">Search the site</label>'
+        '<input id="fp-q" type="search" placeholder="Search the site  /" autocomplete="off" hidden>'
+        f'<div class="fp-search-out" aria-live="polite"></div></div><script src="{ctx.site_path}search.js" defer></script>'
+    )
+
+
 def hero(text: str, page: str, ctx: Context) -> str:
     """The page's leading title and paragraph as a dark band; the home page also gets the stack."""
 
@@ -216,14 +235,14 @@ def hero(text: str, page: str, ctx: Context) -> str:
             f"<h1>{escape(title)}</h1><p>{lead_html}</p>"
             '<div class="fp-actions"><a class="fp-btn fp-btn-primary" href="#choose-your-door">Choose your door</a>'
             '<a class="fp-btn fp-btn-ghost" href="docs/architecture.md">See how it fits together</a></div>'
-            f"</div>{stack_html(ctx)}</div></section>\n"
+            f"</div>{stack_html(ctx)}</div>{search_html(ctx)}</section>\n"
         )
     else:
         band = (
             '<section class="fp fp-hero"><div class="fp-hero-in"><div class="fp-hero-text">'
             f'<div class="fp-crumb"><a href="{"../" if page.startswith("docs/") else ""}README.md">Home</a> / '
             f"{escape(ctx.menus[page]) + ' / ' if ctx.menus.get(page) else ''}{escape(title)}</div>"
-            f"<h1>{escape(title)}</h1><p>{lead_html}</p></div></div></section>\n"
+            f"<h1>{escape(title)}</h1><p>{lead_html}</p></div></div>{search_html(ctx)}</section>\n"
         )
     return band + rest
 
@@ -386,7 +405,7 @@ def products_html(ctx: Context) -> str:
         cards.append(
             f'<article class="fp-card{style}"><div class="fp-card-top"><span class="fp-icon">{icon(name)}</span>'
             f'<span class="{tag_cls}">{escape(tag)}</span></div>'
-            f'<div class="fp-title-row"><h3>{escape(repo["title"])}</h3>'
+            f'<div class="fp-title-row"><h3>{health_dot(ctx, name)}{escape(repo["title"])}</h3>'
             f'{f"<span class=fp-version>{escape(version)}</span>" if version else ""}</div>'
             f"<p>{_md_inline(ctx.roles[name])}</p>"
             f'{f"<div class=fp-chips>{chip_html}</div>" if chip_html else ""}'
@@ -935,6 +954,162 @@ def draw(source: str) -> str:
 # Pages
 
 
+# ---------------------------------------------------------------------------------------------
+# Health: the state of every repository's workflows on its default branch
+
+
+RUNS_URL = "https://api.github.com/repos/{owner}/{name}/actions/runs?branch={branch}&per_page=50&exclude_pull_requests=true"
+HEALTH_EVENTS = ("push", "schedule", "workflow_dispatch")
+FAILED = ("failure", "timed_out", "startup_failure", "action_required")
+
+
+def fetch_health(registry: Mapping[str, Any], token: str | None = None) -> dict[str, dict[str, Any]]:
+    """The last run of each workflow on every active repository's ``main``, from GitHub's API."""
+
+    found: dict[str, dict[str, Any]] = {}
+    for repo in registry["repos"]:
+        if repo.get("status", "active") != "active":
+            continue
+        url = RUNS_URL.format(owner=registry["owner"], name=repo["name"], branch=repo.get("branch", "main"))
+        request = urllib.request.Request(url)
+        request.add_header("Accept", "application/vnd.github+json")
+        if token:
+            request.add_header("Authorization", f"Bearer {token}")
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                runs = json.loads(response.read().decode("utf-8")).get("workflow_runs", [])
+        except OSError as exc:
+            print(f"warning: the workflows of {repo['name']} were not read ({exc})", file=sys.stderr)
+            continue
+        found[repo["name"]] = {"workflows": workflow_states(runs)}
+    return found
+
+
+def workflow_states(runs: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """The newest run of each workflow (pushes, schedules and manual runs), newest first."""
+
+    latest: dict[str, dict[str, Any]] = {}
+    for run in runs:
+        if run.get("event") not in HEALTH_EVENTS or run.get("name") in latest:
+            continue
+        latest[str(run.get("name"))] = {
+            key: run.get(key) for key in ("name", "event", "status", "conclusion", "html_url", "created_at", "head_sha")
+        }
+    return list(latest.values())
+
+
+def health_state(entry: Mapping[str, Any] | None) -> str:
+    """``green``, ``red`` (a workflow's last run failed), ``amber`` (one is running) or ``unknown``."""
+
+    workflows = (entry or {}).get("workflows") or []
+    if not workflows:
+        return "unknown"
+    if any(run.get("conclusion") in FAILED for run in workflows):
+        return "red"
+    if any(run.get("status") != "completed" for run in workflows):
+        return "amber"
+    return "green"
+
+
+HEALTH_LABEL = {"green": "All workflows passing", "red": "A workflow is failing", "amber": "A workflow is running", "unknown": "Not read in this build"}
+
+
+def health_dot(ctx: Context, name: str) -> str:
+    if not ctx.health:
+        return ""
+    state = health_state(ctx.health.get(name))
+    return f'<span class="fp-dot fp-dot-{state}" title="{HEALTH_LABEL[state]}" role="img" aria-label="{HEALTH_LABEL[state]}"></span>'
+
+
+def health_html(ctx: Context) -> str:
+    """One tile per active repository: its light, its failing workflows and when it last ran."""
+
+    if not ctx.health:
+        return "> [!NOTE]\n> The workflows were not read for this build (GitHub's API).\n"
+    tiles = []
+    for repo in ctx.repos():
+        if repo.get("status", "active") != "active":
+            continue
+        entry = ctx.health.get(repo["name"])
+        state = health_state(entry)
+        workflows = (entry or {}).get("workflows") or []
+        failing = [run for run in workflows if run.get("conclusion") in FAILED]
+        running = [run for run in workflows if run.get("status") != "completed"]
+        shown = failing or running
+        detail = ", ".join(_a(run.get("html_url"), str(run.get("name"))) for run in shown) if shown else f"{len(workflows)} workflows"
+        when = max((str(run.get("created_at") or "") for run in workflows), default="")
+        tiles.append(
+            f'<a class="fp-card fp-health fp-health-{state}" href="{_repo_url(ctx.owner, repo["name"])}/actions">'
+            f'<span class="fp-dot fp-dot-{state}" aria-hidden="true"></span>'
+            f'<b>{escape(_title(ctx, repo["name"]))}</b><span class="fp-note">{escape(HEALTH_LABEL[state])}</span>'
+            f'<span class="fp-note fp-mono">{_strip_links(detail)}{" · " + _day(when) if when else ""}</span></a>'
+        )
+    return f'{health_strip(ctx, link=False)}<div class="fp fp-grid fp-grid-health">{"".join(tiles)}</div>\n'
+
+
+def _strip_links(html: str) -> str:
+    """Tiles are links themselves: keep a nested link's text only."""
+
+    return re.sub(r"<a [^>]*>(.*?)</a>", r"\1", html)
+
+
+def health_strip(ctx: Context, link: bool = True) -> str:
+    """A one-line count of the lights, with one dot per repository."""
+
+    if not ctx.health:
+        return ""
+    active = [repo for repo in ctx.repos() if repo.get("status", "active") == "active"]
+    states = [(repo, health_state(ctx.health.get(repo["name"]))) for repo in active]
+    green = sum(1 for _, state in states if state == "green")
+    dots = "".join(
+        f'<span class="fp-dot fp-dot-{state}" title="{escape(_title(ctx, repo["name"]))}: {HEALTH_LABEL[state]}"></span>'
+        for repo, state in states
+    )
+    more = '<a href="STATUS.md#health">Health of every repository →</a>' if link else ""
+    return (
+        f'<div class="fp fp-health-strip"><b>{green} of {len(states)}</b><span>repositories with every workflow '
+        f"passing on <code>main</code></span><span class=\"fp-dots\">{dots}</span>{more}</div>\n"
+    )
+
+
+# ---------------------------------------------------------------------------------------------
+# The releases feed (Atom)
+
+
+def releases_feed(ctx: Context, site_url: str, limit: int = 30) -> str:
+    """An Atom feed of the last releases across the platform."""
+
+    pairs = _published(ctx)[:limit]
+    updated = str(pairs[0][1]["published_at"]) if pairs else "1970-01-01T00:00:00Z"
+    entries = []
+    for repo, release in pairs:
+        title = f"{_title(ctx, repo['name'])} {release.get('tag_name')}"
+        url = str(release.get("html_url") or _repo_url(ctx.owner, repo["name"]))
+        entries.append(
+            f"<entry><title>{escape(title)}</title><link href=\"{escape(url, quote=True)}\"/>"
+            f"<id>{escape(url)}</id><updated>{escape(str(release['published_at']))}</updated>"
+            f"<summary>{escape(str(release.get('name') or title))}</summary></entry>"
+        )
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">'
+        f"<title>Forge Platform releases</title><link href=\"{site_url}releases.xml\" rel=\"self\"/>"
+        f"<link href=\"{site_url}releases.html\"/><id>{site_url}releases.xml</id><updated>{updated}</updated>"
+        f"{''.join(entries)}</feed>\n"
+    )
+
+
+_INSTALL = re.compile(r"<!-- install:([a-z-]+)(\[[a-z,]+\])? -->")
+
+
+def install_line(ctx: Context, name: str, extras: str = "") -> str:
+    """The requirement line that installs a forge at the commit of its release in the registry."""
+
+    entry = ctx.expected().get("forges", {}).get(name)
+    if not isinstance(entry, Mapping) or not entry.get("sha"):
+        return f"```text\n{name}{extras} @ git+https://github.com/{ctx.owner}/{name}@<commit of its latest release>\n```"
+    return f"```text\n{name}{extras} @ git+https://github.com/{ctx.owner}/{name}@{entry['sha']} # {entry.get('version', '')}\n```"
+
+
 def render(text: str, ctx: Context, page: str = "") -> str:
     source = text  # the roadmap board and the decision cards read tables that are skipped on the site
     text = _SKIP.sub("", text)
@@ -954,6 +1129,8 @@ def render(text: str, ctx: Context, page: str = "") -> str:
         "<!-- releases -->": lambda: releases_html(ctx),
         "<!-- roadmap-board -->": lambda: roadmap_board(source),
         "<!-- decisions -->": lambda: decisions_html(source),
+        "<!-- health -->": lambda: health_html(ctx),
+        "<!-- health-strip -->": lambda: health_strip(ctx),
         "<!-- stack-tiles -->": lambda: stack_tiles(ctx),
         "<!-- tools -->": lambda: tools_table(ctx),
         "<!-- versions -->": lambda: versions_tables(ctx.stack, ctx.registry),
@@ -961,6 +1138,7 @@ def render(text: str, ctx: Context, page: str = "") -> str:
     for marker, make in markers.items():
         if marker in text:
             text = text.replace(marker, make())
+    text = _INSTALL.sub(lambda match: install_line(ctx, match.group(1), match.group(2) or ""), text)
     text = _DIAGRAM.sub(lambda match: draw(match.group(1)), text)
     toc = contents(text)
     text = hero(text, page, ctx)
@@ -990,12 +1168,14 @@ def build(
     stack: Sequence[Mapping[str, Any]] | None = None,
     catalog: Mapping[str, Any] | None = None,
     releases: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
+    health: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> list[Path]:
     platform = tomllib.loads((root / "platform.toml").read_text(encoding="utf-8"))
     problems = check_roles(registry, platform["roles"])
     if problems:
         raise ValueError("\n".join(problems))
     decisions = root / "docs" / "decisions.md"
+    site_url = tomllib.loads((root / "site.toml").read_text(encoding="utf-8"))["url"]
     ctx = Context(
         registry=registry,
         platform=platform,
@@ -1004,6 +1184,8 @@ def build(
         decisions=decisions.read_text(encoding="utf-8") if decisions.is_file() else "",
         menus=site_menus(root / "site.toml"),
         releases=releases,
+        health=health,
+        site_path=urllib.parse.urlsplit(site_url).path or "/",
     )
     if out.exists():
         shutil.rmtree(out)
@@ -1014,6 +1196,10 @@ def build(
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render(source.read_text(encoding="utf-8"), ctx, relative), encoding="utf-8")
         written.append(target)
+    extra = out.parent / "extra"  # files copied as they are into the site (scripts/finish_site.py)
+    extra.mkdir(parents=True, exist_ok=True)
+    if releases:
+        (extra / "releases.xml").write_text(releases_feed(ctx, site_url), encoding="utf-8")
     return written
 
 
@@ -1023,6 +1209,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--catalog", type=Path, help="a catalog.json (default: the hub's on main; skipped if unreachable)")
     parser.add_argument("--stack", type=Path, help="the results of scripts/collect_stack.py, for the Versions page")
     parser.add_argument("--releases", type=Path, help="a releases.json (default: GitHub's API; skipped if unreachable)")
+    parser.add_argument("--health", type=Path, help="a health.json (default: GitHub's API; skipped if unreachable)")
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "pages")
     args = parser.parse_args(argv)
     if args.registry:
@@ -1042,8 +1229,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         releases = json.loads(args.releases.read_text(encoding="utf-8"))
     else:
         releases = fetch_releases(registry, os.environ.get("GITHUB_TOKEN")) or None
+    if args.health:
+        health = json.loads(args.health.read_text(encoding="utf-8"))
+    else:
+        health = fetch_health(registry, os.environ.get("GITHUB_TOKEN")) or None
     try:
-        written = build(ROOT, args.out, registry, stack, catalog, releases)
+        written = build(ROOT, args.out, registry, stack, catalog, releases, health)
     except ValueError as exc:
         print(exc, file=sys.stderr)
         return 1
