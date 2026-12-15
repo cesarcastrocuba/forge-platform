@@ -5,6 +5,9 @@ What the platform is building next, across repositories. Each forge's own plans 
 
 ## Next
 
+<!-- roadmap-board -->
+
+<!-- site:skip -->
 | Work | Repositories | State |
 | --- | --- | --- |
 | A link back to this site in the header of every site (`PLAT-DEC-006`) | DesignForge `0.5.0` and CoreForge's docs-site generator, then every forge, the hub and DocForge; books and case sites at their next edition | Done (2026-12-12): forges, hub and DocForge; the books from SA 6.1.3, SW 1.0.3 and EA 1.0.4; the case sites from SA cases v1.3.5, SW cases v1.0.5 and EA cases v1.0.5 |
@@ -14,6 +17,7 @@ What the platform is building next, across repositories. Each forge's own plans 
 | The security trilogy: Security Architecture, Secure Software Delivery, Detection and Incident Response | Three new book repositories, on the next book template | Repositories created; indexes under review |
 | MediaForge: chapter videos built from the books | MediaForge, on CoreForge and DesignForge | Planned in its own project |
 | Spanish editions of the handbooks | HandbookForge, the hub, the books | Proposed |
+<!-- /site:skip -->
 
 ## Extraction clean-up
 

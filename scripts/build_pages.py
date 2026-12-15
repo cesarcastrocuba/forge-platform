@@ -33,10 +33,13 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import os
 import re
 import shutil
 import sys
 import tomllib
+import unicodedata
+import urllib.parse
 import urllib.request
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -49,12 +52,13 @@ PAGES = ("README.md", "CONTRIBUTING.md", "SECURITY.md", "STATUS.md", "CHANGELOG.
 """Root files that are site pages; every ``docs/*.md`` is one too."""
 
 REGISTRY_URL = "https://raw.githubusercontent.com/cesarcastrocuba/coreforge/{commit}/sdlc/repos.json"
+HUB_URL = "https://cesarcastrocuba.github.io/handbooks-hub/"
 CATALOG_URL = "https://raw.githubusercontent.com/cesarcastrocuba/handbooks-hub/main/catalog/catalog.json"
 DIAGRAM_TOKENS = ROOT / "assets" / "diagram-tokens.json"
 _PIN = re.compile(r"^coreforge\[site\] @ git\+https://github\.com/cesarcastrocuba/coreforge@([0-9a-f]{40})", re.MULTILINE)
 _DIAGRAM = re.compile(r"^```diagram\n(.*?)^```\n", re.DOTALL | re.MULTILINE)
 _SKIP = re.compile(r"<!-- site:skip -->.*?<!-- /site:skip -->\n?", re.DOTALL)
-_LEAD = re.compile(r"\A# (?P<title>[^\n]+)\n\n(?P<lead>(?:[^\n#<|>`-][^\n]*\n)+)")
+_LEAD = re.compile(r"\A# (?P<title>[^\n]+)\n\n(?P<lead>(?:(?!```)[^\n#<|>-][^\n]*\n)+)")
 
 PRODUCT_KINDS = ("forge", "hub", "template")
 STATUS_LABEL = {"active": "Active", "pending": "In preparation"}
@@ -98,6 +102,14 @@ class Context:
     catalog: Mapping[str, Any] | None = None
     decisions: str = ""
     pages: dict[str, str] = field(default_factory=dict)
+    menus: dict[str, str] = field(default_factory=dict)
+    """The ``menu`` of each page in ``site.toml``, by its source path under build/pages."""
+    releases: Mapping[str, Sequence[Mapping[str, Any]]] | None = None
+    """The latest GitHub releases of each repository (``fetch_releases``), newest first."""
+    site_path: str = "/"
+    """The path of the site's address (``/forge-platform/``), for files that are not pages."""
+    health: Mapping[str, Mapping[str, Any]] | None = None
+    """The state of each repository's workflows on its default branch (``fetch_health``)."""
 
     @property
     def roles(self) -> Mapping[str, str]:
@@ -190,6 +202,20 @@ def _a(url: str | None, text: str, cls: str = "") -> str:
 # Heroes
 
 
+def search_html(ctx: Context) -> str:
+    """The search field of every hero; ``assets/search.js`` shows it and reads ``search.json``.
+
+    The script's address is absolute (the site's path): the docs-site generator sends every relative
+    address that is not a page to the repository on GitHub.
+    """
+
+    return (
+        '<div class="fp-search" role="search"><label class="fp-sr" for="fp-q">Search the site</label>'
+        '<input id="fp-q" type="search" placeholder="Search the site  /" autocomplete="off" hidden>'
+        f'<div class="fp-search-out" aria-live="polite"></div></div><script src="{ctx.site_path}search.js" defer></script>'
+    )
+
+
 def hero(text: str, page: str, ctx: Context) -> str:
     """The page's leading title and paragraph as a dark band; the home page also gets the stack."""
 
@@ -208,13 +234,14 @@ def hero(text: str, page: str, ctx: Context) -> str:
             f"<h1>{escape(title)}</h1><p>{lead_html}</p>"
             '<div class="fp-actions"><a class="fp-btn fp-btn-primary" href="#choose-your-door">Choose your door</a>'
             '<a class="fp-btn fp-btn-ghost" href="docs/architecture.md">See how it fits together</a></div>'
-            f"</div>{stack_html(ctx)}</div></section>\n"
+            f"</div>{stack_html(ctx)}</div>{search_html(ctx)}</section>\n"
         )
     else:
         band = (
             '<section class="fp fp-hero"><div class="fp-hero-in"><div class="fp-hero-text">'
-            f'<div class="fp-crumb"><a href="{"../" if page.startswith("docs/") else ""}README.md">Home</a> / {escape(title)}</div>'
-            f"<h1>{escape(title)}</h1><p>{lead_html}</p></div></div></section>\n"
+            f'<div class="fp-crumb"><a href="{"../" if page.startswith("docs/") else ""}README.md">Home</a> / '
+            f"{escape(ctx.menus[page]) + ' / ' if ctx.menus.get(page) else ''}{escape(title)}</div>"
+            f"<h1>{escape(title)}</h1><p>{lead_html}</p></div></div>{search_html(ctx)}</section>\n"
         )
     return band + rest
 
@@ -300,7 +327,8 @@ def latest_decision(decisions: str) -> tuple[str, str, str] | None:
     if not rows:
         return None
     ident, status, text = rows[-1]
-    text = re.sub(r"^Owner decision [0-9-]+(?:, [^:]+)?: ", "", text.strip())
+    text = re.sub(r"^Owner decision [0-9-]+(?: \([^)]*\))?(?:, [^:]+)?: ", "", text.strip())
+    text = text[:1].upper() + text[1:]
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
     first = re.split(r"(?<=\.) ", text, maxsplit=1)[0]
     return ident, status.strip(), first
@@ -308,6 +336,14 @@ def latest_decision(decisions: str) -> tuple[str, str, str] | None:
 
 def latest_html(ctx: Context) -> str:
     forges = ctx.expected().get("forges", {})
+    if ctx.releases:
+        rows = recent_releases(ctx)
+        releases = (
+            '<div class="fp-card"><div class="fp-card-top"><h3>Latest releases</h3>'
+            '<a href="docs/releases.md">All releases →</a></div>'
+            f'<ul class="fp-list">{rows}</ul></div>'
+        )
+        return _latest_grid(ctx, releases)
     rows = "".join(
         f'<li><span>{escape(_title(ctx, name))}</span><span class="fp-mono fp-version">{escape(_pinned(entry))}</span></li>'
         for name, entry in sorted(forges.items(), key=lambda item: _title(ctx, item[0]))
@@ -317,6 +353,10 @@ def latest_html(ctx: Context) -> str:
         '<a href="docs/versions.md">Versions →</a></div>'
         f'<ul class="fp-list">{rows}</ul></div>'
     )
+    return _latest_grid(ctx, releases)
+
+
+def _latest_grid(ctx: Context, releases: str) -> str:
     decision = latest_decision(ctx.decisions)
     if decision:
         ident, status, text = decision
@@ -364,14 +404,32 @@ def products_html(ctx: Context) -> str:
         cards.append(
             f'<article class="fp-card{style}"><div class="fp-card-top"><span class="fp-icon">{icon(name)}</span>'
             f'<span class="{tag_cls}">{escape(tag)}</span></div>'
-            f'<div class="fp-title-row"><h3>{escape(repo["title"])}</h3>'
+            f'<div class="fp-title-row"><h3>{health_dot(ctx, name)}{escape(repo["title"])}</h3>'
             f'{f"<span class=fp-version>{escape(version)}</span>" if version else ""}</div>'
             f"<p>{_md_inline(ctx.roles[name])}</p>"
             f'{f"<div class=fp-chips>{chip_html}</div>" if chip_html else ""}'
+            f"{_product_facts(ctx, repo)}"
             f'<div class="fp-card-foot">{"".join(links)}'
             f'<span class="fp-muted">{escape(STATUS_LABEL.get(repo.get("status", "active"), ""))}</span></div></article>'
         )
     return f'<div class="fp fp-grid">{"".join(cards)}</div>\n'
+
+
+def _product_facts(ctx: Context, repo: Mapping[str, Any]) -> str:
+    """What a product pins, who pins it and its coverage floor, from the registry."""
+
+    names = {other["name"] for other in ctx.repos()}
+    uses = [_title(ctx, name) for name in repo.get("uses") or [] if name in names]
+    used_by = [other for other in ctx.repos() if repo["name"] in (other.get("uses") or [])]
+    floor = (repo.get("coverage") or {}).get("floor")
+    facts = []
+    if uses:
+        facts.append(f"<div><dt>Pins</dt><dd>{escape(', '.join(uses))}</dd></div>")
+    if used_by:
+        facts.append(f"<div><dt>Pinned by</dt><dd>{len(used_by)} repositories</dd></div>")
+    if floor is not None:
+        facts.append(f"<div><dt>Coverage floor</dt><dd>{floor} %</dd></div>")
+    return f'<dl class="fp-facts">{"".join(facts)}</dl>' if facts else ""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -436,13 +494,16 @@ def library_html(ctx: Context, limit: int | None = None) -> str:
             groups.setdefault("more", []).append((99, repo, entry))
     order = [key for key in groups if key not in ("pending", "more")] + [k for k in ("pending", "more") if k in groups]
     parts = []
+    hub_link = f' Downloads and chapter summaries are on <a href="{HUB_URL}">the Handbook Hub</a>.'
     for key in order[: limit or None]:
         books = sorted(groups[key], key=lambda item: item[0])
         cards = "".join(_book_card(ctx, repo, entry, companions) for _, repo, entry in books)
-        note = " Read top down, in this order." if key not in ("pending", "more") else ""
+        published = sum(1 for _, repo, _ in books if repo.get("site") and repo.get("status", "active") == "active")
+        note = f" {published} of {len(books)} published. Read them in this order." if key not in ("pending", "more") else ""
         parts.append(
             f'<div class="fp"><p class="fp-eyebrow">{escape(titles[key])}</p>'
-            f'<p class="fp-note">{len(books)} {"book" if len(books) == 1 else "books"}.{note}</p>'
+            f'<p class="fp-note">{len(books)} {"book" if len(books) == 1 else "books"}.{note}'
+            f"{hub_link if key not in ('pending', 'more') else ''}</p>"
             f'<div class="fp-shelf">{cards}</div></div>'
         )
     return "\n".join(parts) + "\n"
@@ -504,34 +565,59 @@ def tiers_html(ctx: Context) -> str:
     return f'<div class="fp fp-grid">{"".join(cards)}</div>\n'
 
 
+LEVEL_MARK = {"required": ("●", "Required"), "recommended": ("○", "Recommended")}
+
+
 def testing_table(ctx: Context) -> str:
-    """Each active repository's test types and coverage floor, from the registry (PLAT-DEC-007)."""
+    """Each active repository's test types and coverage floor as a matrix, from the registry (PLAT-DEC-007)."""
 
     testing = ctx.registry.get("testing") or {}
     types = testing.get("types") or {}
     kinds = testing.get("kinds") or {}
     if not types:
         return "> [!NOTE]\n> The registry this build read has no test types yet (`testing`, CoreForge 0.17.0).\n"
-    lines = [
-        "| Repository | Kind | Layer | Coverage floor | Required | Recommended or conditional |",
-        "| --- | --- | --- | --- | --- | --- |",
-    ]
+    head = "".join(f'<th scope="col" class="fp-rot"><span>{escape(str(spec.get("title", name)))}</span></th>' for name, spec in types.items())
+    rows = []
     for repo in ctx.repos():
         if repo.get("status", "active") != "active":
             continue
         levels = kinds.get(repo["kind"], {})
-        required = [types[name]["title"] for name, level in levels.items() if level == "required" and name in types]
-        other = [
-            f"{types[name]['title']} ({level})"
-            for name, level in levels.items()
-            if level != "required" and name in types
-        ]
+        cells = []
+        for name in types:
+            level = levels.get(name)
+            mark, label = LEVEL_MARK.get(level or "", ("◐", f"When {level.removeprefix('when ')}") if level else ("·", "Not applicable"))
+            cells.append(f'<td class="fp-lv fp-lv-{slug(level or "na")}" title="{escape(label, quote=True)}">{mark}</td>')
         floor = (repo.get("coverage") or {}).get("floor")
-        lines.append(
-            f"| {repo['name']} | {repo['kind']} | {ctx.layer_title(ctx.layer(repo))} "
-            f"| {f'{floor} %' if floor is not None else '—'} | {', '.join(required) or '—'} | {', '.join(other) or '—'} |"
+        rows.append(
+            f'<tr><th scope="row">{escape(repo["name"])}<small>{escape(repo["kind"])} · {escape(ctx.layer_title(ctx.layer(repo)))}</small></th>'
+            f'<td class="fp-floor">{f"{floor} %" if floor is not None else "—"}</td>{"".join(cells)}</tr>'
         )
-    return "\n".join(lines) + "\n"
+    legend = (
+        '<p class="fp-legend"><span>● required</span><span>○ recommended</span>'
+        '<span>◐ when it draws or publishes a site</span><span>· not applicable</span></p>'
+    )
+    return (
+        f'<div class="fp fp-matrix-wrap"><table class="fp-matrix"><thead><tr><th scope="col">Repository</th>'
+        f'<th scope="col" class="fp-rot"><span>Coverage floor</span></th>{head}</tr></thead>'
+        f'<tbody>{"".join(rows)}</tbody></table></div>{legend}\n'
+    )
+
+
+def testing_tiles(ctx: Context) -> str:
+    testing = ctx.registry.get("testing") or {}
+    floors = [int(repo["coverage"]["floor"]) for repo in ctx.repos() if (repo.get("coverage") or {}).get("floor") is not None]
+    active = [repo for repo in ctx.repos() if repo.get("status", "active") == "active"]
+    tiles = [
+        ("Test types", str(len(testing.get("types") or {})), "one list for every repository"),
+        ("Kinds of repository", str(len(testing.get("kinds") or {})), "each with its required types"),
+        ("Coverage floors", str(len(floors)), f"lowest {min(floors)} %, highest {max(floors)} %" if floors else "none set yet"),
+        ("Repositories", str(len(active)), "active in the registry"),
+    ]
+    body = "".join(
+        f'<div class="fp-tile"><span>{escape(name)}</span><b>{escape(value)}</b><span>{escape(note)}</span></div>'
+        for name, value, note in tiles
+    )
+    return f'<div class="fp fp-tiles">{body}</div>\n'
 
 
 def stack_tiles(ctx: Context) -> str:
@@ -543,6 +629,9 @@ def stack_tiles(ctx: Context) -> str:
         ("uv", stack.get("uv", "—"), "installs"),
         ("Runner", stack.get("runner", "—"), "every workflow"),
     ]
+    if ctx.stack:
+        matching = sum(1 for result in ctx.stack if result.get("ok", not result.get("problems")))
+        tiles.append(("Match the registry", f"{matching}/{len(ctx.stack)}", "repositories in this build"))
     body = "".join(
         f'<div class="fp-tile"><span>{escape(name)}</span><b>{escape(str(value))}</b><span>{escape(note)}</span></div>'
         for name, value, note in tiles
@@ -606,6 +695,227 @@ def versions_tables(results: Sequence[Mapping[str, Any]] | None, registry: Mappi
 
 
 # ---------------------------------------------------------------------------------------------
+# Site map, contents, engineering, releases, roadmap board, decisions
+
+
+def site_menus(site_toml: Path) -> dict[str, str]:
+    """Each page's ``menu`` in ``site.toml`` (Engineering, Project), keyed by its source under build/pages."""
+
+    if not site_toml.is_file():
+        return {}
+    data = tomllib.loads(site_toml.read_text(encoding="utf-8"))
+    menus = {}
+    for entry in data.get("pages", []):
+        source = str(entry.get("source", "")).removeprefix("build/pages/")
+        if entry.get("menu"):
+            menus[source] = str(entry["menu"])
+    return menus
+
+
+def slug(heading: str) -> str:
+    """The anchor Python-Markdown's ``toc`` extension gives a heading."""
+
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", heading).replace("`", "")
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+    text = re.sub(r"[^\w\s-]", "", text).strip().lower()
+    return re.sub(r"[-\s]+", "-", text)
+
+
+TOC_MIN = 5
+"""A page with this many ``##`` sections or more gets an "On this page" row under its hero."""
+
+
+def contents(text: str) -> str:
+    headings = re.findall(r"^## (.+)$", text, re.MULTILINE)
+    if len(headings) < TOC_MIN:
+        return ""
+    links = "".join(f'<a href="#{slug(h)}">{_md_inline(h)}</a>' for h in headings)
+    return f'<nav class="fp fp-toc" aria-label="On this page"><span>On this page</span>{links}</nav>\n'
+
+
+def engineering_html(ctx: Context) -> str:
+    """Three cards on the home page for the pages of the Engineering menu, with live counts."""
+
+    tiers = ctx.registry.get("tiers", {})
+    jobs = sum(len(names) for names in tiers.values())
+    testing = ctx.registry.get("testing") or {}
+    types = len(testing.get("types") or {})
+    floors = [repo for repo in ctx.repos() if (repo.get("coverage") or {}).get("floor") is not None]
+    tools = len(ctx.expected().get("tools") or {})
+    cards = [
+        ("docs/delivery.md", "Delivery", "From a pull request to a published site: the same checks, rules and release everywhere.",
+         f"{len(tiers)} tiers · {jobs} required jobs"),
+        ("docs/testing.md", "Testing", "One testing strategy for every repository, with types by kind and a coverage floor per forge.",
+         f"{types} test types · {len(floors)} coverage floors"),
+        ("docs/documentation.md", "Documentation", "Every version, command and link a document repeats is checked against its owner.",
+         "Checked on every pull request and every morning"),
+        ("docs/versions.md", "Stack and versions", "The same Python, tools, actions and forge releases in every repository.",
+         f"{tools} pinned tools" if tools else "Pinned in one registry"),
+    ]
+    body = "".join(
+        f'<a class="fp-card fp-eng" href="{href}"><h3>{escape(title)}</h3><p>{escape(text)}</p>'
+        f'<span class="fp-card-foot"><span class="fp-mono">{escape(figure)}</span><span aria-hidden="true">→</span></span></a>'
+        for href, title, text, figure in cards
+    )
+    return f'<div class="fp fp-grid fp-grid-4">{body}</div>\n'
+
+
+RELEASES_URL = "https://api.github.com/repos/{owner}/{name}/releases?per_page=5"
+
+
+def fetch_releases(registry: Mapping[str, Any], token: str | None = None) -> dict[str, list[dict[str, Any]]]:
+    """The last published releases of every active repository, from GitHub's API (skipped on error)."""
+
+    found: dict[str, list[dict[str, Any]]] = {}
+    for repo in registry["repos"]:
+        if repo.get("status", "active") != "active":
+            continue
+        request = urllib.request.Request(RELEASES_URL.format(owner=registry["owner"], name=repo["name"]))
+        request.add_header("Accept", "application/vnd.github+json")
+        if token:
+            request.add_header("Authorization", f"Bearer {token}")
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                items = json.loads(response.read().decode("utf-8"))
+        except OSError as exc:
+            print(f"warning: the releases of {repo['name']} were not read ({exc})", file=sys.stderr)
+            continue
+        found[repo["name"]] = [
+            {key: item.get(key) for key in ("tag_name", "name", "published_at", "html_url", "prerelease", "draft")}
+            for item in items
+        ]
+    return found
+
+
+def _published(ctx: Context) -> list[tuple[Mapping[str, Any], Mapping[str, Any]]]:
+    """(repository, release) pairs, newest first, drafts and pre-releases left out."""
+
+    pairs = []
+    for repo in ctx.repos():
+        for release in (ctx.releases or {}).get(repo["name"], []):
+            if release.get("draft") or release.get("prerelease") or not release.get("published_at"):
+                continue
+            pairs.append((repo, release))
+    return sorted(pairs, key=lambda pair: str(pair[1]["published_at"]), reverse=True)
+
+
+def _day(stamp: str) -> str:
+    return str(stamp)[:10]
+
+
+KIND_GROUP = {"forge": "Forges", "platform": "Forges", "hub": "Library", "template": "Library", "book": "Handbooks", "cases": "Case sites"}
+
+
+def releases_html(ctx: Context) -> str:
+    """The latest release of each repository, by group, then the last releases across the platform."""
+
+    if not ctx.releases:
+        return "> [!NOTE]\n> The releases were not read for this build (GitHub's API).\n"
+    pairs = _published(ctx)
+    latest: dict[str, tuple[Mapping[str, Any], Mapping[str, Any]]] = {}
+    for repo, release in pairs:
+        latest.setdefault(repo["name"], (repo, release))
+    parts = []
+    for group in ("Forges", "Library", "Handbooks", "Case sites"):
+        cards = [
+            f'<a class="fp-card fp-release" href="{escape(str(release["html_url"]), quote=True)}">'
+            f'<span class="fp-icon">{icon(repo["name"] if repo["name"] in ICONS else "book")}</span>'
+            f'<span class="fp-release-name">{escape(str(repo["title"]))}</span>'
+            f'<b class="fp-mono">{escape(str(release["tag_name"]))}</b>'
+            f'<span class="fp-note">{_day(release["published_at"])}</span></a>'
+            for repo, release in latest.values()
+            if KIND_GROUP.get(repo["kind"]) == group
+        ]
+        if cards:
+            parts.append(f'<p class="fp-eyebrow">{group}</p><div class="fp fp-grid fp-grid-releases">{"".join(cards)}</div>')
+    rows = "".join(
+        f'<li><span class="fp-mono fp-date">{_day(release["published_at"])}</span>'
+        f'<span>{escape(str(repo["title"]))}</span>'
+        f'<a class="fp-mono" href="{escape(str(release["html_url"]), quote=True)}">{escape(str(release["tag_name"]))}</a></li>'
+        for repo, release in pairs[:12]
+    )
+    recent = f'<h2 id="latest-releases">Latest releases</h2>\n<ol class="fp fp-timeline">{rows}</ol>\n'
+    return "\n".join(parts) + "\n\n" + recent
+
+
+def recent_releases(ctx: Context, limit: int = 5) -> str:
+    """The newest release of the repositories released most recently, one line each."""
+
+    seen: dict[str, tuple[Mapping[str, Any], Mapping[str, Any]]] = {}
+    for repo, release in _published(ctx):
+        seen.setdefault(repo["name"], (repo, release))
+    rows = "".join(
+        f'<li><span>{escape(str(repo["title"]))}</span><span class="fp-mono fp-version">{escape(str(release["tag_name"]))}'
+        f' · {_day(release["published_at"])}</span></li>'
+        for repo, release in list(seen.values())[:limit]
+    )
+    return rows
+
+
+BOARD = (
+    ("Done", ("Done",)),
+    ("In progress", ("Approved", "In progress", "Repositories created")),
+    ("Planned", ("Planned", "Proposed")),
+)
+
+
+def _md_cell(text: str) -> str:
+    """A Markdown table cell as HTML: code spans, links and bold."""
+
+    out = escape(text.strip())
+    out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
+    out = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", out)
+    out = re.sub(r"&lt;(https://[^&\s]+)&gt;", r'<a href="\1">\1</a>', out)
+    return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', out)
+
+
+def _table_rows(section: str) -> list[list[str]]:
+    rows = [line for line in section.splitlines() if line.startswith("| ") and not line.startswith("| ---")]
+    return [[cell.strip() for cell in row.strip().strip("|").split(" | ")] for row in rows[1:]]
+
+
+def roadmap_board(roadmap: str) -> str:
+    """The roadmap's Next table as three columns: done, in progress, planned."""
+
+    section = roadmap.split("## Next", 1)[-1].split("\n## ", 1)[0]
+    columns: dict[str, list[str]] = {name: [] for name, _ in BOARD}
+    for work, repos, state in (row[:3] for row in _table_rows(section) if len(row) >= 3):
+        column = next((name for name, words in BOARD if state.startswith(words)), "In progress")
+        columns[column].append(
+            f'<article class="fp-card fp-task"><h3>{_md_cell(work)}</h3>'
+            f'<p class="fp-note">{_md_cell(repos)}</p><p>{_md_cell(state)}</p></article>'
+        )
+    body = "".join(
+        f'<section class="fp-col fp-col-{slug(name)}"><header><b>{escape(name)}</b><span>{len(cards)}</span></header>{"".join(cards)}</section>'
+        for name, cards in columns.items()
+    )
+    return f'<div class="fp fp-board">{body}</div>\n'
+
+
+def decisions_html(decisions: str) -> str:
+    """Each PLAT-DEC as a card: id, status, date, the decision's first sentence; the rest folded."""
+
+    cards = []
+    for row in _table_rows(decisions.split("## Where each repository", 1)[0]):
+        if len(row) < 4 or not row[0].startswith("PLAT-DEC"):
+            continue
+        ident, status, text, rationale = row[:4]
+        date = re.search(r"(\d{4}-\d{2}-\d{2})", text)
+        body = re.sub(r"^(Owner decision [0-9-]+(?: \([^)]*\))?(?:, [^:]+)?|Rule of [^:]+): ", "", text)
+        first = body.partition(". ")[0]
+        first = first[:1].upper() + first[1:]
+        cards.append(
+            f'<article class="fp-card fp-dec" id="{ident.lower()}"><div class="fp-card-top">'
+            f'<span class="fp-mono">{escape(ident)}</span>'
+            f'<span class="fp-tag">{escape(status)}{" · " + date.group(1) if date else ""}</span></div>'
+            f'<p class="fp-big">{_md_cell(first.rstrip(".") + ".")}</p>'
+            f'<details><summary>Decision and rationale</summary><p>{_md_cell(text)}</p>'
+            f'<p><strong>Why:</strong> {_md_cell(rationale)}</p></details></article>'
+        )
+    return f'<div class="fp fp-decisions">{"".join(reversed(cards))}</div>\n'
+
+
+# ---------------------------------------------------------------------------------------------
 # Diagrams
 
 
@@ -643,7 +953,164 @@ def draw(source: str) -> str:
 # Pages
 
 
+# ---------------------------------------------------------------------------------------------
+# Health: the state of every repository's workflows on its default branch
+
+
+RUNS_URL = "https://api.github.com/repos/{owner}/{name}/actions/runs?branch={branch}&per_page=50&exclude_pull_requests=true"
+HEALTH_EVENTS = ("push", "schedule", "workflow_dispatch")
+FAILED = ("failure", "timed_out", "startup_failure", "action_required")
+
+
+def fetch_health(registry: Mapping[str, Any], token: str | None = None) -> dict[str, dict[str, Any]]:
+    """The last run of each workflow on every active repository's ``main``, from GitHub's API."""
+
+    found: dict[str, dict[str, Any]] = {}
+    for repo in registry["repos"]:
+        if repo.get("status", "active") != "active":
+            continue
+        url = RUNS_URL.format(owner=registry["owner"], name=repo["name"], branch=repo.get("branch", "main"))
+        request = urllib.request.Request(url)
+        request.add_header("Accept", "application/vnd.github+json")
+        if token:
+            request.add_header("Authorization", f"Bearer {token}")
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                runs = json.loads(response.read().decode("utf-8")).get("workflow_runs", [])
+        except OSError as exc:
+            print(f"warning: the workflows of {repo['name']} were not read ({exc})", file=sys.stderr)
+            continue
+        found[repo["name"]] = {"workflows": workflow_states(runs)}
+    return found
+
+
+def workflow_states(runs: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """The newest run of each workflow (pushes, schedules and manual runs), newest first."""
+
+    latest: dict[str, dict[str, Any]] = {}
+    for run in runs:
+        if run.get("event") not in HEALTH_EVENTS or run.get("name") in latest:
+            continue
+        latest[str(run.get("name"))] = {
+            key: run.get(key) for key in ("name", "event", "status", "conclusion", "html_url", "created_at", "head_sha")
+        }
+    return list(latest.values())
+
+
+def health_state(entry: Mapping[str, Any] | None) -> str:
+    """``green``, ``red`` (a workflow's last run failed), ``amber`` (one is running) or ``unknown``."""
+
+    workflows = (entry or {}).get("workflows") or []
+    if not workflows:
+        return "unknown"
+    if any(run.get("conclusion") in FAILED for run in workflows):
+        return "red"
+    if any(run.get("status") != "completed" for run in workflows):
+        return "amber"
+    return "green"
+
+
+HEALTH_LABEL = {"green": "All workflows passing", "red": "A workflow is failing", "amber": "A workflow is running", "unknown": "Not read in this build"}
+
+
+def health_dot(ctx: Context, name: str) -> str:
+    if not ctx.health:
+        return ""
+    state = health_state(ctx.health.get(name))
+    return f'<span class="fp-dot fp-dot-{state}" title="{HEALTH_LABEL[state]}" role="img" aria-label="{HEALTH_LABEL[state]}"></span>'
+
+
+def health_html(ctx: Context) -> str:
+    """One tile per active repository: its light, its failing workflows and when it last ran."""
+
+    if not ctx.health:
+        return "> [!NOTE]\n> The workflows were not read for this build (GitHub's API).\n"
+    tiles = []
+    for repo in ctx.repos():
+        if repo.get("status", "active") != "active":
+            continue
+        entry = ctx.health.get(repo["name"])
+        state = health_state(entry)
+        workflows = (entry or {}).get("workflows") or []
+        failing = [run for run in workflows if run.get("conclusion") in FAILED]
+        running = [run for run in workflows if run.get("status") != "completed"]
+        shown = failing or running
+        detail = ", ".join(_a(run.get("html_url"), str(run.get("name"))) for run in shown) if shown else f"{len(workflows)} workflows"
+        when = max((str(run.get("created_at") or "") for run in workflows), default="")
+        tiles.append(
+            f'<a class="fp-card fp-health fp-health-{state}" href="{_repo_url(ctx.owner, repo["name"])}/actions">'
+            f'<span class="fp-dot fp-dot-{state}" aria-hidden="true"></span>'
+            f'<b>{escape(_title(ctx, repo["name"]))}</b><span class="fp-note">{escape(HEALTH_LABEL[state])}</span>'
+            f'<span class="fp-note fp-mono">{_strip_links(detail)}{" · " + _day(when) if when else ""}</span></a>'
+        )
+    return f'{health_strip(ctx, link=False)}<div class="fp fp-grid fp-grid-health">{"".join(tiles)}</div>\n'
+
+
+def _strip_links(html: str) -> str:
+    """Tiles are links themselves: keep a nested link's text only."""
+
+    return re.sub(r"<a [^>]*>(.*?)</a>", r"\1", html)
+
+
+def health_strip(ctx: Context, link: bool = True) -> str:
+    """A one-line count of the lights, with one dot per repository."""
+
+    if not ctx.health:
+        return ""
+    active = [repo for repo in ctx.repos() if repo.get("status", "active") == "active"]
+    states = [(repo, health_state(ctx.health.get(repo["name"]))) for repo in active]
+    green = sum(1 for _, state in states if state == "green")
+    dots = "".join(
+        f'<span class="fp-dot fp-dot-{state}" title="{escape(_title(ctx, repo["name"]))}: {HEALTH_LABEL[state]}"></span>'
+        for repo, state in states
+    )
+    more = '<a href="STATUS.md#health">Health of every repository →</a>' if link else ""
+    return (
+        f'<div class="fp fp-health-strip"><b>{green} of {len(states)}</b><span>repositories with every workflow '
+        f"passing on <code>main</code></span><span class=\"fp-dots\">{dots}</span>{more}</div>\n"
+    )
+
+
+# ---------------------------------------------------------------------------------------------
+# The releases feed (Atom)
+
+
+def releases_feed(ctx: Context, site_url: str, limit: int = 30) -> str:
+    """An Atom feed of the last releases across the platform."""
+
+    pairs = _published(ctx)[:limit]
+    updated = str(pairs[0][1]["published_at"]) if pairs else "1970-01-01T00:00:00Z"
+    entries = []
+    for repo, release in pairs:
+        title = f"{_title(ctx, repo['name'])} {release.get('tag_name')}"
+        url = str(release.get("html_url") or _repo_url(ctx.owner, repo["name"]))
+        entries.append(
+            f"<entry><title>{escape(title)}</title><link href=\"{escape(url, quote=True)}\"/>"
+            f"<id>{escape(url)}</id><updated>{escape(str(release['published_at']))}</updated>"
+            f"<summary>{escape(str(release.get('name') or title))}</summary></entry>"
+        )
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">'
+        f"<title>Forge Platform releases</title><link href=\"{site_url}releases.xml\" rel=\"self\"/>"
+        f"<link href=\"{site_url}releases.html\"/><id>{site_url}releases.xml</id><updated>{updated}</updated>"
+        f"{''.join(entries)}</feed>\n"
+    )
+
+
+_INSTALL = re.compile(r"<!-- install:([a-z-]+)(\[[a-z,]+\])? -->")
+
+
+def install_line(ctx: Context, name: str, extras: str = "") -> str:
+    """The requirement line that installs a forge at the commit of its release in the registry."""
+
+    entry = ctx.expected().get("forges", {}).get(name)
+    if not isinstance(entry, Mapping) or not entry.get("sha"):
+        return f"```text\n{name}{extras} @ git+https://github.com/{ctx.owner}/{name}@<commit of its latest release>\n```"
+    return f"```text\n{name}{extras} @ git+https://github.com/{ctx.owner}/{name}@{entry['sha']} # {entry.get('version', '')}\n```"
+
+
 def render(text: str, ctx: Context, page: str = "") -> str:
+    source = text  # the roadmap board and the decision cards read tables that are skipped on the site
     text = _SKIP.sub("", text)
     markers = {
         "<!-- doors -->": lambda: doors_html(ctx),
@@ -656,6 +1123,13 @@ def render(text: str, ctx: Context, page: str = "") -> str:
         "<!-- cleanup-progress -->": lambda: cleanup_progress(text),
         "<!-- tiers -->": lambda: tiers_html(ctx),
         "<!-- testing -->": lambda: testing_table(ctx),
+        "<!-- testing-tiles -->": lambda: testing_tiles(ctx),
+        "<!-- engineering -->": lambda: engineering_html(ctx),
+        "<!-- releases -->": lambda: releases_html(ctx),
+        "<!-- roadmap-board -->": lambda: roadmap_board(source),
+        "<!-- decisions -->": lambda: decisions_html(source),
+        "<!-- health -->": lambda: health_html(ctx),
+        "<!-- health-strip -->": lambda: health_strip(ctx),
         "<!-- stack-tiles -->": lambda: stack_tiles(ctx),
         "<!-- tools -->": lambda: tools_table(ctx),
         "<!-- versions -->": lambda: versions_tables(ctx.stack, ctx.registry),
@@ -663,8 +1137,14 @@ def render(text: str, ctx: Context, page: str = "") -> str:
     for marker, make in markers.items():
         if marker in text:
             text = text.replace(marker, make())
+    text = _INSTALL.sub(lambda match: install_line(ctx, match.group(1), match.group(2) or ""), text)
     text = _DIAGRAM.sub(lambda match: draw(match.group(1)), text)
-    return hero(text, page, ctx)
+    toc = contents(text)
+    text = hero(text, page, ctx)
+    if toc and page != "README.md" and text.startswith("<section class=\"fp fp-hero"):
+        end = text.index("</section>\n") + len("</section>\n")
+        text = text[:end] + toc + text[end:]
+    return text
 
 
 def check_roles(registry: Mapping[str, Any], roles: Mapping[str, str]) -> list[str]:
@@ -686,18 +1166,25 @@ def build(
     registry: Mapping[str, Any],
     stack: Sequence[Mapping[str, Any]] | None = None,
     catalog: Mapping[str, Any] | None = None,
+    releases: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
+    health: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> list[Path]:
     platform = tomllib.loads((root / "platform.toml").read_text(encoding="utf-8"))
     problems = check_roles(registry, platform["roles"])
     if problems:
         raise ValueError("\n".join(problems))
     decisions = root / "docs" / "decisions.md"
+    site_url = tomllib.loads((root / "site.toml").read_text(encoding="utf-8"))["url"]
     ctx = Context(
         registry=registry,
         platform=platform,
         stack=stack,
         catalog=catalog,
         decisions=decisions.read_text(encoding="utf-8") if decisions.is_file() else "",
+        menus=site_menus(root / "site.toml"),
+        releases=releases,
+        health=health,
+        site_path=urllib.parse.urlsplit(site_url).path or "/",
     )
     if out.exists():
         shutil.rmtree(out)
@@ -708,6 +1195,10 @@ def build(
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render(source.read_text(encoding="utf-8"), ctx, relative), encoding="utf-8")
         written.append(target)
+    extra = out.parent / "extra"  # files copied as they are into the site (scripts/finish_site.py)
+    extra.mkdir(parents=True, exist_ok=True)
+    if releases:
+        (extra / "releases.xml").write_text(releases_feed(ctx, site_url), encoding="utf-8")
     return written
 
 
@@ -716,6 +1207,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--registry", type=Path, help="a repos.json (default: CoreForge's at the pinned commit)")
     parser.add_argument("--catalog", type=Path, help="a catalog.json (default: the hub's on main; skipped if unreachable)")
     parser.add_argument("--stack", type=Path, help="the results of scripts/collect_stack.py, for the Versions page")
+    parser.add_argument("--releases", type=Path, help="a releases.json (default: GitHub's API; skipped if unreachable)")
+    parser.add_argument("--health", type=Path, help="a health.json (default: GitHub's API; skipped if unreachable)")
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "pages")
     args = parser.parse_args(argv)
     if args.registry:
@@ -731,8 +1224,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"warning: the hub's catalog was not read ({exc})", file=sys.stderr)
             catalog = None
     stack = json.loads(args.stack.read_text(encoding="utf-8")) if args.stack else None
+    if args.releases:
+        releases = json.loads(args.releases.read_text(encoding="utf-8"))
+    else:
+        releases = fetch_releases(registry, os.environ.get("GITHUB_TOKEN")) or None
+    if args.health:
+        health = json.loads(args.health.read_text(encoding="utf-8"))
+    else:
+        health = fetch_health(registry, os.environ.get("GITHUB_TOKEN")) or None
     try:
-        written = build(ROOT, args.out, registry, stack, catalog)
+        written = build(ROOT, args.out, registry, stack, catalog, releases, health)
     except ValueError as exc:
         print(exc, file=sys.stderr)
         return 1

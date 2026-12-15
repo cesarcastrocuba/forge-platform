@@ -17,10 +17,12 @@ pages: stack
 	$(PYTHON) scripts/build_pages.py --stack build/stack.json
 
 # The whole site: pages, the DesignForge theme plus the platform's own layout (assets/platform.css)
-# and CoreForge's docs-site generator.
+# and CoreForge's docs-site generator; then the search index, the 404 page and the releases feed.
 site: pages
 	$(PYTHON) -m designforge.sitetheme export _theme
 	cat assets/platform.css >> _theme/site.css
+	cp assets/search.js _theme/search.js
 	coreforge-docsite site.toml --theme-dir _theme --out $(OUT)
+	$(PYTHON) scripts/finish_site.py $(OUT)
 
 full: check site

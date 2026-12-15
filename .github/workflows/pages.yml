@@ -37,3 +37,4 @@ jobs:
       deploy: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
       check-pages: products.html architecture.html
       product: forge-platform
+      expose-token: true

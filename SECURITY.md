@@ -1,5 +1,7 @@
 # Security policy
 
+How to report a vulnerability in this repository, and which versions receive fixes.
+
 ## Reporting a vulnerability
 
 Please report a vulnerability privately through this repository's **Security** tab

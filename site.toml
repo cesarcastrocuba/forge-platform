@@ -2,6 +2,7 @@
 # (.github/workflows/pages.yml). build/pages is written by scripts/build_pages.py, which fills the
 # pages' markers from CoreForge's registry, the hub's catalog and the stack check, and draws the
 # DiagramForge diagrams. assets/platform.css is appended to the theme's site.css (Makefile `site`).
+# The bar: Home, the Start menu, three pages, then the Engineering and Project menus (a menu takes its first page's icon).
 title = "Forge Platform"
 description = "The home of the forges: what CoreForge, DesignForge, DiagramForge, HandbookForge, DocForge and MediaForge do, how they fit together, and the handbooks and case sites built with them."
 url = "https://cesarcastrocuba.github.io/forge-platform/"
@@ -15,28 +16,29 @@ title = "Home"
 icon = "house"
 
 [[pages]]
+source = "build/pages/docs/get-started.md"
+output = "get-started.html"
+title = "Get started"
+menu = "Start"
+icon = "book"
+
+[[pages]]
+source = "build/pages/docs/faq.md"
+output = "faq.html"
+title = "FAQ"
+menu = "Start"
+
+[[pages]]
+source = "build/pages/docs/glossary.md"
+output = "glossary.html"
+title = "Glossary"
+menu = "Start"
+
+[[pages]]
 source = "build/pages/docs/products.md"
 output = "products.html"
 title = "Products"
 icon = "box-seam"
-
-[[pages]]
-source = "build/pages/docs/architecture.md"
-output = "architecture.html"
-title = "Architecture"
-icon = "diagram-3"
-
-[[pages]]
-source = "build/pages/docs/testing.md"
-output = "testing.html"
-title = "Testing"
-icon = "shield-check"
-
-[[pages]]
-source = "build/pages/docs/documentation.md"
-output = "documentation.html"
-title = "Documentation"
-icon = "file-earmark-text"
 
 [[pages]]
 source = "build/pages/docs/library.md"
@@ -45,23 +47,52 @@ title = "Library"
 icon = "collection"
 
 [[pages]]
-source = "build/pages/docs/roadmap.md"
-output = "roadmap.html"
-title = "Roadmap"
-icon = "signpost-split"
+source = "build/pages/docs/architecture.md"
+output = "architecture.html"
+title = "Architecture"
+icon = "diagram-3"
 
 [[pages]]
 source = "build/pages/docs/delivery.md"
 output = "delivery.html"
 title = "Delivery"
+menu = "Engineering"
 icon = "gear"
+
+[[pages]]
+source = "build/pages/docs/testing.md"
+output = "testing.html"
+title = "Testing"
+menu = "Engineering"
+icon = "shield-check"
+
+[[pages]]
+source = "build/pages/docs/documentation.md"
+output = "documentation.html"
+title = "Documentation"
+menu = "Engineering"
+icon = "file-earmark-text"
 
 [[pages]]
 source = "build/pages/docs/versions.md"
 output = "versions.html"
-title = "Versions"
-menu = "Project"
+title = "Stack and versions"
+menu = "Engineering"
 icon = "list-check"
+
+[[pages]]
+source = "build/pages/docs/roadmap.md"
+output = "roadmap.html"
+title = "Roadmap"
+menu = "Project"
+icon = "signpost-split"
+
+[[pages]]
+source = "build/pages/docs/releases.md"
+output = "releases.html"
+title = "Releases"
+menu = "Project"
+icon = "download"
 
 [[pages]]
 source = "build/pages/docs/decisions.md"
@@ -75,11 +106,12 @@ source = "build/pages/STATUS.md"
 output = "status.html"
 title = "Status"
 menu = "Project"
+icon = "clock-history"
 
 [[pages]]
 source = "build/pages/CHANGELOG.md"
 output = "changelog.html"
-title = "Changelog"
+title = "Site changelog"
 menu = "Project"
 
 [[pages]]
@@ -87,6 +119,7 @@ source = "build/pages/CONTRIBUTING.md"
 output = "contributing.html"
 title = "Contributing"
 menu = "Project"
+icon = "people"
 
 [[pages]]
 source = "build/pages/SECURITY.md"

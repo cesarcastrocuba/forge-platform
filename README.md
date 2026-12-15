@@ -23,12 +23,14 @@ This repository is the platform's home and builds its site,
 The site's pages are this repository's Markdown files, filled with live data when the site is
 built (`scripts/build_pages.py`): [Products](docs/products.md), [Architecture](docs/architecture.md),
 [Testing](docs/testing.md), [Documentation](docs/documentation.md), [Library](docs/library.md),
-[Roadmap](docs/roadmap.md), [Delivery](docs/delivery.md), [Versions](docs/versions.md) and [Decisions](docs/decisions.md).
+[Roadmap](docs/roadmap.md), [Delivery](docs/delivery.md), [Versions](docs/versions.md), [Releases](docs/releases.md) and [Decisions](docs/decisions.md).
 <!-- /site:skip -->
 
 <!-- doors -->
 
 <!-- figures -->
+
+<!-- health-strip -->
 
 <p class="fp-eyebrow">How it works</p>
 
@@ -60,6 +62,16 @@ relations:
   - {from: build, to: check, label: "site, PDF, Word, PPTX, Markdown"}
   - {from: check, to: reader, label: release}
 ```
+
+<p class="fp-eyebrow">How we build</p>
+
+## One way of working, checked everywhere
+
+Every repository runs the same delivery pipeline, testing strategy, documentation checks and stack,
+all from CoreForge's SDLC baseline. The figures below are read from its registry when the site is
+built.
+
+<!-- engineering -->
 
 <p class="fp-eyebrow">The library</p>
 

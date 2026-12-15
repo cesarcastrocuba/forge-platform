@@ -9,6 +9,8 @@ is registered.
 The strategy is in force since CoreForge 0.19.0 (2026-12-15, `CF-DEC-013`): the architecture and
 coverage checks block a pull request, and the security tests below run (see [Rollout](#rollout)).
 
+<!-- testing-tiles -->
+
 ## Test types by kind of repository
 
 **R** = required, **r** = recommended, **–** = not applicable.
