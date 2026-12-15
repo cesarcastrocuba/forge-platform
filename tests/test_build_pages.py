@@ -110,16 +110,16 @@ def test_layers_follow_the_registry_then_platform_toml() -> None:
     assert html.index("Library and examples") < html.index("Products") < html.index("Look and diagrams")
 
 
-def test_the_page_hero_takes_the_title_and_lead() -> None:
+def test_other_pages_leave_their_title_and_lead_to_the_shared_hero() -> None:
     page = build_pages.render("# Title\n\nA lead with `code`.\n\n## Body\n", context(), "docs/x.md")
-    assert page.startswith('<section class="fp fp-hero">') and "<h1>Title</h1>" in page
-    assert "A lead with <code>code</code>." in page and "## Body" in page
+    assert page.startswith("# Title\n\nA lead with `code`.")  # coreforge-docsite draws the site-hero
 
 
 def test_the_home_hero_carries_the_stack_and_skips_github_only_text() -> None:
     source = (ROOT / "README.md").read_text(encoding="utf-8")
     page = build_pages.render(source, context(), "README.md")
-    assert "fp-home" in page and "fp-stack" in page
+    assert page.startswith('<section class="site-hero site-hero-home">') and "fp-stack" in page
+    assert '<a class="site-btn" href="#choose-your-door">' in page
     assert "Start here" not in page and "<!-- site:skip -->" not in page
     assert 'id="choose-your-door"' in page
 
@@ -209,7 +209,7 @@ RELEASES = json.loads((ROOT / "tests" / "fixtures" / "releases.json").read_text(
 def test_releases_group_the_latest_of_each_repository_and_skip_drafts() -> None:
     ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, releases=RELEASES)
     html = build_pages.releases_html(ctx)
-    assert html.index('<p class="fp-eyebrow">Forges</p>') < html.index('<p class="fp-eyebrow">Handbooks</p>')
+    assert html.index('<p class="site-eyebrow">Forges</p>') < html.index('<p class="site-eyebrow">Handbooks</p>')
     assert "releases/tag/v0.19.0" in html  # CoreForge's latest in the fixture
     draft = {"coreforge": [{"tag_name": "v9.9.9", "published_at": "2030-01-01", "draft": True}]}
     assert "v9.9.9" not in build_pages.releases_html(build_pages.Context(registry=REGISTRY, platform=PLATFORM, releases=draft))
@@ -226,16 +226,6 @@ def test_the_roadmap_board_and_the_decision_cards() -> None:
     ids = re.findall(r'id="(plat-dec-\d+)"', cards)
     assert ids[0] == "plat-dec-008" and ids == sorted(ids, reverse=True)
     assert "<p class=\"fp-big\">Owner decision" not in cards  # the preamble is folded, not the headline
-
-
-def test_long_pages_get_a_table_of_contents_and_a_crumb_with_their_menu() -> None:
-    text = "# Title\n\nLead paragraph.\n\n" + "".join(f"## Part `{n}` é\n\nText.\n\n" for n in range(5))
-    ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, menus={"docs/x.md": "Engineering"})
-    html = build_pages.render(text, ctx, "docs/x.md")
-    assert '<nav class="fp fp-toc"' in html and 'href="#part-0-e"' in html
-    assert "Engineering" in html.split("</section>")[0]
-    assert "fp-toc" not in build_pages.render(text.split("## Part `3`")[0], ctx, "docs/x.md")
-    assert build_pages.site_menus(ROOT / "site.toml")["docs/releases.md"] == "Project"
 
 
 def test_the_home_links_the_engineering_pages() -> None:
@@ -269,7 +259,7 @@ def test_the_run_building_the_site_does_not_light_its_own_repository() -> None:
 def test_health_tiles_strip_and_product_dots() -> None:
     ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, health=HEALTH)
     tiles = build_pages.health_html(ctx)
-    assert tiles.count('class="fp-card fp-health ') == sum(1 for r in REGISTRY["repos"] if r.get("status", "active") == "active")
+    assert tiles.count('class="site-card fp-health ') == sum(1 for r in REGISTRY["repos"] if r.get("status", "active") == "active")
     assert "repositories with every workflow passing" in build_pages.health_strip(ctx)
     assert 'class="fp-dot fp-dot-' in build_pages.products_html(ctx)
     assert "fp-dot" not in build_pages.products_html(context())
@@ -286,10 +276,10 @@ def test_the_releases_feed_is_atom() -> None:
     assert feed.find("{http://www.w3.org/2005/Atom}title").text == "Forge Platform releases"
 
 
-def test_every_hero_has_the_search_field_and_install_lines_follow_the_registry() -> None:
-    ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, site_path="/site/")
+def test_install_lines_follow_the_registry() -> None:
+    ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM)
     html = build_pages.render("# Title\n\nLead.\n\n<!-- install:diagramforge[pdf] -->\n", ctx, "docs/x.md")
-    assert '<script src="/site/site.js" defer>' in html
+    assert "site.js" not in html  # DesignForge's theme loads the site scripts
     sha = REGISTRY["stack"]["forges"]["diagramforge"]["sha"]
     assert f"diagramforge[pdf] @ git+https://github.com/cesarcastrocuba/diagramforge@{sha}" in html
 
@@ -301,51 +291,40 @@ FINISH.loader.exec_module(finish_site)
 
 PAGE = """<!doctype html><html><head>
 <title>Testing · Forge Platform</title>
-<link rel="canonical" href="https://example.org/site/testing.html">
-</head><body><main id="content" class="site-wrap site-main">
-<section class="fp fp-hero"><h1>Testing</h1><p>One strategy.</p><div class="fp-search" role="search"><input id="fp-q"><div class="fp-search-out"></div></div><script src="/site/site.js" defer></script></section>
-<h2 id="coverage">Coverage</h2><p>Floors &amp; types.</p><h2 id="rules">Rules</h2><p>Every repository.</p>
-</main></body></html>"""
+</head><body><main id="content"></main></body></html>"""
 
 
-def test_finish_site_writes_the_index_the_404_page_and_the_feed(tmp_path: Path) -> None:
+def test_finish_site_copies_and_announces_the_feed(tmp_path: Path) -> None:
     out, extra = tmp_path / "site", tmp_path / "extra"
     out.mkdir()
     extra.mkdir()
     (out / "index.html").write_text(PAGE, encoding="utf-8")
     (extra / "releases.xml").write_text("<feed/>", encoding="utf-8")
-    finish_site.finish(out, extra, "https://example.org/site/")
-    index = json.loads((out / "search.json").read_text(encoding="utf-8"))
-    assert [entry["url"] for entry in index] == ["index.html", "index.html#coverage", "index.html#rules"]
-    assert index[1] == {"page": "Testing", "url": "index.html#coverage", "heading": "Coverage", "text": "Floors & types."}
-    assert "site.js" not in index[0]["text"]
-    lost = (out / "404.html").read_text(encoding="utf-8")
-    assert '<base href="https://example.org/site/">' in lost and "noindex" in lost and "canonical" not in lost
-    assert "This page is not here" in lost
+    finish_site.finish(out, extra)
     assert (out / "releases.xml").is_file() and finish_site.FEED_LINK in (out / "index.html").read_text(encoding="utf-8")
+    assert not (out / "search.json").exists() and not (out / "404.html").exists()  # coreforge-docsite writes them
 
 
 def test_the_start_pages_get_paths_questions_and_terms() -> None:
-    assert build_pages.paths_html().count('class="fp-card fp-path"') == 3
+    assert build_pages.paths_html().count('class="site-card fp-path"') == 3
     faq = build_pages.questions("## Using\n\n### Why?\n\nBecause.\n\n### How?\n\nLike this.\n")
-    assert faq.count('<details class="fp-card fp-qa" markdown="1"><summary>') == 2 and "<summary>Why?</summary>" in faq
+    assert faq.count('<details class="site-card site-qa" markdown="1"><summary>') == 2 and "<summary>Why?</summary>" in faq
     glossary = build_pages.terms("Intro.\n\n**Pin**: A released\ncommit.\n\n**Forge**: A product.\n")
-    assert '<div class="fp-card fp-term" id="pin" markdown="1"><h3>Pin</h3>\n\nA released commit.' in glossary
+    assert '<div class="site-card fp-term" id="pin" markdown="1"><h3>Pin</h3>\n\nA released commit.' in glossary
     assert '<a href="#forge">Forge</a>' in glossary and glossary.startswith("Intro.")
 
 
-def test_theme_extras_add_the_css_the_script_and_the_icons(tmp_path: Path) -> None:
+def test_theme_extras_add_only_the_platform_css(tmp_path: Path) -> None:
     spec = importlib.util.spec_from_file_location("theme_extras", ROOT / "scripts" / "theme_extras.py")
     assert spec and spec.loader
     extras = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(extras)
     (tmp_path / "site.css").write_text("body{}", encoding="utf-8")
-    (tmp_path / "theme.json").write_text(json.dumps({"icons": {"book": "<svg>theme</svg>"}}), encoding="utf-8")
     extras.extend(tmp_path)
-    assert ".fp-search-dialog" in (tmp_path / "site.css").read_text(encoding="utf-8")
-    assert (tmp_path / "site.js").is_file()
-    icons = json.loads((tmp_path / "theme.json").read_text(encoding="utf-8"))["icons"]
-    assert icons["book"] == "<svg>theme</svg>" and "shield-lock" in icons
+    css = (tmp_path / "site.css").read_text(encoding="utf-8")
+    assert css.startswith("body{}") and ".fp-stack" in css
+    for shared in (".site-hero {", ".site-card {", ".site-btn {", ".site-toc {", ".site-qa {", "pre {", "fp-search"):
+        assert shared not in css, shared  # DesignForge's components, not copied here
+    assert not (ROOT / "assets" / "site.js").exists() and not (ROOT / "assets" / "icons.json").exists()
     pages = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))["pages"]
-    assert all(page.get("icon") for page in pages)  # every page has an icon the theme now knows
-    assert {page["icon"] for page in pages} <= set(icons) | {"house", "box-seam", "collection", "diagram-3", "gear", "shield-check", "file-earmark-text", "list-check", "signpost-split", "download", "journal-text", "clock-history", "people"}
+    assert all(page.get("icon") for page in pages)

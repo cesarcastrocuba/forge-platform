@@ -36,7 +36,7 @@ flows:
   - {from: pages, to: e}
 ```
 
-<p class="fp-eyebrow">Checks on every pull request</p>
+<p class="site-eyebrow">Checks on every pull request</p>
 
 ## Three tiers of reusable workflows
 
@@ -46,7 +46,7 @@ required before a merge, come from CoreForge's registry.
 
 <!-- tiers -->
 
-<p class="fp-eyebrow">Guardrails</p>
+<p class="site-eyebrow">Guardrails</p>
 
 ## What protects `main` and the releases
 
@@ -68,7 +68,7 @@ required before a merge, come from CoreForge's registry.
 
 </div>
 
-<p class="fp-eyebrow">Release and publish</p>
+<p class="site-eyebrow">Release and publish</p>
 
 ## From a merge to a published site
 

@@ -37,7 +37,7 @@ relations:
   - {from: core, to: registry, label: "Reads"}
 ```
 
-<p class="fp-eyebrow">The layers</p>
+<p class="site-eyebrow">The layers</p>
 
 ## Four layers, one direction
 
@@ -46,7 +46,7 @@ relations:
 The layer of each repository comes from CoreForge's registry. Every repository also runs
 CoreForge's SDLC baseline; the drawing above leaves those lines out to keep it readable.
 
-<p class="fp-eyebrow">Who pins whom</p>
+<p class="site-eyebrow">Who pins whom</p>
 
 ## Dependencies as a matrix
 
@@ -81,7 +81,7 @@ dependencies:
   - {from: design, to: core}
 ```
 
-<p class="fp-eyebrow">Rules</p>
+<p class="site-eyebrow">Rules</p>
 
 ## Rules that keep the layers apart
 

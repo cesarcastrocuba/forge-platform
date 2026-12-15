@@ -33,7 +33,7 @@ built (`scripts/build_pages.py`): [Products](docs/products.md), [Architecture](d
 
 <!-- health-strip -->
 
-<p class="fp-eyebrow">How it works</p>
+<p class="site-eyebrow">How it works</p>
 
 ## Markdown in, every format out
 
@@ -64,7 +64,7 @@ relations:
   - {from: check, to: reader, label: release}
 ```
 
-<p class="fp-eyebrow">How we build</p>
+<p class="site-eyebrow">How we build</p>
 
 ## One way of working, checked everywhere
 
@@ -74,7 +74,7 @@ built.
 
 <!-- engineering -->
 
-<p class="fp-eyebrow">The library</p>
+<p class="site-eyebrow">The library</p>
 
 ## Read the trilogies in order
 
@@ -84,7 +84,7 @@ Handbook Hub's catalog; downloads and chapter summaries stay on the hub.
 
 <!-- shelf -->
 
-<p class="fp-eyebrow">What changed</p>
+<p class="site-eyebrow">What changed</p>
 
 ## Releases and decisions
 
