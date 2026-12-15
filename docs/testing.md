@@ -6,8 +6,8 @@ same security tests. What a repository must run depends on its kind in CoreForge
 (forge, hub, platform, template, book, cases), so a new repository inherits its obligations when it
 is registered.
 
-The strategy is being rolled out in phases (see [Rollout](#rollout)). Rows marked *planned* name
-checks that do not run yet.
+The strategy is in force since CoreForge 0.19.0 (2026-12-15, `CF-DEC-013`): the architecture and
+coverage checks block a pull request, and the security tests below run (see [Rollout](#rollout)).
 
 ## Test types by kind of repository
 
@@ -62,21 +62,26 @@ The floor of each forge is its coverage when the floor is introduced, rounded do
 five. A pull request that lowers coverage below the floor fails; raising the floor is a deliberate
 change in the registry. The floor stops regressions; the test types above give the quality.
 
-Measured on 2026-12-12 and 2026-12-13 (Python 3.14, full suite, lines and branches together;
-CoreForge in its own CI, the others locally):
+Measured from 2026-12-12 to 2026-12-15 (Python 3.14, lines and branches together):
 
-| Repository | Coverage | Floor |
-| --- | --- | --- |
-| CoreForge | 89.8 % | 85 % |
-| DesignForge | 92 % | 90 % |
-| DiagramForge | 65 % | 65 % |
-| HandbookForge, DocForge, hub | Not measured yet | Set when measured in CI |
+| Repository | Coverage | Floor | Measured |
+| --- | --- | --- | --- |
+| CoreForge | 89.8 % | 85 % | Its CI |
+| DesignForge | 92 % | 90 % | Locally |
+| DiagramForge | 65 % | 65 % | Its CI |
+| DocForge | 88 % | 85 % | Its CI, full suite with LibreOffice, Poppler and Tesseract (`tests` job) |
+| HandbookForge | 79 % | 75 % | Locally, without Quarto (the rendering tests are skipped, as in the code tier) |
+| Hub | 99 % | 95 % | Locally (`scripts/`) |
+| MediaForge | 92 % | 90 % | Locally |
+
+The code tier's "Coverage" job measures each repository on every pull request and fails below the
+floor; DocForge measures in its own `tests` job, where the document tools are installed.
 
 ## Architecture rules
 
 The [architecture](architecture.md) layers are checked, not only drawn. CoreForge's registry gives
 every repository a layer (Base, Look and diagrams, Products, Library and examples) and lists what it
-`uses`; `coreforge arch-check` (*planned*) reads both:
+`uses`; `coreforge arch-check` (the code tier's "Architecture" job) reads both:
 
 1. A repository uses only repositories of its own layer or a lower one, without cycles.
 2. A package imports another forge only if its repository `uses` it.
@@ -105,20 +110,22 @@ The static analysis runs in CoreForge's three baseline tiers and blocks the merg
 | markdownlint, lychee | Documentation and links | Content tier |
 
 One set of Ruff rules for every forge, kept in the registry: `E4,E7,E9,F,B,I,UP` and then `S` (the
-Bandit security rules). Until a forge is clean, a new rule runs in report-only mode.
+Bandit security rules). Until a forge is clean, a new rule runs in report-only mode: the `S` rules
+run on `src` and `scripts` of every forge and the hub since CoreForge 0.19.0, blocking in CoreForge
+and reported elsewhere.
 
 ## Security tests
 
-| Type | Running now | Being added |
+| Type | What runs | Blocks |
 | --- | --- | --- |
-| Static analysis (SAST) | CodeQL on forges and hub | Ruff `S` rules in every forge's code tier |
-| Dependencies (SCA) | pip-audit; Dependabot alerts and updates | pip-audit on `uv.lock` where there is one |
-| Licenses | `coreforge licenses` | – |
-| Secrets | gitleaks on the whole history; GitHub secret scanning and push protection | – |
-| CI/CD | zizmor, actionlint, actions pinned by commit, `main` rulesets | OpenSSF Scorecard weekly on every repository |
-| Published artifacts | Checksums and `build-info.json` | CycloneDX SBOM and GitHub build provenance attestation on every release |
-| Hostile input | Not systematic | The input safety tests above, with Hypothesis on the parsers (diagram YAML, front matter, registry, catalog) |
-| Published sites | Contrast and `coreforge site-check` | Security rules in `site-check`: no mixed content, subresource integrity on external scripts, `rel="noopener"` on external links |
+| Static analysis (SAST) | CodeQL on forges and hub; Ruff `S` rules in every code tier | CodeQL and CoreForge's `S`: yes; `S` elsewhere: reported until clean |
+| Dependencies (SCA) | pip-audit; Dependabot alerts and updates | Yes |
+| Licenses | `coreforge licenses` | Yes |
+| Secrets | gitleaks on the whole history; GitHub secret scanning and push protection | Yes |
+| CI/CD | zizmor, actionlint, actions pinned by commit, `main` rulesets; OpenSSF Scorecard weekly on every active repository (CoreForge `scorecard-audit`) | Scorecard reports only |
+| Published artifacts | Checksums and `build-info.json`; a CycloneDX SBOM and GitHub build-provenance and SBOM attestations on every forge release (`gh attestation verify FILE --repo OWNER/REPO`) | The release fails without them |
+| Hostile input | Input-safety tests with Hypothesis on the parsers (CoreForge first: checksums that leave their folder, non-HTTPS API URLs, release notes, conventions) | Yes |
+| Published sites | Contrast and `coreforge site-check`, which also reports mixed content (an HTTPS page loading HTTP resources) | Yes |
 
 Penetration tests do not apply: every site is static, on GitHub Pages, without a server or forms.
 
@@ -134,7 +141,9 @@ test types of its kind (`testing.kinds`), its layer and its coverage floor, if i
 | Phase | Work | State |
 | --- | --- | --- |
 | 1 | This strategy (`PLAT-DEC-007`) | Approved 2026-12-13 |
-| 2 | CoreForge: layers, coverage floors and test types in the registry; `coreforge arch-check`; architecture and coverage jobs in the code tier, report-only | In progress |
-| 3 | Forges and hub: new CoreForge pin, floors, test markers, missing tests by type, common Ruff rules, mypy, security additions | Planned |
-| 4 | Blocking: the new jobs become required checks of the code tier | Planned |
-| 5 | This page lists each repository's types, floor and rules from the registry | Done (2026-12-14): types and floor per repository; the local rules follow with `[tool.coreforge.arch]` |
+| 2 | CoreForge: layers, coverage floors and test types in the registry; `coreforge arch-check`; architecture and coverage jobs in the code tier | Done (CoreForge 0.17.0) |
+| 3 | Security: Ruff `S`, OpenSSF Scorecard, SBOM and attestations, mixed content, input-safety tests | Done (CoreForge 0.19.0); each forge clears its `S` findings and adds input-safety tests over time |
+| 4 | Coverage measured in every forge and the hub, with a floor each | Done (2026-12-15) |
+| 5 | Blocking: the architecture and coverage jobs fail a pull request and are required checks of the code tier | Done in the workflows (CoreForge 0.19.0); the required checks apply when the Owner re-runs `repo-settings.sh` |
+| 6 | This page lists each repository's types, floor and rules from the registry | Done (2026-12-14) |
+| Next | Test markers by type; mypy and the common Ruff rules in every forge | Planned |

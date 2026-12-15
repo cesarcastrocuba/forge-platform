@@ -19,7 +19,8 @@
 
 ## Next actions
 
-- Roll out the testing strategy (`PLAT-DEC-007`) in the phases of the [Testing](docs/testing.md)
-  page, and the documentation checks (`PLAT-DEC-008`) in the phases of the
+- The testing strategy (`PLAT-DEC-007`) is in force since CoreForge 0.19.0: the Owner re-runs
+  `repo-settings.sh` so "code / Architecture" and "code / Coverage" become required checks; then
+  test markers by type (see the [Testing](docs/testing.md) page). Roll out the documentation checks (`PLAT-DEC-008`) in the phases of the
   [Documentation](docs/documentation.md) page; other work is in the [Roadmap](docs/roadmap.md)'s
   Next table.

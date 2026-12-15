@@ -35,6 +35,7 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Changed
 
+- Testing page: the strategy is in force (CoreForge 0.19.0, `CF-DEC-013`): coverage and floors of every forge and the hub, the security tests that run now (Ruff `S`, OpenSSF Scorecard, SBOM and attestations, input safety, mixed content) and the rollout state. CoreForge pinned at v0.19.0.
 - Pins CoreForge v0.17.0 (`5e2e9eb`); the Testing page lists each repository's test types and coverage floor from the registry (`PLAT-DEC-007` phase 5).
 - Pins CoreForge v0.15.0 (`7151176`), DesignForge v0.7.0 (`f375aff`) and DiagramForge v0.3.0 (`541d133`) where used; the CONTRIBUTING stack table is regenerated.
 - The `pages` workflow calls CoreForge's `reusable-pages.yml` v0.14.0 (build, deploy from main, then `site-check` of the deployed pages).
