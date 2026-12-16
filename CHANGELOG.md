@@ -88,5 +88,6 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Fixed
 
+- The library and the counts read a book's published state from the hub's catalog: a book the catalog lists as published (the security trilogy since 2026-12-16) shows its edition and reading link even while CoreForge's registry still calls it pending.
 - The health light of the Forge Platform no longer shows amber because of the very run that
   builds the site: that run is skipped and the one before it counts.

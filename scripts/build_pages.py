@@ -117,7 +117,20 @@ class Context:
         return str(self.registry["owner"])
 
     def repos(self, *kinds: str) -> list[Mapping[str, Any]]:
-        return [repo for repo in self.registry["repos"] if not kinds or repo["kind"] in kinds]
+        return [self._published(repo) for repo in self.registry["repos"] if not kinds or repo["kind"] in kinds]
+
+    def _published(self, repo: Mapping[str, Any]) -> Mapping[str, Any]:
+        """A book the hub's catalog lists as published is published here, at its reading URL.
+
+        The catalog is the source of truth for releases (link, never copy); the registry at the
+        pinned CoreForge commit can still call a book pending after its first edition is listed.
+        """
+        if repo.get("kind") != "book":
+            return repo
+        entry = self.series().get(str(repo["name"]))
+        if not entry or entry.get("status") != "published" or not entry.get("reading_url"):
+            return repo
+        return {**repo, "status": "active", "site": repo.get("site") or entry["reading_url"]}
 
     def expected(self) -> Mapping[str, Any]:
         """The stack on CoreForge's main when collected, else the pinned registry's."""
