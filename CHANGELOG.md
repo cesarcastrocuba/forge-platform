@@ -7,6 +7,9 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Added
 
+- The library, the home figures and the stack read the published case sites from the hub's catalog
+  (`case_sites`, schema 1.4, hub `HUB-DEC-068`), so the security architecture cases appear next to
+  their book; CoreForge's registry is the fallback for an earlier catalog.
 - `PLAT-DEC-009`: one pack name per field in every product (DocForge and DiagramForge packs
   `generic`, `architecture`, `security`), the Pack glossary entry, the security pack on the home
   page's DocForge door and product chips, and the security rows of the roadmap.

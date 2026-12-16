@@ -11,7 +11,8 @@ Sources:
 - ``platform.toml``: each product's one-line role, its chips and layer, the three doors;
 - the Handbook Hub's catalog (``catalog/catalog.json`` on its ``main``): the series and position
   of each book and its current edition, only to order and label the shelf (downloads and summaries
-  stay on the hub);
+  stay on the hub), and which books and case sites are published (``case_sites``, schema 1.4,
+  ``HUB-DEC-068``; the registry's case sites are the fallback for an earlier catalog);
 - the results of ``scripts/collect_stack.py`` (``--stack``): what every repository uses, the
   registry's stack on CoreForge's ``main`` (versions, tools) and the number of differences;
 - the pages themselves: ``docs/decisions.md`` for the latest decision, the roadmap's clean-up table
@@ -120,11 +121,15 @@ class Context:
         return [self._published(repo) for repo in self.registry["repos"] if not kinds or repo["kind"] in kinds]
 
     def _published(self, repo: Mapping[str, Any]) -> Mapping[str, Any]:
-        """A book the hub's catalog lists as published is published here, at its reading URL.
+        """A book or case site the hub's catalog lists as published is published here.
 
-        The catalog is the source of truth for releases (link, never copy); the registry at the
-        pinned CoreForge commit can still call a book pending after its first edition is listed.
+        The catalog is the source of truth for releases (link, never copy; hub ``HUB-DEC-068``);
+        the registry at the pinned CoreForge commit can still call a book pending after its first
+        edition is listed, or name no site for a case site.
         """
+        if repo.get("kind") == "cases":
+            listed = self._catalog_case_sites().get(str(repo["name"]))
+            return {**repo, **listed} if listed else repo
         if repo.get("kind") != "book":
             return repo
         entry = self.series().get(str(repo["name"]))
@@ -153,6 +158,34 @@ class Context:
             if isinstance(entry, Mapping) and entry.get("id") == layer:
                 return str(entry.get("title", layer))
         return str(self.platform.get("layer_titles", {}).get(layer, layer.title()))
+
+    def case_sites(self) -> list[Mapping[str, Any]]:
+        """The worked-case sites: the hub catalog's ``case_sites`` when it lists them, else the registry's.
+
+        A case site the catalog lists is published at its ``site_url`` and accompanies the book
+        whose catalog slug it names (``companion_of``, turned into the book's repository name);
+        the registry's ``kind: cases`` entries are the fallback for a catalog before schema 1.4.
+        """
+        listed = self._catalog_case_sites()
+        if not listed:
+            return self.repos("cases")
+        return [{"kind": "cases", **entry} for entry in listed.values()]
+
+    def _catalog_case_sites(self) -> dict[str, dict[str, Any]]:
+        books = {str(book.get("slug")): name for name, book in self.series().items()}
+        found: dict[str, dict[str, Any]] = {}
+        for entry in (self.catalog or {}).get("case_sites", []):
+            if entry.get("status") != "published" or not entry.get("site_url"):
+                continue
+            book = books.get(str(entry.get("companion_of")))
+            found[str(entry["slug"])] = {
+                "name": str(entry["slug"]),
+                "title": str(entry.get("title") or entry["slug"]),
+                "status": "active",
+                "site": str(entry["site_url"]),
+                **({"companion_of": book} if book else {}),
+            }
+        return found
 
     def series(self) -> dict[str, Mapping[str, Any]]:
         """Catalog entries by the book's repository name (from its reading URL)."""
@@ -245,7 +278,7 @@ def stack_html(ctx: Context) -> str:
     for layer in LAYER_ORDER:
         if layer == "library":
             books = ctx.repos("book")
-            cases = ctx.repos("cases")
+            cases = ctx.case_sites()
             hub = next((repo for repo in ctx.repos("hub")), None)
             items = []
             if hub:
@@ -301,7 +334,7 @@ def figures_html(ctx: Context) -> str:
     released = sum(1 for repo in forges if repo["name"] in ctx.expected().get("forges", {}))
     books = ctx.repos("book")
     published = sum(1 for repo in books if repo.get("site"))
-    cases = ctx.repos("cases")
+    cases = ctx.case_sites()
     cells = [
         (str(len(forges)), f"forges, {released} released"),
         (str(len(books)), f"handbooks: {published} published, {len(books) - published} in preparation"),
@@ -314,7 +347,7 @@ def figures_html(ctx: Context) -> str:
     body = "".join(f"<div><b>{escape(value)}</b><span>{escape(label)}</span></div>" for value, label in cells)
     return (
         f'<div class="fp fp-figures">{body}</div>\n'
-        '<p class="fp-note">Counted from CoreForge\'s registry and stack check each time the site is built.</p>\n'
+        '<p class="fp-note">Counted from CoreForge\'s registry, the hub\'s catalog and the stack check each time the site is built.</p>\n'
     )
 
 
@@ -474,7 +507,7 @@ def library_html(ctx: Context, limit: int | None = None) -> str:
     """The books grouped by series in reading order, each with its case site; then the rest."""
 
     catalog = ctx.series()
-    companions = {str(repo["companion_of"]): repo for repo in ctx.repos("cases") if repo.get("companion_of")}
+    companions = {str(repo["companion_of"]): repo for repo in ctx.case_sites() if repo.get("companion_of")}
     groups: dict[str, list[tuple[int, Mapping[str, Any], Mapping[str, Any] | None]]] = {}
     titles: dict[str, str] = {}
     for repo in ctx.repos("book"):

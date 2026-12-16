@@ -7,9 +7,11 @@ DocForge, each series in its reading order and each book beside its case site.
 
 ## Where this comes from
 
-The books, their state and their case sites come from CoreForge's repository registry; the series,
-the position of each book in it and the current edition come from the Handbook Hub's catalog. Both
-are read each time the site is built, so a new edition or a new book shows here without an edit.
+The Handbook Hub's catalog is the one source of what is published: which books and case sites are
+out, each book's series, its position and current edition, and the book each case site accompanies.
+CoreForge's repository registry lists the repositories, including the books still in preparation.
+Both are read each time the site is built, so a new edition, a new book or a new case site shows
+here without an edit.
 
 The [Handbook Hub](https://cesarcastrocuba.github.io/handbooks-hub/) remains the library of record:
 it lists the approved release of each book, with its downloads and chapter summaries. This page
