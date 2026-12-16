@@ -328,3 +328,18 @@ def test_theme_extras_add_only_the_platform_css(tmp_path: Path) -> None:
     assert not (ROOT / "assets" / "site.js").exists() and not (ROOT / "assets" / "icons.json").exists()
     pages = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))["pages"]
     assert all(page.get("icon") for page in pages)
+
+
+def test_a_book_the_catalog_lists_as_published_is_published_even_if_the_registry_says_pending() -> None:
+    url = "https://cesarcastrocuba.github.io/handbook-detection-response/"
+    entry = {"slug": "detection-response-handbook", "status": "published", "reading_url": url,
+             "series": {"id": "security", "title": "Security trilogy", "position": 3},
+             "latest_release": {"version": "1.0.0"}}
+    catalog = {**CATALOG, "books": [*CATALOG["books"], entry]}
+    html = build_pages.library_html(context(catalog=catalog))
+    card = next(part for part in html.split("</article>") if "Detection and Incident Response Handbook" in part)
+    card = card[card.rindex("<article"):]
+    assert f'href="{url}"' in card
+    assert "Edition 1.0.0" in card and "In preparation" not in card
+    # Without the catalog entry the registry's pending state holds.
+    assert url not in build_pages.library_html(context())
