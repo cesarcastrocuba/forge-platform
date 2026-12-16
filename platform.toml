@@ -40,16 +40,16 @@ library = "Each book owns its manuscript, each case site its documents, and the 
 [chips]
 coreforge = ["site-check", "stack-check", "doc-currency", "evidence", "docs-site"]
 designforge = ["tokens", "Quarto theme", "header and footer", "social cards", "DOCX and Typst"]
-diagramforge = ["YAML to SVG", "draw.io", "Mermaid", "PlantUML", "Word and PowerPoint shapes"]
+diagramforge = ["packs: generic, architecture, security", "YAML to SVG", "draw.io", "Mermaid", "PlantUML", "Word and PowerPoint shapes"]
 handbookforge = ["reading site", "PDF", "Word", "cross-book links", "catalogs"]
-docforge = ["ADR", "arc42 SAD", "threat model", "CV", "slide deck", "Markdown export", "PDF, Word, PowerPoint to Markdown with OCR"]
+docforge = ["packs: architecture, security, career, presentations, business, generic", "ADR", "arc42 SAD", "threat model", "incident report", "CV", "slide deck", "Markdown export", "PDF, Word, PowerPoint to Markdown with OCR"]
 mediaforge = ["chapter videos"]
 
 # The three doors of the home page.
 [[doors]]
 who = "Readers"
 title = "Read a handbook"
-text = "Solutions, software and enterprise architecture, free to read online or download as PDF, Word and Markdown, with worked case sites beside each book."
+text = "Architecture and security handbooks, free to read online or download as PDF, Word and Markdown, with worked case sites beside each book."
 link = "Open the Handbook Hub"
 url = "https://cesarcastrocuba.github.io/handbooks-hub/"
 icon = "book"
@@ -66,8 +66,8 @@ dark = true
 [[doors]]
 who = "Anyone who writes documents"
 title = "Write documents of every kind"
-text = "One Markdown draft becomes a checked Word, PDF, PowerPoint or Markdown document, in five packages. Bring your PDF, Word or PowerPoint files: DocForge turns them into Markdown, with OCR for scans."
-examples = ["Architecture: ADR, arc42 SAD, threat model", "CVs and cover letters", "Slide decks", "Business proposals", "Any Markdown, restyled"]
+text = "One Markdown draft becomes a checked Word, PDF, PowerPoint or Markdown document, in six packages. Bring your PDF, Word or PowerPoint files: DocForge turns them into Markdown, with OCR for scans."
+examples = ["Architecture: ADR, arc42 SAD, roadmap", "Security: threat model, control matrix, incident report", "CVs and cover letters", "Slide decks", "Business proposals", "Any Markdown, restyled"]
 link = "Start with DocForge"
 url = "https://cesarcastrocuba.github.io/docforge/"
 icon = "doc"
