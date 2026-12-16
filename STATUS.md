@@ -13,7 +13,7 @@ The last run of every workflow on each repository's `main`, read from GitHub whe
   workflow, which calls CoreForge's `reusable-pages.yml`, on every merge and every six hours.
   Pages: Home; the Start menu (Get started, FAQ, Glossary); Products, Library and Architecture; the Engineering menu (Delivery, Testing,
   Documentation, Stack and versions); the Project menu (Roadmap, Releases, Decisions
-  `PLAT-DEC-001` to `PLAT-DEC-008`, Status, Site changelog, Contributing, Security), in the portal
+  `PLAT-DEC-001` to `PLAT-DEC-009`, Status, Site changelog, Contributing, Security), in the portal
   layout of `assets/platform.css`.
 - Every figure is generated at build: products, layers, tiers and books from CoreForge's repository
   registry (this repository has the `platform` kind), series order and editions from the hub's

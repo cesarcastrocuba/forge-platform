@@ -7,6 +7,9 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Added
 
+- `PLAT-DEC-009`: one pack name per field in every product (DocForge and DiagramForge packs
+  `generic`, `architecture`, `security`), the Pack glossary entry, the security pack on the home
+  page's DocForge door and product chips, and the security rows of the roadmap.
 - Search from the header: a magnifier button (or `/`, Ctrl+K) opens a search dialog over the page,
   closed with Escape or a click outside; code blocks get a dark panel and a copy button.
 - Get started opens with three path cards and numbered steps; the FAQ folds each answer; the
