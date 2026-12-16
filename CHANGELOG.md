@@ -5,6 +5,10 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ## Unreleased
 
+### Changed
+
+- DesignForge `v0.9.2` (`d2c8aed`, `DF-DEC-006`): the site moves like the Quarto sites (theme change revealed in a circle from the toggle, page transition, scroll reveals, link underline, button lift, CSS reading progress) and a `site-diagram` figure turns to light lines in dark mode: the home page's diagrams are now readable in dark mode.
+
 ### Added
 
 - `PLAT-DEC-009`: one pack name per field in every product (DocForge and DiagramForge packs

@@ -902,7 +902,7 @@ def draw(source: str) -> str:
     alt = getattr(diagram, "alt", None) or getattr(diagram, "title", None) or "Diagram"
     narrow = " fp-figure-narrow" if re.search(r"^view: dsm$", source, re.MULTILINE) else ""
     return (
-        f'<figure class="fp-figure{narrow} platform-diagram"><img src="data:image/svg+xml;base64,{data}" '
+        f'<figure class="fp-figure{narrow} platform-diagram site-diagram"><img src="data:image/svg+xml;base64,{data}" '
         f'alt="{escape(str(alt), quote=True)}"><figcaption><b>DiagramForge</b>Drawn from YAML when the site is built'
         "</figcaption></figure>\n"
     )
