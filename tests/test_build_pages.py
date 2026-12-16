@@ -343,3 +343,35 @@ def test_a_book_the_catalog_lists_as_published_is_published_even_if_the_registry
     assert "Edition 1.0.0" in card and "In preparation" not in card
     # Without the catalog entry the registry's pending state holds.
     assert url not in build_pages.library_html(context())
+
+
+def _with_case_sites() -> dict:
+    catalog = json.loads(json.dumps(CATALOG))
+    catalog["schema_version"] = "1.4"
+    catalog["case_sites"] = [
+        {
+            "slug": "docforge-security-architecture",
+            "title": "Security architecture cases",
+            "companion_of": "solutions-architecture-handbook",
+            "site_url": "https://cesarcastrocuba.github.io/docforge-security-architecture/",
+            "repository": "https://github.com/cesarcastrocuba/docforge-security-architecture",
+            "status": "published",
+            "latest_release": {"version": "1.0.2", "tag": "v1.0.2", "published_at": "2026-12-16",
+                               "url": "https://github.com/cesarcastrocuba/docforge-security-architecture/releases/tag/v1.0.2"},
+        }
+    ]
+    return catalog
+
+
+def test_the_hub_catalog_names_the_published_case_sites() -> None:
+    ctx = context(catalog=_with_case_sites())
+    assert [site["name"] for site in ctx.case_sites()] == ["docforge-security-architecture"]
+    figures = build_pages.figures_html(ctx)
+    assert "<b>1</b><span>worked-case sites</span>" in figures
+    html = build_pages.library_html(ctx)
+    assert "Security architecture cases" in html and "Enterprise architecture cases" not in html
+
+
+def test_without_case_sites_in_the_catalog_the_registry_names_them() -> None:
+    names = {site["name"] for site in context().case_sites()}
+    assert "docforge-enterprise-architecture" in names
