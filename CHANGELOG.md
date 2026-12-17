@@ -94,6 +94,11 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Fixed
 
+- MediaForge shows as released: its registry entry in CoreForge's stack (`v0.2.0`) makes the home
+  and Products drop "planned" and "no release yet"; its description, the home outputs (MP4 is no
+  longer "soon"), the README and the Architecture diagram say what it does now.
+- The home's library band counts the hub catalog's handbooks, as the hub does (6, not the 7 book
+  repositories of the registry, which include the sample).
 - The library and the counts read a book's published state from the hub's catalog: a book the catalog lists as published (the security trilogy since 2026-12-16) shows its edition and reading link even while CoreForge's registry still calls it pending.
 - The health light of the Forge Platform no longer shows amber because of the very run that
   builds the site: that run is skipped and the one before it counts.

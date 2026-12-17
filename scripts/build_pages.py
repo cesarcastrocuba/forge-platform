@@ -283,7 +283,10 @@ def stack_html(ctx: Context) -> str:
             items = []
             if hub:
                 items.append(_a(hub.get("site"), hub["title"]))
-            items.append(_a("docs/library.md", f"{len(books)} handbooks"))
+            # The hub's catalog decides what is published (HUB-DEC-068): count its books, as the hub
+            # does, and fall back to the registry's book repositories without a catalog.
+            listed = len(ctx.series()) or len(books)
+            items.append(_a("docs/library.md", f"{listed} handbooks"))
             items.append(_a("docs/library.md", f"{len(cases)} case sites"))
         else:
             items = []

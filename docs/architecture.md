@@ -19,7 +19,7 @@ elements:
   - {id: cases, kind: system, label: "Case sites", description: "Worked architecture cases", at: [1, 2]}
   - {id: hf, kind: container, label: "HandbookForge", technology: "Python, Quarto", description: "Toolkit, profile, template", at: [2, 1]}
   - {id: df, kind: container, label: "DocForge", technology: "Python", description: "ADR, SAD, CV, decks", at: [2, 2]}
-  - {id: mf, kind: container, label: "MediaForge", technology: "planned", description: "Chapter videos", at: [2, 0]}
+  - {id: mf, kind: container, label: "MediaForge", technology: "Python", description: "Narrated videos", at: [2, 0]}
   - {id: design, kind: component, label: "DesignForge", technology: "tokens, CSS, fonts", description: "One look everywhere", at: [3, 1]}
   - {id: diagram, kind: component, label: "DiagramForge", technology: "YAML to SVG", description: "Every figure", at: [3, 2]}
   - {id: core, kind: container, label: "CoreForge", technology: "Python stdlib", description: "SDLC, sites, releases", at: [4, 1]}
