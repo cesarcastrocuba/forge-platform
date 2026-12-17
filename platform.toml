@@ -36,13 +36,14 @@ look = "Themes, tokens, fonts, the common header and footer; the YAML diagram mo
 products = "The product logic: book profiles, cross-references and editions; document types and their checks; video pipelines."
 library = "Each book owns its manuscript, each case site its documents, and the hub the catalog of approved releases."
 
-# Chips on each product card.
+# Chips on each product card. DocForge and DiagramForge list their packs only (PLAT-DEC-009 names),
+# never their document or diagram types: each pack page lists those.
 [chips]
 coreforge = ["site-check", "stack-check", "doc-currency", "evidence", "docs-site"]
 designforge = ["tokens", "Quarto theme", "header and footer", "social cards", "DOCX and Typst"]
-diagramforge = ["packs: generic, architecture, security", "YAML to SVG", "draw.io", "Mermaid", "PlantUML", "Word and PowerPoint shapes"]
+diagramforge = ["pack generic", "pack architecture", "pack security", "pack infographic"]
 handbookforge = ["reading site", "PDF", "Word", "cross-book links", "catalogs"]
-docforge = ["packs: architecture, security, career, presentations, business, generic", "ADR", "arc42 SAD", "threat model", "incident report", "CV", "slide deck", "Markdown export", "PDF, Word, PowerPoint to Markdown with OCR"]
+docforge = ["pack generic", "pack architecture", "pack security", "pack learning", "pack curriculum", "pack presentation", "pack proposal"]
 mediaforge = ["chapter videos"]
 
 # The three doors of the home page.
