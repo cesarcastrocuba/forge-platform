@@ -72,6 +72,11 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Changed
 
+- The common top bar (`PLAT-DEC-012`, DesignForge `DF-DEC-009`): the home leaves the navbar (the
+  brand opens it), a Forges menu lists every site of the family, the footer ends with the family
+  line, and "Site changelog" is "Changelog" in the Project menu, as on every site. Pins CoreForge
+  `v0.22.0` and DesignForge `v0.12.1`.
+
 - DesignForge `v0.9.3` (`896a8ec`, `DF-DEC-006`): the site moves like the Quarto sites (theme change revealed in a circle from the toggle, page transition, scroll reveals, link underline, button lift, CSS reading progress) and a `site-diagram` figure turns to light lines in dark mode: the home page's diagrams are now readable in dark mode.
 - Pins CoreForge `v0.20.0` (`9f5438c`, the shared docs-site chrome) and DesignForge `v0.9.1`
   (`fcd258c`, the shared site components).

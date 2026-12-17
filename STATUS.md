@@ -13,7 +13,7 @@ The last run of every workflow on each repository's `main`, read from GitHub whe
   workflow, which calls CoreForge's `reusable-pages.yml`, on every merge and every six hours.
   Pages: Home; the Start menu (Get started, FAQ, Glossary); Products, Library and Architecture; the Engineering menu (Delivery, Testing,
   Documentation, Stack and versions); the Project menu (Roadmap, Releases, Decisions
-  `PLAT-DEC-001` to `PLAT-DEC-011`, Status, Site changelog, Contributing, Security), in the portal
+  `PLAT-DEC-001` to `PLAT-DEC-012`, Status, Changelog, Contributing, Security), in the portal
   layout of `assets/platform.css`.
 - Every figure is generated at build: products, layers, tiers and books from CoreForge's repository
   registry (this repository has the `platform` kind), series order and editions from the hub's
@@ -23,7 +23,7 @@ The last run of every workflow on each repository's `main`, read from GitHub whe
   (`PLAT-DEC-011`). The hero, breadcrumbs, "On this page", search, Copy buttons, dark toggle,
   phone menu and `404.html` are DesignForge's and CoreForge's shared site parts (`DF-DEC-005`,
   `CF-DEC-014`); `assets/platform.css` keeps only the platform's own pictures.
-- Pins: CoreForge `v0.21.0`, DesignForge `v0.11.0` (theme) and DiagramForge `v0.6.0` (architecture
+- Pins: CoreForge `v0.22.0`, DesignForge `v0.12.1` (theme) and DiagramForge `v0.6.0` (architecture
   diagram), as in the generated stack block of `CONTRIBUTING.md`.
 - CoreForge's extraction clean-up table lives on the [Roadmap](docs/roadmap.md); it records the
   three extraction waves of 2026-12-12.

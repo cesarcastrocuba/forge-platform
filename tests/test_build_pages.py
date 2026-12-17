@@ -299,7 +299,7 @@ def test_the_roadmap_board_and_the_decision_cards() -> None:
     assert "2026-12-17 23:00 UTC" in board
     cards = build_pages.decisions_html((ROOT / "docs" / "decisions.md").read_text(encoding="utf-8"))
     ids = re.findall(r'id="(plat-dec-\d+)"', cards)
-    assert ids[0] == "plat-dec-011" and ids == sorted(ids, reverse=True)
+    assert ids[0] == "plat-dec-012" and ids == sorted(ids, reverse=True)
     assert "<p class=\"fp-big\">Owner decision" not in cards  # the preamble is folded, not the headline
 
 
