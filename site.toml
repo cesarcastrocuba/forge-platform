@@ -15,6 +15,7 @@ footer = "Content: CC BY-SA 4.0 · Code: MIT License"
 source = "build/pages/README.md"
 title = "Home"
 icon = "house"
+nav = false
 
 [[pages]]
 source = "build/pages/docs/get-started.md"
@@ -114,7 +115,7 @@ icon = "clock-history"
 [[pages]]
 source = "build/pages/CHANGELOG.md"
 output = "changelog.html"
-title = "Site changelog"
+title = "Changelog"
 menu = "Project"
 icon = "journal-check"
 
