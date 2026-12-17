@@ -7,6 +7,12 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Added
 
+- The roadmap updates itself (`PLAT-DEC-011`): its rows live in `roadmap.toml`, each with the
+  conditions that mark it done (a release, the hub catalog, a pinned version, a file on `main` or
+  a merged pull request), and the site computes Done (with date), In progress or Planned at each
+  build and every six hours. A row without a condition fails the build and `make check`. New rows:
+  the viewer for inner parts only, books with study pages and EPUB, the first videos, the diagram
+  leftovers leaving DocForge and the sites' audit fixes; MediaForge's pipeline is Done (0.2.0).
 - `PLAT-DEC-010`: every site builds on its pull requests exactly as its deployment does, and that
   check is required. Delivery gains "A pull request builds what the deployment builds" (the check
   of each kind of repository), Testing a rule for it, and the roadmap a row.

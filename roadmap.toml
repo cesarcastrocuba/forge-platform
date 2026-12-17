@@ -1,0 +1,201 @@
+# The platform's roadmap: work that spans more than one repository (PLAT-DEC-011).
+#
+# Each [[item]] says what the work is and, in [[item.done]], what marks it done. The state shown on
+# the Roadmap page (Done with its date, In progress, Planned) is never typed here: the site's build
+# (scripts/build_pages.py) checks every condition at each publication and every six hours. A row
+# without a condition fails the build and `make check`.
+#
+# Fields of an item:
+#   work          what is being built (Markdown: `code`, **bold**, [links](page.md))
+#   repositories  where the work lands
+#   stage         "planned" or "proposed" for work that has not started; while none of its
+#                 conditions is met it stays in the Planned column. Omit it for started work.
+#
+# Kinds of condition (repository names are those of CoreForge's registry):
+#   release  repo, version and/or asset: a published release of `repo` at `version` or later
+#            (and carrying the release asset `asset`); its date is the first such release's.
+#   catalog  slug [, version]: the hub catalog lists that book or case site as published (at
+#            `version` or later); or schema = "1.4": the catalog's schema; or language = "es": a
+#            published book whose catalog entry has that language.
+#   pins     forge, version, repos: each repository's `main` pins `forge` at `version` or later
+#            (CoreForge's stack check, scripts/collect_stack.py). One condition per repository.
+#   file     repo, path [, exists = false]: the path is on (or gone from) the repository's `main`.
+#   pr       repo, number: the pull request is merged; its date is the merge date.
+# A row is done when every condition is met; its date is the latest date among them.
+
+[[item]]
+work = "A link back to this site in the header of every site (`PLAT-DEC-006`)"
+repositories = "DesignForge and CoreForge's docs-site generator, then every forge, the hub and DocForge; books and case sites at their next edition"
+done = [
+  { kind = "release", repo = "designforge", version = "0.5.0" },
+  { kind = "release", repo = "handbook-solutions-architecture", version = "6.1.3" },
+  { kind = "release", repo = "handbook-software-architecture", version = "1.0.3" },
+  { kind = "release", repo = "handbook-enterprise-architecture", version = "1.0.4" },
+  { kind = "release", repo = "docforge-solutions-architecture", version = "1.3.5" },
+  { kind = "release", repo = "docforge-software-architecture", version = "1.0.5" },
+  { kind = "release", repo = "docforge-enterprise-architecture", version = "1.0.5" },
+]
+
+[[item]]
+work = "One shared diagram renderer for the books, replacing their three copies of `scripts/render_diagrams.py` (DiagramForge phase D3)"
+repositories = "DiagramForge (`diagramforge.graphviz`), HandbookForge (`handbookforge diagrams`), the books"
+done = [
+  { kind = "release", repo = "diagramforge", version = "0.2.0" },
+  { kind = "release", repo = "handbookforge", version = "0.30.0" },
+]
+
+[[item]]
+work = "Documentation verified in CI (`PLAT-DEC-008`, [Documentation](documentation.md))"
+repositories = "CoreForge first (`docs-check`, the Documentation job, the daily `docs-audit`), then every repository"
+done = [
+  { kind = "release", repo = "coreforge", version = "0.18.0" },
+]
+
+[[item]]
+work = "One testing strategy for every repository (`PLAT-DEC-007`, [Testing](testing.md))"
+repositories = "CoreForge first (registry, `coreforge arch-check`, coverage), then every forge and the hub"
+done = [
+  { kind = "release", repo = "coreforge", version = "0.19.0" },
+]
+
+[[item]]
+work = "The security trilogy: Security Architecture, Secure Software Delivery, Detection and Incident Response"
+repositories = "Three book repositories, the hub catalog"
+done = [
+  { kind = "release", repo = "handbook-security-architecture", version = "1.0.0" },
+  { kind = "release", repo = "handbook-secure-software-delivery", version = "1.0.0" },
+  { kind = "release", repo = "handbook-detection-response", version = "1.0.0" },
+  { kind = "catalog", slug = "security-architecture-handbook" },
+  { kind = "catalog", slug = "secure-software-delivery-handbook" },
+  { kind = "catalog", slug = "detection-response-handbook" },
+]
+
+[[item]]
+work = "One pack name per field in every product (`PLAT-DEC-009`): DocForge and DiagramForge packs `generic`, `architecture`, `security`"
+repositories = "DiagramForge (diagram packs, three security diagrams), DocForge (security pack of eight document types), this site"
+done = [
+  { kind = "release", repo = "diagramforge", version = "0.4.0" },
+  { kind = "release", repo = "docforge", version = "0.9.0" },
+]
+
+[[item]]
+work = "One look for every site (DesignForge `DF-DEC-005`, `DF-DEC-006`): shared hero, doors, cards, search, motion; book web homes with a hero"
+repositories = "DesignForge, CoreForge's docs-site generator, every forge, the hub, the books and case sites"
+done = [
+  { kind = "release", repo = "designforge", version = "0.9.3" },
+  { kind = "release", repo = "handbookforge", version = "0.36.0" },
+  { kind = "release", repo = "docforge", version = "0.9.2" },
+  { kind = "release", repo = "handbook-solutions-architecture", version = "6.1.4" },
+  { kind = "release", repo = "handbook-software-architecture", version = "1.0.4" },
+  { kind = "release", repo = "handbook-enterprise-architecture", version = "1.0.5" },
+  { kind = "release", repo = "docforge-solutions-architecture", version = "1.3.6" },
+  { kind = "release", repo = "docforge-software-architecture", version = "1.0.6" },
+  { kind = "release", repo = "docforge-enterprise-architecture", version = "1.0.6" },
+]
+
+[[item]]
+work = "The hub catalog as the one source of what is published, books and case sites (`HUB-DEC-068`)"
+repositories = "The hub, HandbookForge, DocForge, this site"
+done = [
+  { kind = "release", repo = "handbookforge", version = "0.37.0" },
+  { kind = "catalog", schema = "1.4" },
+]
+
+[[item]]
+work = "Security case sites, then links from the books to the cases and back"
+repositories = "Three case repositories, CoreForge's registry, the security books' 1.1.0 editions, back-link editions of the architecture books"
+done = [
+  { kind = "release", repo = "docforge-security-architecture", version = "1.0.3" },
+  { kind = "release", repo = "docforge-secure-software-delivery", version = "1.0.0" },
+  { kind = "release", repo = "docforge-detection-response", version = "1.0.1" },
+  { kind = "release", repo = "handbook-security-architecture", version = "1.1.0" },
+  { kind = "release", repo = "handbook-secure-software-delivery", version = "1.1.0" },
+  { kind = "release", repo = "handbook-detection-response", version = "1.1.0" },
+  { kind = "release", repo = "handbook-solutions-architecture", version = "6.1.5" },
+  { kind = "release", repo = "handbook-software-architecture", version = "1.0.5" },
+  { kind = "release", repo = "handbook-enterprise-architecture", version = "1.0.6" },
+]
+
+[[item]]
+work = "Study products from the books, built without AI: study data per edition, a study page per chapter (mind map, interactive infographic, flashcards, quiz), the `learning` document pack, EPUB"
+repositories = "DesignForge (viewer), DiagramForge (mind map, `infographic` pack), HandbookForge (study data, study pages, EPUB), DocForge (`learning` pack)"
+done = [
+  { kind = "release", repo = "designforge", version = "0.10.0" },
+  { kind = "release", repo = "diagramforge", version = "0.6.0" },
+  { kind = "release", repo = "handbookforge", version = "0.38.0" },
+  { kind = "release", repo = "docforge", version = "0.10.0" },
+]
+
+[[item]]
+work = "The viewer only for a book's or document's inner parts (deck slides, flashcards, quiz); books and documents are read on their own web pages"
+repositories = "DesignForge (`DF-DEC-008`), HandbookForge (`HF-DEC-012`), DocForge, the hub"
+done = [
+  { kind = "release", repo = "designforge", version = "0.11.0" },
+  { kind = "release", repo = "handbookforge", version = "0.39.0" },
+  { kind = "release", repo = "docforge", version = "0.11.0" },
+]
+
+[[item]]
+work = "Every handbook gets its study pages and EPUB edition"
+repositories = "Each book at its next edition built with HandbookForge 0.38.0 or later"
+done = [
+  { kind = "release", repo = "handbook-sample-01", asset = "book.epub" },
+  { kind = "release", repo = "handbook-solutions-architecture", asset = "book.epub" },
+  { kind = "release", repo = "handbook-software-architecture", asset = "book.epub" },
+  { kind = "release", repo = "handbook-enterprise-architecture", asset = "book.epub" },
+  { kind = "release", repo = "handbook-security-architecture", asset = "book.epub" },
+  { kind = "release", repo = "handbook-secure-software-delivery", asset = "book.epub" },
+  { kind = "release", repo = "handbook-detection-response", asset = "book.epub" },
+]
+
+[[item]]
+work = "Pull requests build each site as its deployment does (`PLAT-DEC-010`, [Delivery](delivery.md#a-pull-request-builds-what-the-deployment-builds))"
+repositories = "CoreForge (`site-check --dir`, registry `site_check`), then every forge, MediaForge, this site, the hub, the case sites, the books and the book template"
+done = [
+  { kind = "release", repo = "coreforge", version = "0.21.0" },
+  { kind = "pins", forge = "coreforge", version = "0.21.0", repos = ["docforge", "designforge", "diagramforge", "mediaforge", "forge-platform", "handbookforge"] },
+  { kind = "release", repo = "handbooks-template", version = "1.27.0" },
+]
+
+[[item]]
+work = "MediaForge: the video pipeline, overview and chapter videos built from the books"
+repositories = "MediaForge, on CoreForge, DesignForge and DiagramForge"
+done = [
+  { kind = "release", repo = "mediaforge", version = "0.2.0" },
+]
+
+[[item]]
+work = "The first videos published: the overviews of the three architecture handbooks"
+repositories = "MediaForge (`mediaforge publish`), the books (`media.lock.json`, release assets)"
+stage = "planned"
+done = [
+  { kind = "file", repo = "handbook-solutions-architecture", path = "media.lock.json" },
+  { kind = "file", repo = "handbook-software-architecture", path = "media.lock.json" },
+  { kind = "file", repo = "handbook-enterprise-architecture", path = "media.lock.json" },
+]
+
+[[item]]
+work = "The diagram leftovers move from DocForge to DiagramForge: commands, report schema, tests, fixtures and specifications"
+repositories = "DiagramForge (next release), DocForge (deletes its copies, `PLAT-DEC-002`)"
+done = [
+  { kind = "release", repo = "diagramforge", version = "0.7.0" },
+  { kind = "file", repo = "docforge", path = "tests/fixtures/diagrams", exists = false },
+]
+
+[[item]]
+work = "The sites' audit fixes: MediaForge shown as released, library counts from the hub catalog, footers and error pages"
+repositories = "CoreForge, this site, DiagramForge and DocForge, then DesignForge and HandbookForge"
+done = [
+  { kind = "pr", repo = "coreforge", number = 100 },
+  { kind = "pr", repo = "forge-platform", number = 35 },
+  { kind = "pr", repo = "diagramforge", number = 28 },
+  { kind = "pr", repo = "docforge", number = 92 },
+]
+
+[[item]]
+work = "Spanish editions of the handbooks"
+repositories = "HandbookForge, the hub, the books"
+stage = "proposed"
+done = [
+  { kind = "catalog", language = "es" },
+]

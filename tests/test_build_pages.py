@@ -220,12 +220,86 @@ def test_releases_group_the_latest_of_each_repository_and_skip_drafts() -> None:
     assert len(names) == len(set(names)) <= 5  # one line per repository
 
 
+ROADMAP = build_pages.load_roadmap(ROOT / "roadmap.toml")
+NOW = build_pages.datetime(2026, 12, 17, 23, 0, tzinfo=build_pages.UTC)
+
+
+def roadmap_context(items: object, releases: object = None, stack: object = STACK, facts: object = None) -> object:
+    return build_pages.Context(
+        registry=REGISTRY, platform=PLATFORM, stack=stack, catalog=CATALOG, releases=releases, roadmap=items, roadmap_facts=facts, now=NOW
+    )
+
+
+def _release(tag: str, day: str, assets: tuple[str, ...] = ()) -> dict[str, object]:
+    return {"tag_name": tag, "published_at": f"{day}T10:00:00Z", "html_url": "u", "draft": False, "prerelease": False, "assets": list(assets)}
+
+
+def test_every_roadmap_row_has_a_condition_the_build_can_check() -> None:
+    assert build_pages.check_roadmap(ROADMAP, REGISTRY) == []
+    bad = [{"work": "w", "repositories": "r"}, {"work": "w", "repositories": "r", "stage": "soon", "done": [{"kind": "release", "repo": "nowhere"}, {"kind": "vibes"}]}]
+    problems = build_pages.check_roadmap(bad, REGISTRY)
+    assert any("no `done` condition" in problem for problem in problems)
+    assert any("stage must be" in problem for problem in problems)
+    assert any("'nowhere' is not in CoreForge's registry" in problem for problem in problems)
+    assert any("needs version or asset" in problem for problem in problems)
+    assert any("unknown condition kind 'vibes'" in problem for problem in problems)
+
+
+def test_a_row_is_done_when_every_condition_is_met_with_the_latest_date() -> None:
+    item = {"work": "w", "repositories": "r", "done": [
+        {"kind": "release", "repo": "coreforge", "version": "0.2.0"},
+        {"kind": "release", "repo": "designforge", "version": "0.5.0"},
+    ]}
+    releases = {
+        "coreforge": [_release("v0.3.0", "2026-12-12"), _release("v0.2.0", "2026-12-10"), _release("v0.1.0", "2026-12-01")],
+        "designforge": [_release("v0.5.1", "2026-12-14"), {**_release("v0.6.0", "2026-12-13"), "prerelease": True}],
+    }
+    column, state, day = build_pages.roadmap_state(roadmap_context([item], releases), item)
+    assert (column, day) == ("Done", "2026-12-14")  # CoreForge's first release at 0.2.0 or later is 2026-12-10
+    assert state == "Done (2026-12-14): CoreForge 0.2.0, DesignForge 0.5.0."
+    releases["designforge"] = [_release("v0.4.9", "2026-12-14")]
+    column, state, _ = build_pages.roadmap_state(roadmap_context([item], releases), item)
+    assert column == "In progress" and "1 of 2 done: CoreForge 0.2.0." in state and "Waiting for: DesignForge 0.5.0." in state
+
+
+def test_a_release_condition_can_ask_for_an_asset_and_tags_with_prefixes() -> None:
+    item = {"work": "w", "repositories": "r", "done": [
+        {"kind": "release", "repo": "handbook-sample-01", "asset": "book.epub"},
+        {"kind": "release", "repo": "handbooks-template", "version": "1.27.0"},
+    ]}
+    releases = {"handbook-sample-01": [_release("v0.7.0", "2026-12-10")], "handbooks-template": [_release("template-v1.27.0", "2026-12-18")]}
+    column, state, _ = build_pages.roadmap_state(roadmap_context([item], releases), item)
+    assert column == "In progress" and "an edition with `book.epub`" in state.split("Waiting for:")[1]
+    releases["handbook-sample-01"].append(_release("v0.8.0", "2026-12-19", ("book.epub",)))
+    assert build_pages.roadmap_state(roadmap_context([item], releases), item)[2] == "2026-12-19"
+
+
+def test_pins_files_pull_requests_and_the_catalog() -> None:
+    item = {"work": "w", "repositories": "r", "stage": "planned", "done": [
+        {"kind": "pins", "forge": "designforge", "version": "0.4.0", "repos": ["coreforge"]},
+        {"kind": "file", "repo": "docforge", "path": "tests/fixtures/diagrams", "exists": False},
+        {"kind": "pr", "repo": "coreforge", "number": 99},
+        {"kind": "catalog", "slug": "software-architecture-handbook", "version": "1.0.0"},
+    ]}
+    outcomes = build_pages.roadmap_outcomes(roadmap_context([item], facts={"files": {}, "prs": {}}), item)
+    assert [outcome.met for outcome in outcomes] == [True, None, None, True]  # coreforge pins DesignForge v0.4.3
+    facts = {"files": {"docforge:tests/fixtures/diagrams": True}, "prs": {"coreforge#99": {"merged_at": "2026-12-18T01:00:00Z"}}}
+    outcomes = build_pages.roadmap_outcomes(roadmap_context([item], facts=facts), item)
+    assert [outcome.met for outcome in outcomes] == [True, False, True, True] and outcomes[2].day == "2026-12-18"
+    column = build_pages.roadmap_state(roadmap_context([item], facts=facts), item)[0]
+    assert column == "In progress"  # started: a condition is met, so it leaves Planned
+    nothing = {**item, "done": [item["done"][1]]}
+    assert build_pages.roadmap_state(roadmap_context([nothing], facts=facts), nothing)[0] == "Planned"
+
+
 def test_the_roadmap_board_and_the_decision_cards() -> None:
-    board = build_pages.roadmap_board((ROOT / "docs" / "roadmap.md").read_text(encoding="utf-8"))
+    board = build_pages.roadmap_board(roadmap_context(ROADMAP))
     assert '<section class="fp-col fp-col-done">' in board and "<header><b>Planned</b>" in board
+    assert "Not checked in this build" in board  # no releases in this context
+    assert "2026-12-17 23:00 UTC" in board
     cards = build_pages.decisions_html((ROOT / "docs" / "decisions.md").read_text(encoding="utf-8"))
     ids = re.findall(r'id="(plat-dec-\d+)"', cards)
-    assert ids[0] == "plat-dec-010" and ids == sorted(ids, reverse=True)
+    assert ids[0] == "plat-dec-011" and ids == sorted(ids, reverse=True)
     assert "<p class=\"fp-big\">Owner decision" not in cards  # the preamble is folded, not the headline
 
 
