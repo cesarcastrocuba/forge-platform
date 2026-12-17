@@ -7,7 +7,7 @@ handbookforge = "Handbooks: the toolkit, the standard profile and the book templ
 docforge = "Documents of every kind: architecture documents, CVs and cover letters, slide decks, business proposals or any Markdown, published as Word, PDF and PowerPoint with the checks each document type needs."
 designforge = "The shared look: themes, design tokens, fonts, stylesheets, the Quarto theme staging, the common header and footer, social cards, and the DOCX and Typst references."
 diagramforge = "Diagrams: architecture diagrams written as YAML and drawn as SVG, PDF, PNG, draw.io, Mermaid, PlantUML and native Word and PowerPoint shapes, with its own `diagramforge` command and the books' Graphviz renderer."
-mediaforge = "Videos: chapter videos built from the books (being built in its own project)."
+mediaforge = "Videos: narrated, captioned videos and podcast episodes built from a repository's own content, first the handbooks' overview and chapter videos."
 handbooks-hub = "The library: the catalog of approved book releases and the portal where readers find every handbook."
 handbooks-template = "The book template that a new handbook starts from, published from HandbookForge."
 
@@ -74,5 +74,4 @@ url = "https://cesarcastrocuba.github.io/docforge/"
 icon = "doc"
 
 [home]
-outputs = ["Markdown", "HTML", "PDF", "DOCX", "PPTX", "SVG"]
-soon = ["MP4"]
+outputs = ["Markdown", "HTML", "PDF", "DOCX", "PPTX", "SVG", "MP4"]
