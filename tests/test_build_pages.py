@@ -49,7 +49,8 @@ def test_product_cards_list_forges_hub_and_template_with_their_versions() -> Non
     assert "Software Architecture Handbook" not in html
     assert "v0.12.1" in html  # CoreForge's release in the stack fixture
     assert "fp-card-planned" in html and "no release yet" in html  # MediaForge has no release
-    assert "Markdown export" in html  # a chip from platform.toml
+    # Chips from platform.toml: packs, never document types.
+    assert "<span>pack learning</span>" in html and "<span>ADR</span>" not in html
 
 
 def test_the_library_follows_the_catalog_series_order_with_case_sites() -> None:
