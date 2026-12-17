@@ -68,6 +68,27 @@ required before a merge, come from CoreForge's registry.
 
 </div>
 
+<p class="site-eyebrow">Before the merge</p>
+
+## A pull request builds what the deployment builds
+
+A site must not be able to pass its pull request and then fail to deploy (`PLAT-DEC-010`). Every
+repository with a published site runs, on every pull request, the same build and the same audits
+as its deployment or release, without publishing anything, and that check is required on `main`.
+CoreForge's registry names the check of each repository (`site_check`) and refuses a site without
+one.
+
+| Repository | Required pull-request check | What it runs |
+| --- | --- | --- |
+| Forges, MediaForge, this site | `pages / Build the site` | The Pages workflow's whole build (DocForge's includes `docforge site audit`), then `coreforge site-check --dir`: the built folder served under its Pages path, with every page and asset it loads checked |
+| Hub | `portal-preview` | The catalog verification and the library build of `portal-pages` |
+| Case sites | `Site build` | The release's `docforge site build`, `site check`, `quarto render` and `site audit` |
+| Books | `content / Preview build` | The release's `handbookforge build-book`, in release mode, then an offline link check of the HTML edition |
+
+After the deployment the same `coreforge site-check` runs against the live URL. The triggers have no
+`paths` filter, because a required check that does not run leaves the pull request waiting; a slow
+build, such as DocForge's (about 15 minutes), runs on every pull request in CI.
+
 <p class="site-eyebrow">Release and publish</p>
 
 ## From a merge to a published site

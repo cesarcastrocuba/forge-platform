@@ -39,6 +39,9 @@ coverage checks block a pull request, and the security tests below run (see [Rol
   the suite or the time of day.
 - `make check` is the fast suite (target: under five minutes in CI); `make full` adds builds and
   browser tests. Long runs go to the pull request's checks, not to a local machine.
+- A repository with a site builds it on every pull request exactly as its deployment does, audits
+  included, and that check is required (`PLAT-DEC-010`, see
+  [Delivery](delivery.md#a-pull-request-builds-what-the-deployment-builds)).
 - A change to a golden reference is stated in the pull request and in `CHANGELOG.md`.
 - Tests are marked by type (`unit`, `contract`, `cli`, `golden`, `e2e`, `browser`) so that coverage
   can be reported per type.

@@ -7,6 +7,9 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Added
 
+- `PLAT-DEC-010`: every site builds on its pull requests exactly as its deployment does, and that
+  check is required. Delivery gains "A pull request builds what the deployment builds" (the check
+  of each kind of repository), Testing a rule for it, and the roadmap a row.
 - The library, the home figures and the stack read the published case sites from the hub's catalog
   (`case_sites`, schema 1.4, hub `HUB-DEC-068`), so the security architecture cases appear next to
   their book; CoreForge's registry is the fallback for an earlier catalog.

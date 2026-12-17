@@ -225,7 +225,7 @@ def test_the_roadmap_board_and_the_decision_cards() -> None:
     assert '<section class="fp-col fp-col-done">' in board and "<header><b>Planned</b>" in board
     cards = build_pages.decisions_html((ROOT / "docs" / "decisions.md").read_text(encoding="utf-8"))
     ids = re.findall(r'id="(plat-dec-\d+)"', cards)
-    assert ids[0] == "plat-dec-009" and ids == sorted(ids, reverse=True)
+    assert ids[0] == "plat-dec-010" and ids == sorted(ids, reverse=True)
     assert "<p class=\"fp-big\">Owner decision" not in cards  # the preamble is folded, not the headline
 
 
