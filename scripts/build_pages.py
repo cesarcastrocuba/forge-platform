@@ -15,12 +15,15 @@ Sources:
   ``HUB-DEC-068``; the registry's case sites are the fallback for an earlier catalog);
 - the results of ``scripts/collect_stack.py`` (``--stack``): what every repository uses, the
   registry's stack on CoreForge's ``main`` (versions, tools) and the number of differences;
+- ``roadmap.toml``: the roadmap's rows, each with the conditions that mark it done; the state of
+  each row is computed from the GitHub releases, the hub catalog, the stack and, for ``file`` and
+  ``pr`` conditions, GitHub's API (``PLAT-DEC-011``); a row without a condition fails the build;
 - the pages themselves: ``docs/decisions.md`` for the latest decision, the roadmap's clean-up table
   for its progress.
 
 Markers: ``<!-- doors -->``, ``<!-- figures -->``, ``<!-- shelf -->``, ``<!-- latest -->``,
 ``<!-- products -->``, ``<!-- library -->``, ``<!-- layers -->``, ``<!-- cleanup-progress -->``,
-``<!-- tiers -->``, ``<!-- testing -->``, ``<!-- stack-tiles -->``, ``<!-- tools -->`` and ``<!-- versions -->``. A
+``<!-- tiers -->``, ``<!-- testing -->``, ``<!-- roadmap-board -->``, ``<!-- stack-tiles -->``, ``<!-- tools -->`` and ``<!-- versions -->``. A
 fenced ``diagram`` block is drawn by DiagramForge as an SVG data URL in the DesignForge colours
 (``assets/diagram-tokens.json`` through ``diagramforge.host``). Text between ``<!-- site:skip -->``
 and ``<!-- /site:skip -->`` is for GitHub readers only. Each page's leading title and paragraph
@@ -40,9 +43,11 @@ import shutil
 import sys
 import tomllib
 import unicodedata
+import urllib.error
 import urllib.request
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from datetime import UTC, datetime
 from html import escape
 from pathlib import Path
 from typing import Any
@@ -108,6 +113,12 @@ class Context:
     """The path of the site's address (``/forge-platform/``), for files that are not pages."""
     health: Mapping[str, Mapping[str, Any]] | None = None
     """The state of each repository's workflows on its default branch (``fetch_health``)."""
+    roadmap: Sequence[Mapping[str, Any]] | None = None
+    """The rows of ``roadmap.toml``, each with the conditions that mark it done (PLAT-DEC-011)."""
+    roadmap_facts: Mapping[str, Mapping[str, Any]] | None = None
+    """What GitHub said about the roadmap's ``file`` and ``pr`` conditions (``fetch_roadmap_facts``)."""
+    now: datetime | None = None
+    """The build's time, printed under the roadmap board (tests set it)."""
 
     @property
     def roles(self) -> Mapping[str, str]:
@@ -768,16 +779,18 @@ def engineering_html(ctx: Context) -> str:
     return f'<div class="fp site-cards fp-grid-4">{body}</div>\n'
 
 
-RELEASES_URL = "https://api.github.com/repos/{owner}/{name}/releases?per_page=5"
+RELEASES_URL = "https://api.github.com/repos/{owner}/{name}/releases?per_page=100"
 
 
 def fetch_releases(registry: Mapping[str, Any], token: str | None = None) -> dict[str, list[dict[str, Any]]]:
-    """The last published releases of every active repository, from GitHub's API (skipped on error)."""
+    """The releases of every repository of the registry, from GitHub's API (skipped on error).
+
+    Pending repositories are read too: the registry at the pinned commit can lag a book's first
+    release, and the roadmap's conditions count every release.
+    """
 
     found: dict[str, list[dict[str, Any]]] = {}
     for repo in registry["repos"]:
-        if repo.get("status", "active") != "active":
-            continue
         request = urllib.request.Request(RELEASES_URL.format(owner=registry["owner"], name=repo["name"]))
         request.add_header("Accept", "application/vnd.github+json")
         if token:
@@ -789,7 +802,10 @@ def fetch_releases(registry: Mapping[str, Any], token: str | None = None) -> dic
             print(f"warning: the releases of {repo['name']} were not read ({exc})", file=sys.stderr)
             continue
         found[repo["name"]] = [
-            {key: item.get(key) for key in ("tag_name", "name", "published_at", "html_url", "prerelease", "draft")}
+            {
+                **{key: item.get(key) for key in ("tag_name", "name", "published_at", "html_url", "prerelease", "draft")},
+                "assets": [asset.get("name") for asset in item.get("assets", [])],
+            }
             for item in items
         ]
     return found
@@ -860,13 +876,6 @@ def recent_releases(ctx: Context, limit: int = 5) -> str:
     return rows
 
 
-BOARD = (
-    ("Done", ("Done",)),
-    ("In progress", ("Approved", "In progress", "Repositories created")),
-    ("Planned", ("Planned", "Proposed")),
-)
-
-
 def _md_cell(text: str) -> str:
     """A Markdown table cell as HTML: code spans, links and bold."""
 
@@ -882,22 +891,265 @@ def _table_rows(section: str) -> list[list[str]]:
     return [[cell.strip() for cell in row.strip().strip("|").split(" | ")] for row in rows[1:]]
 
 
-def roadmap_board(roadmap: str) -> str:
-    """The roadmap's Next table as three columns: done, in progress, planned."""
+ROADMAP_KINDS = ("release", "catalog", "pins", "file", "pr")
+ROADMAP_STAGES = ("planned", "proposed")
+_VERSION = re.compile(r"(\d+(?:\.\d+)+)$")
 
-    section = roadmap.split("## Next", 1)[-1].split("\n## ", 1)[0]
-    columns: dict[str, list[str]] = {name: [] for name, _ in BOARD}
-    for work, repos, state in (row[:3] for row in _table_rows(section) if len(row) >= 3):
-        column = next((name for name, words in BOARD if state.startswith(words)), "In progress")
-        columns[column].append(
-            f'<article class="site-card fp-task"><h3>{_md_cell(work)}</h3>'
-            f'<p class="fp-note">{_md_cell(repos)}</p><p>{_md_cell(state)}</p></article>'
+
+def version_key(text: str) -> tuple[int, ...] | None:
+    """``v6.1.5``, ``template-v1.26.3`` or ``0.21.0`` as numbers; None when it names no version."""
+
+    match = _VERSION.search(str(text).strip())
+    return tuple(int(part) for part in match.group(1).split(".")) if match else None
+
+
+def load_roadmap(path: Path) -> list[dict[str, Any]]:
+    return list(tomllib.loads(path.read_text(encoding="utf-8")).get("item", []))
+
+
+def check_roadmap(items: Sequence[Mapping[str, Any]], registry: Mapping[str, Any]) -> list[str]:
+    """Every row names its work and at least one condition that the build can check (PLAT-DEC-011)."""
+
+    names = {repo["name"] for repo in registry["repos"]}
+    problems = []
+    for number, item in enumerate(items, 1):
+        where = f"roadmap.toml item {number} ({str(item.get('work', '?'))[:40]})"
+        if not item.get("work") or not item.get("repositories"):
+            problems.append(f"{where}: needs `work` and `repositories`")
+        if item.get("stage") not in (None, *ROADMAP_STAGES):
+            problems.append(f"{where}: stage must be one of {', '.join(ROADMAP_STAGES)}")
+        conditions = item.get("done") or []
+        if not conditions:
+            problems.append(f"{where}: no `done` condition; say what marks it done")
+        for condition in conditions:
+            kind = condition.get("kind")
+            if kind not in ROADMAP_KINDS:
+                problems.append(f"{where}: unknown condition kind {kind!r}")
+                continue
+            repos = list(condition.get("repos", [])) + ([condition["repo"]] if "repo" in condition else [])
+            if kind == "pins":
+                repos.append(condition.get("forge", ""))
+            for name in repos:
+                if name not in names:
+                    problems.append(f"{where}: {name!r} is not in CoreForge's registry")
+            needs = {
+                "release": ("repo",),
+                "catalog": (),
+                "pins": ("forge", "version", "repos"),
+                "file": ("repo", "path"),
+                "pr": ("repo", "number"),
+            }[kind]
+            missing = [key for key in needs if key not in condition]
+            if kind == "release" and not ("version" in condition or "asset" in condition):
+                missing.append("version or asset")
+            if kind == "catalog" and not ({"slug", "schema", "language"} & set(condition)):
+                missing.append("slug, schema or language")
+            if missing:
+                problems.append(f"{where}: a {kind} condition needs {', '.join(missing)}")
+    return problems
+
+
+FILE_URL = "https://api.github.com/repos/{owner}/{name}/contents/{path}"
+PULL_URL = "https://api.github.com/repos/{owner}/{name}/pulls/{number}"
+
+
+def _github(url: str, token: str | None) -> Any:
+    request = urllib.request.Request(url)
+    request.add_header("Accept", "application/vnd.github+json")
+    if token:
+        request.add_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def fetch_roadmap_facts(items: Sequence[Mapping[str, Any]], owner: str, token: str | None = None) -> dict[str, dict[str, Any]]:
+    """What the roadmap's ``file`` and ``pr`` conditions ask GitHub (each skipped on error)."""
+
+    facts: dict[str, dict[str, Any]] = {"files": {}, "prs": {}}
+    for item in items:
+        for condition in item.get("done") or []:
+            kind, repo = condition.get("kind"), condition.get("repo")
+            try:
+                if kind == "file":
+                    key = f"{repo}:{condition['path']}"
+                    try:
+                        _github(FILE_URL.format(owner=owner, name=repo, path=condition["path"]), token)
+                        facts["files"][key] = True
+                    except urllib.error.HTTPError as exc:
+                        if exc.code != 404:
+                            raise
+                        facts["files"][key] = False
+                elif kind == "pr":
+                    pull = _github(PULL_URL.format(owner=owner, name=repo, number=condition["number"]), token)
+                    facts["prs"][f"{repo}#{condition['number']}"] = {"merged_at": pull.get("merged_at"), "state": pull.get("state")}
+            except OSError as exc:
+                print(f"warning: roadmap condition {kind} {repo} was not checked ({exc})", file=sys.stderr)
+    return facts
+
+
+@dataclass
+class Outcome:
+    """One condition of a roadmap row once checked: met, not met or not checked (``met is None``)."""
+
+    label: str
+    met: bool | None
+    day: str = ""
+
+
+def _repo_title(ctx: Context, name: str) -> str:
+    for repo in ctx.registry["repos"]:
+        if repo["name"] == name:
+            return str(repo.get("title") or name)
+    return name
+
+
+def _releases_of(ctx: Context, name: str) -> list[Mapping[str, Any]] | None:
+    if ctx.releases is None:
+        return None
+    return [
+        release
+        for release in ctx.releases.get(name, [])
+        if not release.get("draft") and not release.get("prerelease") and release.get("published_at")
+    ]
+
+
+def _release_outcome(ctx: Context, condition: Mapping[str, Any]) -> Outcome:
+    repo, version, asset = condition["repo"], condition.get("version"), condition.get("asset")
+    title = _repo_title(ctx, repo)
+    label = f"{title} {version}" if version else title
+    if asset:
+        label += f" with `{asset}`" if version else f": an edition with `{asset}`"
+    releases = _releases_of(ctx, repo)
+    if releases is None:
+        return Outcome(label, None)
+    floor = version_key(version) if version else None
+    found = [
+        release
+        for release in releases
+        if (floor is None or (version_key(release.get("tag_name", "")) or ()) >= floor)
+        and (not asset or asset in (release.get("assets") or []))
+    ]
+    if not found:
+        return Outcome(label, False)
+    first = min(found, key=lambda release: str(release["published_at"]))
+    return Outcome(label, True, _day(first["published_at"]))
+
+
+def _catalog_outcome(ctx: Context, condition: Mapping[str, Any]) -> Outcome:
+    catalog = ctx.catalog
+    if "schema" in condition:
+        label = f"hub catalog schema {condition['schema']}"
+        if catalog is None:
+            return Outcome(label, None)
+        have = version_key(str(catalog.get("schema_version", ""))) or ()
+        return Outcome(label, have >= (version_key(str(condition["schema"])) or ()))
+    if "language" in condition:
+        label = f"a published edition in `{condition['language']}` in the hub catalog"
+        if catalog is None:
+            return Outcome(label, None)
+        return Outcome(label, any(book.get("status") == "published" and book.get("language") == condition["language"] for book in catalog.get("books", [])))
+    slug, version = condition["slug"], condition.get("version")
+    entries = (catalog or {}).get("books", []) + (catalog or {}).get("case_sites", [])
+    entry = next((item for item in entries if item.get("slug") == slug), None)
+    title = str(entry.get("title") or slug) if entry else slug
+    label = f"{title} {version} in the hub catalog" if version else f"{title} in the hub catalog"
+    if catalog is None:
+        return Outcome(label, None)
+    if not entry or entry.get("status") != "published":
+        return Outcome(label, False)
+    latest = (entry.get("latest_release") or {}).get("version", "")
+    return Outcome(label, not version or (version_key(str(latest)) or ()) >= (version_key(str(version)) or ()))
+
+
+def _pins_outcomes(ctx: Context, condition: Mapping[str, Any]) -> list[Outcome]:
+    forge, floor = condition["forge"], version_key(condition["version"]) or ()
+    found = {result.get("data", {}).get("repo"): result.get("data", {}).get("found", {}) for result in ctx.stack or []}
+    outcomes = []
+    for repo in condition["repos"]:
+        label = f"{_repo_title(ctx, repo)} pins {_repo_title(ctx, forge)} {condition['version']}"
+        if repo not in found:
+            outcomes.append(Outcome(label, None))
+            continue
+        pins = (found[repo].get("forges") or {}).get(forge) or []
+        outcomes.append(Outcome(label, bool(pins) and all((version_key(pin) or ()) >= floor for pin in pins)))
+    return outcomes
+
+
+def _file_outcome(ctx: Context, condition: Mapping[str, Any]) -> Outcome:
+    repo, path, exists = condition["repo"], condition["path"], condition.get("exists", True)
+    label = f"`{path}` in {_repo_title(ctx, repo)}" if exists else f"`{path}` gone from {_repo_title(ctx, repo)}"
+    seen = (ctx.roadmap_facts or {}).get("files", {}).get(f"{repo}:{path}")
+    return Outcome(label, None if seen is None else seen == exists)
+
+
+def _pr_outcome(ctx: Context, condition: Mapping[str, Any]) -> Outcome:
+    repo, number = condition["repo"], condition["number"]
+    label = f"{_repo_title(ctx, repo)} pull request {number} merged"
+    pull = (ctx.roadmap_facts or {}).get("prs", {}).get(f"{repo}#{number}")
+    if pull is None:
+        return Outcome(label, None)
+    merged = pull.get("merged_at")
+    return Outcome(label, bool(merged), _day(merged) if merged else "")
+
+
+def roadmap_outcomes(ctx: Context, item: Mapping[str, Any]) -> list[Outcome]:
+    outcomes: list[Outcome] = []
+    for condition in item.get("done") or []:
+        kind = condition["kind"]
+        if kind == "pins":
+            outcomes += _pins_outcomes(ctx, condition)
+        else:
+            outcomes.append({"release": _release_outcome, "catalog": _catalog_outcome, "file": _file_outcome, "pr": _pr_outcome}[kind](ctx, condition))
+    return outcomes
+
+
+def roadmap_state(ctx: Context, item: Mapping[str, Any]) -> tuple[str, str, str]:
+    """(column, state text, day) of a row, computed from its conditions."""
+
+    outcomes = roadmap_outcomes(ctx, item)
+    met = [outcome for outcome in outcomes if outcome.met]
+    unchecked = [outcome for outcome in outcomes if outcome.met is None]
+    waiting = [outcome for outcome in outcomes if outcome.met is False]
+    if outcomes and len(met) == len(outcomes):
+        day = max((outcome.day for outcome in met), default="")
+        when = f" ({day})" if day else ""
+        return "Done", f"Done{when}: {', '.join(outcome.label for outcome in met)}.", day
+    parts = []
+    if met:
+        parts.append(f"{len(met)} of {len(outcomes)} done: {', '.join(outcome.label for outcome in met)}.")
+    if waiting:
+        parts.append(f"Waiting for: {', '.join(outcome.label for outcome in waiting)}.")
+    if unchecked:
+        parts.append(f"Not checked in this build: {', '.join(outcome.label for outcome in unchecked)}.")
+    stage = item.get("stage")
+    if stage and not met:
+        return "Planned", f"{str(stage).title()}. " + " ".join(parts), ""
+    return "In progress", "In progress. " + " ".join(parts), ""
+
+
+BOARD = ("Done", "In progress", "Planned")
+
+
+def roadmap_board(ctx: Context) -> str:
+    """The roadmap's rows (``roadmap.toml``) as three columns, each row's state computed (PLAT-DEC-011)."""
+
+    columns: dict[str, list[tuple[str, str]]] = {name: [] for name in BOARD}
+    for item in ctx.roadmap or []:
+        column, state, day = roadmap_state(ctx, item)
+        card = (
+            f'<article class="site-card fp-task"><h3>{_md_cell(str(item["work"]))}</h3>'
+            f'<p class="fp-note">{_md_cell(str(item["repositories"]))}</p><p>{_md_cell(state)}</p></article>'
         )
+        columns[column].append((day, card))
+    columns["Done"].sort(key=lambda pair: pair[0], reverse=True)  # newest first; ties keep the file's order
     body = "".join(
-        f'<section class="fp-col fp-col-{slug(name)}"><header><b>{escape(name)}</b><span>{len(cards)}</span></header>{"".join(cards)}</section>'
+        f'<section class="fp-col fp-col-{slug(name)}"><header><b>{escape(name)}</b><span>{len(cards)}</span></header>'
+        f'{"".join(card for _, card in cards)}</section>'
         for name, cards in columns.items()
     )
-    return f'<div class="fp fp-board">{body}</div>\n'
+    stamp = (ctx.now or datetime.now(UTC)).strftime("%Y-%m-%d %H:%M UTC")
+    note = f'<p class="fp-note">State computed from each row\'s conditions when the site was built, {stamp}.</p>'
+    return f'<div class="fp fp-board">{body}</div>\n{note}\n'
 
 
 def decisions_html(decisions: str) -> str:
@@ -1179,7 +1431,7 @@ def install_line(ctx: Context, name: str, extras: str = "") -> str:
 
 
 def render(text: str, ctx: Context, page: str = "") -> str:
-    source = text  # the roadmap board and the decision cards read tables that are skipped on the site
+    source = text  # the decision cards read a table that is skipped on the site
     text = _SKIP.sub("", text)
     markers = {
         "<!-- doors -->": lambda: doors_html(ctx),
@@ -1195,7 +1447,7 @@ def render(text: str, ctx: Context, page: str = "") -> str:
         "<!-- testing-tiles -->": lambda: testing_tiles(ctx),
         "<!-- engineering -->": lambda: engineering_html(ctx),
         "<!-- releases -->": lambda: releases_html(ctx),
-        "<!-- roadmap-board -->": lambda: roadmap_board(source),
+        "<!-- roadmap-board -->": lambda: roadmap_board(ctx),
         "<!-- decisions -->": lambda: decisions_html(source),
         "<!-- paths -->": paths_html,
         "<!-- health -->": lambda: health_html(ctx),
@@ -1237,9 +1489,11 @@ def build(
     catalog: Mapping[str, Any] | None = None,
     releases: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
     health: Mapping[str, Mapping[str, Any]] | None = None,
+    roadmap_facts: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> list[Path]:
     platform = tomllib.loads((root / "platform.toml").read_text(encoding="utf-8"))
-    problems = check_roles(registry, platform["roles"])
+    roadmap = load_roadmap(root / "roadmap.toml")
+    problems = check_roles(registry, platform["roles"]) + check_roadmap(roadmap, registry)
     if problems:
         raise ValueError("\n".join(problems))
     decisions = root / "docs" / "decisions.md"
@@ -1252,6 +1506,8 @@ def build(
         decisions=decisions.read_text(encoding="utf-8") if decisions.is_file() else "",
         releases=releases,
         health=health,
+        roadmap=roadmap,
+        roadmap_facts=roadmap_facts,
     )
     if out.exists():
         shutil.rmtree(out)
@@ -1276,6 +1532,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--stack", type=Path, help="the results of scripts/collect_stack.py, for the Versions page")
     parser.add_argument("--releases", type=Path, help="a releases.json (default: GitHub's API; skipped if unreachable)")
     parser.add_argument("--health", type=Path, help="a health.json (default: GitHub's API; skipped if unreachable)")
+    parser.add_argument("--roadmap-facts", type=Path, help="a JSON of the roadmap's file and pr conditions (default: GitHub's API)")
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "pages")
     args = parser.parse_args(argv)
     if args.registry:
@@ -1299,8 +1556,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         health = json.loads(args.health.read_text(encoding="utf-8"))
     else:
         health = fetch_health(registry, os.environ.get("GITHUB_TOKEN")) or None
+    if args.roadmap_facts:
+        facts = json.loads(args.roadmap_facts.read_text(encoding="utf-8"))
+    else:
+        facts = fetch_roadmap_facts(load_roadmap(ROOT / "roadmap.toml"), registry["owner"], os.environ.get("GITHUB_TOKEN"))
     try:
-        written = build(ROOT, args.out, registry, stack, catalog, releases, health)
+        written = build(ROOT, args.out, registry, stack, catalog, releases, health, facts)
     except ValueError as exc:
         print(exc, file=sys.stderr)
         return 1

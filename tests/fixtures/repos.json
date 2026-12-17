@@ -646,6 +646,69 @@
       "pack": "architecture",
       "read_branch": "read",
       "companion_of": "handbook-enterprise-architecture"
+    },
+    {
+      "name": "docforge-security-architecture",
+      "kind": "cases",
+      "layer": "library",
+      "title": "Security architecture cases",
+      "status": "active",
+      "site": "https://cesarcastrocuba.github.io/docforge-security-architecture/",
+      "checks": [
+        "documents",
+        "Site build"
+      ],
+      "site_check": "Site build",
+      "uses": [
+        "quarto",
+        "uv",
+        "coreforge",
+        "docforge"
+      ],
+      "pack": "security",
+      "companion_of": "handbook-security-architecture"
+    },
+    {
+      "name": "docforge-secure-software-delivery",
+      "kind": "cases",
+      "layer": "library",
+      "title": "Secure software delivery cases",
+      "status": "active",
+      "site": "https://cesarcastrocuba.github.io/docforge-secure-software-delivery/",
+      "checks": [
+        "documents",
+        "Site build"
+      ],
+      "site_check": "Site build",
+      "uses": [
+        "quarto",
+        "uv",
+        "coreforge",
+        "docforge"
+      ],
+      "pack": "security",
+      "companion_of": "handbook-secure-software-delivery"
+    },
+    {
+      "name": "docforge-detection-response",
+      "kind": "cases",
+      "layer": "library",
+      "title": "Detection and response cases",
+      "status": "active",
+      "site": "https://cesarcastrocuba.github.io/docforge-detection-response/",
+      "checks": [
+        "documents",
+        "Site build"
+      ],
+      "site_check": "Site build",
+      "uses": [
+        "quarto",
+        "uv",
+        "coreforge",
+        "docforge"
+      ],
+      "pack": "security",
+      "companion_of": "handbook-detection-response"
     }
   ]
 }

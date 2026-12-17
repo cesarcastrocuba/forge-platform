@@ -5,25 +5,20 @@ What the platform is building next, across repositories. Each forge's own plans 
 
 ## Next
 
+Every row says what marks it done: a release at a version, a book or case site in the hub's
+catalog, a version every repository pins, a file on `main` or a merged pull request. The site
+checks those conditions each time it is built, on every merge and every six hours, so a row moves
+to Done, with its date and what was delivered, without anyone editing this page (`PLAT-DEC-011`).
+
 <!-- roadmap-board -->
 
 <!-- site:skip -->
-| Work | Repositories | State |
-| --- | --- | --- |
-| A link back to this site in the header of every site (`PLAT-DEC-006`) | DesignForge `0.5.0` and CoreForge's docs-site generator, then every forge, the hub and DocForge; books and case sites at their next edition | Done (2026-12-12): forges, hub and DocForge; the books from SA 6.1.3, SW 1.0.3 and EA 1.0.4; the case sites from SA cases v1.3.5, SW cases v1.0.5 and EA cases v1.0.5 |
-| One shared diagram renderer for the books, replacing their three copies of `scripts/render_diagrams.py` (DiagramForge phase D3) | DiagramForge, HandbookForge, the books | Done (2026-12-12): DiagramForge `0.2.0` `diagramforge.graphviz` (transparent style for new books), HandbookForge `0.30.0` `handbookforge diagrams` and the `diagrams` check step |
-| One testing strategy for every repository (`PLAT-DEC-007`, [Testing](testing.md)) | CoreForge first (registry, `coreforge arch-check`, coverage), then every forge and the hub; security tests; blocking checks | Done 2026-12-15 (CoreForge 0.19.0); next: test markers by type |
-| Documentation verified in CI (`PLAT-DEC-008`, [Documentation](documentation.md)) | CoreForge first (`docs-check`, Documentation job, daily `docs-audit`), then every repository | Done (2026-12-14): CoreForge pull request 51 (`docs-check`, `docs-touched`, daily `docs-audit`); every repository runs the Documentation job |
-| The security trilogy: Security Architecture, Secure Software Delivery, Detection and Incident Response | Three book repositories, the hub catalog | Done (2026-12-16): the three books at 1.0.0 in the catalog's Security trilogy series |
-| One pack name per field in every product (`PLAT-DEC-009`): DocForge and DiagramForge packs `generic`, `architecture`, `security` | DiagramForge `0.4.0` (diagram packs, three security diagrams), DocForge `0.9.0` (security pack of eight document types), this site | Done (2026-12-16): DiagramForge `0.4.0` and DocForge `0.9.0` |
-| Security case sites, then links from the books to the cases and back | Three new case repositories, CoreForge registry, the security books' 1.1.0 editions, back-link editions of the architecture books | Done: case sites published 2026-12-16 (Security Architecture cases `1.0.3`, Secure Software Delivery cases `1.0.0`, Detection and Response cases `1.0.1`); security books `1.1.0` and architecture books SA `6.1.5`, SW `1.0.5`, EA `1.0.6` published 2026-12-17 |
-| One look for every site (DesignForge `DF-DEC-005`, `DF-DEC-006`): shared hero, doors, cards, search, motion; book web homes with a hero | DesignForge, CoreForge docs-site generator, every forge, the hub, the books and case sites | Done (2026-12-16): DesignForge `0.9.3`, HandbookForge `0.36.0`, DocForge `0.9.2`; each book and case site at its next edition |
-| The hub catalog as the one source of what is published, books and case sites (`HUB-DEC-068`) | The hub, HandbookForge, DocForge, this site | Done (2026-12-16): catalog schema `1.4`, HandbookForge `0.37.0` |
-| Study products from the books, built without AI: study data per edition, a study page per chapter (mind map, interactive infographic, flashcards, quiz, "More to study"), the learning document pack (flashcards, quiz, study guide, briefing, executive summary, one-page infographic poster), EPUB, and one web viewer for a book's inner parts (deck slides, flashcards, quiz); books and documents are read on their own web pages | DesignForge (viewer), DiagramForge (mind map, `infographic` pack), HandbookForge (study data, study pages, EPUB), DocForge (`learning` pack, `viewer` format), then the hub and the books at their next edition | Released 2026-12-17: DesignForge `0.10.0`, DiagramForge `0.6.0`, HandbookForge `0.38.0` and DocForge `0.10.0`; the viewer kept for inner parts in DesignForge `0.11.0`, HandbookForge `0.39.0` and DocForge `0.11.0` (no page pictures of PDFs); installed by the hub; each book gets its study pages and EPUB at its next edition |
-| MediaForge: chapter videos built from the books | MediaForge, on CoreForge and DesignForge | Planned in its own project |
-| Spanish editions of the handbooks | HandbookForge, the hub, the books | Proposed |
-| Pull requests build each site as its deployment does (`PLAT-DEC-010`, [Delivery](delivery.md#a-pull-request-builds-what-the-deployment-builds)) | CoreForge `0.21.0` (`site-check --dir`, registry `site_check`), then every forge, MediaForge, this site, the hub, the case sites and the books; the Owner re-runs `repo-settings.sh` | In progress (2026-12-17): pull requests open in every repository |
+On GitHub: the rows and their conditions are in [`roadmap.toml`](https://github.com/cesarcastrocuba/forge-platform/blob/main/roadmap.toml); their current
+state is on the [Roadmap page of the site](https://cesarcastrocuba.github.io/forge-platform/roadmap.html).
 <!-- /site:skip -->
+
+To add work, add an `[[item]]` to `roadmap.toml` with at least one `[[item.done]]` condition; the
+build and `make check` fail on a row without one. The file's header lists the kinds of condition.
 
 ## Extraction clean-up
 
