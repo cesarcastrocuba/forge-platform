@@ -27,6 +27,13 @@ Everything starts as Markdown: book chapters (Quarto), DocForge drafts and the d
 repository. DocForge also converts PDF, Word and PowerPoint files into Markdown, with OCR for scanned
 pages.
 
+### How do I study a book?
+
+Each edition's reading site has a study page per chapter: a mind map linked to the sections, an
+infographic, flashcards and a quiz, all taken from the book's own words when the edition is built,
+with no AI. DocForge's `learning` pack turns the same study data into printable cards, quizzes,
+study guides and a one-page infographic poster.
+
 ### Is the content free to reuse?
 
 Content is CC BY-SA 4.0 and code is MIT, unless a repository says otherwise. Keep the attribution.
