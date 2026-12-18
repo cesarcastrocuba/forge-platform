@@ -72,7 +72,7 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Changed
 
-- CoreForge `v0.23.0`, DesignForge `v0.13.1` and DiagramForge `v0.7.0`, the versions the CoreForge
+- CoreForge `v0.23.0`, DesignForge `v0.13.2` and DiagramForge `v0.7.0`, the versions the CoreForge
   registry sets (`coreforge repin`, CoreForge `CF-DEC-016`); on a phone the Quarto sites now open
   their menu on the right, like this one.
 

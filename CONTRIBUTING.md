@@ -46,7 +46,7 @@ or this table drift.
 | Python in CI | 3.14 |
 | Runner | ubuntu-24.04 |
 | CoreForge | v0.23.0 |
-| DesignForge | v0.13.1 |
+| DesignForge | v0.13.2 |
 | DiagramForge | v0.7.0 |
 <!-- coreforge:stack:end -->
 
@@ -61,7 +61,7 @@ the Documentation check fails when they drift (`PLAT-DEC-008`).
 | Product | Version |
 | --- | --- |
 | CoreForge | v0.23.0 |
-| DesignForge | v0.13.1 |
+| DesignForge | v0.13.2 |
 | DiagramForge | v0.7.0 |
 <!-- coreforge:versions:end -->
 
