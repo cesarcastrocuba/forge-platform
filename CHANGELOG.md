@@ -72,6 +72,10 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Changed
 
+- CoreForge `v0.23.0`, DesignForge `v0.13.1` and DiagramForge `v0.7.0`, the versions the CoreForge
+  registry sets (`coreforge repin`, CoreForge `CF-DEC-016`); on a phone the Quarto sites now open
+  their menu on the right, like this one.
+
 - The common top bar (`PLAT-DEC-012`, DesignForge `DF-DEC-009`): the home leaves the navbar (the
   brand opens it), a Forges menu lists every site of the family, the footer ends with the family
   line, and "Site changelog" is "Changelog" in the Project menu, as on every site. Pins CoreForge
