@@ -72,6 +72,7 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Changed
 
+- DesignForge `v0.14.0` (`84a4e68`: poster component and the viewer's section preview), the version the CoreForge registry sets next (`coreforge repin`).
 - CoreForge `v0.23.0`, DesignForge `v0.13.2` and DiagramForge `v0.7.0`, the versions the CoreForge
   registry sets (`coreforge repin`, CoreForge `CF-DEC-016`); on a phone the Quarto sites now open
   their menu on the right, like this one.
