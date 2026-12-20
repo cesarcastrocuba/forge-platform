@@ -10,22 +10,6 @@ All notable changes to this repository are recorded here. The site is not versio
 - The site publishes `roadmap.json`, each roadmap row with its computed column and state, so a
   product's site can show its own rows without copying them.
 
-### Fixed
-
-- Two roadmap rows stayed In progress although their work was done: the diagram leftovers row
-  asked for `tests/fixtures/diagrams` to disappear from DocForge, but DocForge's own tests still use
-  24 of those files (now: DocForge pull request 95, which moved the rest); the sites' audit row
-  named DiagramForge pull request 28, closed without merging (now: 30, which shipped the fix).
-- A row whose pull request was closed without merging now shows in a Blocked column, so a wrong
-  condition no longer reads as work in progress.
-
-### Changed
-
-- The Products page and the Current releases list follow the Forges menu's order (DesignForge
-  `FAMILY`, `DF-DEC-013`): platform, base, look, products, library.
-
-### Added
-
 - The roadmap updates itself (`PLAT-DEC-011`): its rows live in `roadmap.toml`, each with the
   conditions that mark it done (a release, the hub catalog, a pinned version, a file on `main` or
   a merged pull request), and the site computes Done (with date), In progress or Planned at each
@@ -91,6 +75,8 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Changed
 
+- The Products page and the Current releases list follow the Forges menu's order (DesignForge
+  `FAMILY`, `DF-DEC-013`): platform, base, look, products, library.
 - DesignForge `v0.14.0` (`84a4e68`: poster component and the viewer's section preview), the version the CoreForge registry sets next (`coreforge repin`).
 - CoreForge `v0.23.0`, DesignForge `v0.13.2` and DiagramForge `v0.7.0`, the versions the CoreForge
   registry sets (`coreforge repin`, CoreForge `CF-DEC-016`); on a phone the Quarto sites now open
@@ -129,6 +115,12 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Fixed
 
+- Two roadmap rows stayed In progress although their work was done: the diagram leftovers row
+  asked for `tests/fixtures/diagrams` to disappear from DocForge, but DocForge's own tests still use
+  24 of those files (now: DocForge pull request 95, which moved the rest); the sites' audit row
+  named DiagramForge pull request 28, closed without merging (now: 30, which shipped the fix).
+- A row whose pull request was closed without merging now shows in a Blocked column, so a wrong
+  condition no longer reads as work in progress.
 - MediaForge shows as released: its registry entry in CoreForge's stack (`v0.2.0`) makes the home
   and Products drop "planned" and "no release yet"; its description, the home outputs (MP4 is no
   longer "soon"), the README and the Architecture diagram say what it does now.
