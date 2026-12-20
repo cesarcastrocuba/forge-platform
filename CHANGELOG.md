@@ -5,6 +5,11 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ## Unreleased
 
+### Added
+
+- The site publishes `roadmap.json`, each roadmap row with its computed column and state, so a
+  product's site can show its own rows without copying them.
+
 ### Fixed
 
 - Two roadmap rows stayed In progress although their work was done: the diagram leftovers row
