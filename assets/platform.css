@@ -174,18 +174,19 @@
 .fp-timeline li { display: grid; grid-template-columns: 7.5rem 1fr auto; gap: 1rem; align-items: center; padding: .55rem 0 .55rem 1.2rem; position: relative; border-bottom: 1px solid var(--border); }
 .fp-timeline li::before { content: ""; position: absolute; left: -.42rem; top: 50%; width: .7rem; height: .7rem; margin-top: -.35rem; border-radius: 50%; background: var(--accent); border: 2px solid var(--canvas); }
 .fp-timeline .fp-date { color: var(--muted); font-size: .82rem; }
-.fp-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.2rem 0 2rem; }
+.fp-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 1.2rem 0 2rem; }
 @media (max-width: 900px) { .fp-board { grid-template-columns: 1fr; } }
 .fp-col { background: rgba(var(--accent-rgb), .05); border: 1px solid var(--border); border-radius: 18px; padding: .9rem; display: flex; flex-direction: column; gap: .8rem; }
 .fp-col header { display: flex; justify-content: space-between; align-items: center; padding: .1rem .3rem; }
 .fp-col header span { font-family: var(--font-mono); font-size: .8rem; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: .05rem .55rem; }
-.fp-col-done header b { color: var(--accent); } .fp-col-in-progress header b { color: #9A5B1E; } .fp-col-planned header b { color: var(--muted); }
+.fp-col-done header b { color: var(--accent); } .fp-col-in-progress header b { color: #9A5B1E; } .fp-col-planned header b { color: var(--muted); } .fp-col-blocked header b { color: #B42318; }
 .fp-task { padding: 1rem 1.1rem; gap: .5rem; border-radius: 14px; }
 .fp-task h3 { font-size: 1rem; line-height: 1.35; }
 .site-main .fp-task p { font-size: .85rem; }
 .fp-col-done .fp-task { border-left: 4px solid var(--accent); }
 .fp-col-in-progress .fp-task { border-left: 4px solid #9A5B1E; }
 .fp-col-planned .fp-task { border-left: 4px dashed var(--muted); }
+.fp-col-blocked .fp-task { border-left: 4px solid #B42318; }
 .fp-decisions { display: grid; gap: 1rem; margin: 1.2rem 0 2rem; }
 .fp-dec { gap: .6rem; }
 .site-main .fp-dec .fp-big { color: var(--text); font-size: 1.08rem; line-height: 1.5; font-weight: 500; }

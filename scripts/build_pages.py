@@ -391,7 +391,7 @@ def latest_html(ctx: Context) -> str:
         return _latest_grid(ctx, releases)
     rows = "".join(
         f'<li><span>{escape(_title(ctx, name))}</span><span class="fp-mono fp-version">{escape(_pinned(entry))}</span></li>'
-        for name, entry in sorted(forges.items(), key=lambda item: _title(ctx, item[0]))
+        for name, entry in sorted(forges.items(), key=lambda item: family_rank(ctx, item[0]))
     )
     releases = (
         '<div class="site-card"><div class="fp-card-top"><h3>Current releases</h3>'
@@ -427,13 +427,24 @@ def _title(ctx: Context, name: str) -> str:
 # Products
 
 
+def family_rank(ctx: Context, name: str) -> int:
+    """Where a repository stands in the Forges menu's order (DesignForge ``FAMILY``, DF-DEC-013);
+    a repository without a site of the family, such as the template, comes after them."""
+
+    from designforge.sitechrome import FAMILY
+
+    urls = [url.rstrip("/") for _, url in FAMILY]
+    site = next((str(repo.get("site") or "") for repo in ctx.registry["repos"] if repo["name"] == name), "")
+    return urls.index(site.rstrip("/")) if site and site.rstrip("/") in urls else len(urls)
+
+
 def products_html(ctx: Context) -> str:
-    """One card per forge, then the hub and the template, in registry order."""
+    """One card per forge, then the hub and the template, in the Forges menu's order (DF-DEC-013)."""
 
     forges = ctx.expected().get("forges", {})
     chips = ctx.platform.get("chips", {})
     cards = []
-    for repo in ctx.repos(*PRODUCT_KINDS):
+    for repo in sorted(ctx.repos(*PRODUCT_KINDS), key=lambda repo: family_rank(ctx, repo["name"])):
         name = repo["name"]
         layer = ctx.layer(repo)
         released = name in forges
@@ -994,6 +1005,8 @@ class Outcome:
     label: str
     met: bool | None
     day: str = ""
+    blocked: bool = False
+    """The condition can never be met as written, such as a pull request closed without merging."""
 
 
 def _repo_title(ctx: Context, name: str) -> str:
@@ -1089,6 +1102,8 @@ def _pr_outcome(ctx: Context, condition: Mapping[str, Any]) -> Outcome:
     if pull is None:
         return Outcome(label, None)
     merged = pull.get("merged_at")
+    if not merged and pull.get("state") == "closed":
+        return Outcome(f"{_repo_title(ctx, repo)} pull request {number} (closed without merging)", False, blocked=True)
     return Outcome(label, bool(merged), _day(merged) if merged else "")
 
 
@@ -1114,6 +1129,11 @@ def roadmap_state(ctx: Context, item: Mapping[str, Any]) -> tuple[str, str, str]
         day = max((outcome.day for outcome in met), default="")
         when = f" ({day})" if day else ""
         return "Done", f"Done{when}: {', '.join(outcome.label for outcome in met)}.", day
+    blocked = [outcome for outcome in outcomes if outcome.blocked]
+    if blocked:
+        # A condition that can never be met holds the row forever: it shows apart until the row is
+        # fixed in roadmap.toml, instead of reading as work still in progress.
+        return "Blocked", f"Blocked: the condition {', '.join(outcome.label for outcome in blocked)} can never be met; fix the row in `roadmap.toml`.", ""
     parts = []
     if met:
         parts.append(f"{len(met)} of {len(outcomes)} done: {', '.join(outcome.label for outcome in met)}.")
@@ -1127,7 +1147,7 @@ def roadmap_state(ctx: Context, item: Mapping[str, Any]) -> tuple[str, str, str]
     return "In progress", "In progress. " + " ".join(parts), ""
 
 
-BOARD = ("Done", "In progress", "Planned")
+BOARD = ("Done", "In progress", "Blocked", "Planned")
 
 
 def roadmap_board(ctx: Context) -> str:
@@ -1146,6 +1166,7 @@ def roadmap_board(ctx: Context) -> str:
         f'<section class="fp-col fp-col-{slug(name)}"><header><b>{escape(name)}</b><span>{len(cards)}</span></header>'
         f'{"".join(card for _, card in cards)}</section>'
         for name, cards in columns.items()
+        if cards or name != "Blocked"  # the Blocked column shows only when a row is blocked
     )
     stamp = (ctx.now or datetime.now(UTC)).strftime("%Y-%m-%d %H:%M UTC")
     note = f'<p class="fp-note">State computed from each row\'s conditions when the site was built, {stamp}.</p>'

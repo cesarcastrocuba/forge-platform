@@ -5,6 +5,20 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ## Unreleased
 
+### Fixed
+
+- Two roadmap rows stayed In progress although their work was done: the diagram leftovers row
+  asked for `tests/fixtures/diagrams` to disappear from DocForge, but DocForge's own tests still use
+  24 of those files (now: DocForge pull request 95, which moved the rest); the sites' audit row
+  named DiagramForge pull request 28, closed without merging (now: 30, which shipped the fix).
+- A row whose pull request was closed without merging now shows in a Blocked column, so a wrong
+  condition no longer reads as work in progress.
+
+### Changed
+
+- The Products page and the Current releases list follow the Forges menu's order (DesignForge
+  `FAMILY`, `DF-DEC-013`): platform, base, look, products, library.
+
 ### Added
 
 - The roadmap updates itself (`PLAT-DEC-011`): its rows live in `roadmap.toml`, each with the
