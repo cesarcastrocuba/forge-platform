@@ -75,6 +75,8 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Changed
 
+- DesignForge `v0.15.0` (`838bbfb`: phone menu from the left, the forges in family order, no
+  sideways scroll on pages with a hero).
 - The Products page and the Current releases list follow the Forges menu's order (DesignForge
   `FAMILY`, `DF-DEC-013`): platform, base, look, products, library.
 - DesignForge `v0.14.0` (`84a4e68`: poster component and the viewer's section preview), the version the CoreForge registry sets next (`coreforge repin`).

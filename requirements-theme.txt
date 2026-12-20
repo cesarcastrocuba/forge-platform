@@ -1,4 +1,4 @@
 # The site theme (look), from DesignForge, installed with --no-deps (pages.yml) so its own CoreForge
 # pin does not replace the site generator in requirements-site.txt. Its other dependency,
 # jsonschema, is in requirements-site.txt.
-designforge @ git+https://github.com/cesarcastrocuba/designforge@84a4e6891bf33c2e8e2e9eb164c74d6b4eae6215 # v0.14.0
+designforge @ git+https://github.com/cesarcastrocuba/designforge@838bbfbc5a569a5906dc53f60834477b006b573a # v0.15.0
