@@ -1,7 +1,7 @@
 # The platform's roadmap: work that spans more than one repository (PLAT-DEC-011).
 #
 # Each [[item]] says what the work is and, in [[item.done]], what marks it done. The state shown on
-# the Roadmap page (Done with its date, In progress, Planned) is never typed here: the site's build
+# the Roadmap page (Done with its date, In progress, Blocked, Planned) is never typed here: the site's build
 # (scripts/build_pages.py) checks every condition at each publication and every six hours. A row
 # without a condition fails the build and `make check`.
 #
@@ -20,7 +20,8 @@
 #   pins     forge, version, repos: each repository's `main` pins `forge` at `version` or later
 #            (CoreForge's stack check, scripts/collect_stack.py). One condition per repository.
 #   file     repo, path [, exists = false]: the path is on (or gone from) the repository's `main`.
-#   pr       repo, number: the pull request is merged; its date is the merge date.
+#   pr       repo, number: the pull request is merged; its date is the merge date. A pull request
+#            closed without merging moves the row to Blocked until the row is fixed.
 # A row is done when every condition is met; its date is the latest date among them.
 
 [[item]]
@@ -179,7 +180,7 @@ work = "The diagram leftovers move from DocForge to DiagramForge: commands, repo
 repositories = "DiagramForge (next release), DocForge (deletes its copies, `PLAT-DEC-002`)"
 done = [
   { kind = "release", repo = "diagramforge", version = "0.7.0" },
-  { kind = "file", repo = "docforge", path = "tests/fixtures/diagrams", exists = false },
+  { kind = "pr", repo = "docforge", number = 95 },
 ]
 
 [[item]]
@@ -188,7 +189,7 @@ repositories = "CoreForge, this site, DiagramForge and DocForge, then DesignForg
 done = [
   { kind = "pr", repo = "coreforge", number = 100 },
   { kind = "pr", repo = "forge-platform", number = 35 },
-  { kind = "pr", repo = "diagramforge", number = 28 },
+  { kind = "pr", repo = "diagramforge", number = 30 },
   { kind = "pr", repo = "docforge", number = 92 },
 ]
 
