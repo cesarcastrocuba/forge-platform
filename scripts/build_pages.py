@@ -1173,6 +1173,19 @@ def roadmap_board(ctx: Context) -> str:
     return f'<div class="fp fp-board">{body}</div>\n{note}\n'
 
 
+def roadmap_json(ctx: Context) -> str:
+    """The roadmap's rows with their computed state, published as ``roadmap.json`` so each forge's
+    own Roadmap page lists its rows without computing them again (one computation, PLAT-DEC-011)."""
+
+    rows = []
+    for item in ctx.roadmap or []:
+        column, state, day = roadmap_state(ctx, item)
+        rows.append({"work": str(item["work"]), "repositories": str(item["repositories"]),
+                     "column": column, "state": state, "day": day})
+    stamp = (ctx.now or datetime.now(UTC)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return json.dumps({"schema": "forge-platform.roadmap/1", "built": stamp, "rows": rows}, indent=2) + "\n"
+
+
 def decisions_html(decisions: str) -> str:
     """Each PLAT-DEC as a card: id, status, date, the decision's first sentence; the rest folded."""
 
@@ -1543,6 +1556,8 @@ def build(
     extra.mkdir(parents=True, exist_ok=True)
     if releases:
         (extra / "releases.xml").write_text(releases_feed(ctx, site_url), encoding="utf-8")
+    if ctx.roadmap:
+        (extra / "roadmap.json").write_text(roadmap_json(ctx), encoding="utf-8")
     return written
 
 

@@ -304,6 +304,15 @@ def test_a_pull_request_closed_without_merging_blocks_its_row() -> None:
     assert "fp-col-blocked" not in build_pages.roadmap_board(roadmap_context([item], facts=open_pr))
 
 
+def test_the_roadmap_is_published_as_json_with_each_rows_state() -> None:
+    item = {"work": "w", "repositories": "DocForge", "done": [{"kind": "pr", "repo": "coreforge", "number": 9}]}
+    facts = {"files": {}, "prs": {"coreforge#9": {"merged_at": "2026-12-18T01:00:00Z", "state": "closed"}}}
+    data = json.loads(build_pages.roadmap_json(roadmap_context([item], facts=facts)))
+    assert data["schema"] == "forge-platform.roadmap/1"
+    assert data["rows"] == [{"work": "w", "repositories": "DocForge", "column": "Done",
+                             "state": "Done (2026-12-18): CoreForge pull request 9 merged.", "day": "2026-12-18"}]
+
+
 def test_products_follow_the_forges_menu_order() -> None:
     from designforge.sitechrome import FAMILY
 
