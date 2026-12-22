@@ -1,0 +1,3 @@
+# Quarto writes the 404 page's favicon with the site's path (/forge-platform/_theme/favicon.svg),
+# so it works at any depth on GitHub Pages; a preview checked from its own folder lacks that prefix.
+/forge-platform/_theme/favicon\.svg$

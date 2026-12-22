@@ -28,8 +28,10 @@ jobs:
       enforce: true
       external-links: ${{ github.event_name == 'schedule' }}
       html-dir: site
+      quarto-version: "1.11.9"
       build-command: |
         python -m pip install --upgrade pip
         python -m pip install -r requirements-site.txt
         python -m pip install --no-deps -r requirements-theme.txt
-        make site OUT="$PREVIEW_DIR/site"
+        make site
+        cp -R _docsite/_site "$PREVIEW_DIR/site"

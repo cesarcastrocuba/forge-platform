@@ -754,7 +754,7 @@ def site_config(ctx: bp.Context, redirect_paths: Sequence[str]) -> str:
     return qs.to_yaml(config)
 
 
-FEED_LINK = '<link rel="alternate" type="application/atom+xml" title="Forge Platform releases" href="/forge-platform/releases.xml">'
+FEED_LINK = '<link rel="alternate" type="application/atom+xml" title="Forge Platform releases" href="https://cesarcastrocuba.github.io/forge-platform/releases.xml">'
 
 
 # --------------------------------------------------------------------------- old addresses
