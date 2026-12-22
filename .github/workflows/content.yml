@@ -34,4 +34,5 @@ jobs:
         python -m pip install -r requirements-site.txt
         python -m pip install --no-deps -r requirements-theme.txt
         make site
+        mkdir -p "$PREVIEW_DIR"
         cp -R _docsite/_site "$PREVIEW_DIR/site"
