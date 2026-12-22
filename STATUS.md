@@ -26,7 +26,7 @@ The last run of every workflow on each repository's `main`, read from GitHub whe
   (`PLAT-DEC-011`). The bar, sidebar, page header, "On this page", search, page tools, phone menu
   and `404.html` are the template's (CoreForge `CF-DEC-017` and `CF-DEC-018`, DesignForge
   `DF-DEC-014`); `assets/platform.css` keeps only the platform's own pictures.
-- Pins: CoreForge `v0.25.1`, DesignForge `v0.16.2` (look) and DiagramForge `v0.7.0` (architecture
+- Pins: CoreForge `v0.25.2`, DesignForge `v0.16.2` (look) and DiagramForge `v0.7.0` (architecture
   diagram), as in the generated stack block of `CONTRIBUTING.md`.
 - CoreForge's extraction clean-up table lives on the [Roadmap](docs/roadmap.md); it records the
   three extraction waves of 2026-12-12.

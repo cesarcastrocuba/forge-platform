@@ -12,7 +12,7 @@ All notable changes to this repository are recorded here. The site is not versio
   of every forge site. New pages: Which forge do I need?, Before you start, one page per forge,
   Worked cases, the repository registry, How this site is built and Licences. Every address of the
   earlier site sends the reader to its new page; `roadmap.json` and `releases.xml` keep theirs.
-  CoreForge `v0.25.1`. `site.toml`, `scripts/finish_site.py` and `scripts/theme_extras.py` are
+  CoreForge `v0.25.2`. `site.toml`, `scripts/finish_site.py` and `scripts/theme_extras.py` are
   gone (the template does their work).
 
 - The site publishes `roadmap.json`, each roadmap row with its computed column and state, so a
