@@ -7,6 +7,14 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Added
 
+- The site moves to the common template of the forge sites (`PLAT-DEC-013`): Quarto, built by
+  `python -m docsite`, with the sidebar, "On this page", search, page tools and the left phone menu
+  of every forge site. New pages: Which forge do I need?, Before you start, one page per forge,
+  Worked cases, the repository registry, How this site is built and Licences. Every address of the
+  earlier site sends the reader to its new page; `roadmap.json` and `releases.xml` keep theirs.
+  CoreForge `v0.25.2`. `site.toml`, `scripts/finish_site.py` and `scripts/theme_extras.py` are
+  gone (the template does their work).
+
 - The site publishes `roadmap.json`, each roadmap row with its computed column and state, so a
   product's site can show its own rows without copying them.
 

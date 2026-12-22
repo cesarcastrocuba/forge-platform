@@ -23,13 +23,16 @@ jobs:
   content:
     permissions:
       contents: read
-    uses: cesarcastrocuba/coreforge/.github/workflows/reusable-content.yml@9a8b6f8beb50cc2f9a27d4426dd9d634081d0d5a # v0.24.0
+    uses: cesarcastrocuba/coreforge/.github/workflows/reusable-content.yml@8d8420804419ab9f254071bcb0aebefc74145d6c # v0.25.2
     with:
       enforce: true
       external-links: ${{ github.event_name == 'schedule' }}
       html-dir: site
+      quarto-version: "1.11.9"
       build-command: |
         python -m pip install --upgrade pip
         python -m pip install -r requirements-site.txt
         python -m pip install --no-deps -r requirements-theme.txt
-        make site OUT="$PREVIEW_DIR/site"
+        make site
+        mkdir -p "$PREVIEW_DIR"
+        cp -R _docsite/_site "$PREVIEW_DIR/site"

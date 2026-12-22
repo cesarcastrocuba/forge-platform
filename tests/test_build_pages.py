@@ -113,7 +113,7 @@ def test_layers_follow_the_registry_then_platform_toml() -> None:
 
 def test_other_pages_leave_their_title_and_lead_to_the_shared_hero() -> None:
     page = build_pages.render("# Title\n\nA lead with `code`.\n\n## Body\n", context(), "docs/x.md")
-    assert page.startswith("# Title\n\nA lead with `code`.")  # coreforge-docsite draws the site-hero
+    assert page.startswith("# Title\n\nA lead with `code`.")  # the template draws the page header
 
 
 def test_the_home_hero_carries_the_stack_and_skips_github_only_text() -> None:
@@ -142,11 +142,6 @@ def test_build_writes_every_page_with_markers_filled(tmp_path: Path) -> None:
         assert not re.search(r"<!-- (doors|figures|shelf|latest|products|library|layers|cleanup-progress|tiers|stack-tiles|tools|versions) -->", text), path
 
 
-def test_site_toml_lists_every_built_page() -> None:
-    site = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
-    listed = {page["source"] for page in site["pages"]}
-    expected = {"build/pages/" + path.relative_to(ROOT).as_posix() for path in build_pages.sources(ROOT)}
-    assert listed == expected
 
 
 def test_the_pin_names_one_coreforge_commit() -> None:
@@ -330,8 +325,9 @@ def test_the_roadmap_board_and_the_decision_cards() -> None:
     assert "2026-12-17 23:00 UTC" in board
     cards = build_pages.decisions_html((ROOT / "docs" / "decisions.md").read_text(encoding="utf-8"))
     ids = re.findall(r'id="(plat-dec-\d+)"', cards)
-    assert ids[0] == "plat-dec-012" and ids == sorted(ids, reverse=True)
-    assert "<p class=\"fp-big\">Owner decision" not in cards  # the preamble is folded, not the headline
+    assert ids[0] == "plat-dec-013" and ids == sorted(ids, reverse=True)
+    # The preamble (owner decision or approval, its date and quote) is folded, not the headline.
+    assert "<p class=\"fp-big\">Owner decision" not in cards and "<p class=\"fp-big\">Owner approval" not in cards
 
 
 def test_the_home_links_the_engineering_pages() -> None:
@@ -390,27 +386,6 @@ def test_install_lines_follow_the_registry() -> None:
     assert f"diagramforge[pdf] @ git+https://github.com/cesarcastrocuba/diagramforge@{sha}" in html
 
 
-FINISH = importlib.util.spec_from_file_location("finish_site", ROOT / "scripts" / "finish_site.py")
-assert FINISH and FINISH.loader
-finish_site = importlib.util.module_from_spec(FINISH)
-FINISH.loader.exec_module(finish_site)
-
-PAGE = """<!doctype html><html><head>
-<title>Testing · Forge Platform</title>
-</head><body><main id="content"></main></body></html>"""
-
-
-def test_finish_site_copies_and_announces_the_feed(tmp_path: Path) -> None:
-    out, extra = tmp_path / "site", tmp_path / "extra"
-    out.mkdir()
-    extra.mkdir()
-    (out / "index.html").write_text(PAGE, encoding="utf-8")
-    (extra / "releases.xml").write_text("<feed/>", encoding="utf-8")
-    finish_site.finish(out, extra)
-    assert (out / "releases.xml").is_file() and finish_site.FEED_LINK in (out / "index.html").read_text(encoding="utf-8")
-    assert not (out / "search.json").exists() and not (out / "404.html").exists()  # coreforge-docsite writes them
-
-
 def test_the_start_pages_get_paths_questions_and_terms() -> None:
     assert build_pages.paths_html().count('class="site-card fp-path"') == 3
     faq = build_pages.questions("## Using\n\n### Why?\n\nBecause.\n\n### How?\n\nLike this.\n")
@@ -420,20 +395,12 @@ def test_the_start_pages_get_paths_questions_and_terms() -> None:
     assert '<a href="#forge">Forge</a>' in glossary and glossary.startswith("Intro.")
 
 
-def test_theme_extras_add_only_the_platform_css(tmp_path: Path) -> None:
-    spec = importlib.util.spec_from_file_location("theme_extras", ROOT / "scripts" / "theme_extras.py")
-    assert spec and spec.loader
-    extras = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(extras)
-    (tmp_path / "site.css").write_text("body{}", encoding="utf-8")
-    extras.extend(tmp_path)
-    css = (tmp_path / "site.css").read_text(encoding="utf-8")
-    assert css.startswith("body{}") and ".fp-stack" in css
+def test_the_platform_css_adds_only_the_platform_pictures() -> None:
+    css = (ROOT / "assets" / "platform.css").read_text(encoding="utf-8")
+    assert ".fp-stack" in css
     for shared in (".site-hero {", ".site-card {", ".site-btn {", ".site-toc {", ".site-qa {", "pre {", "fp-search"):
         assert shared not in css, shared  # DesignForge's components, not copied here
     assert not (ROOT / "assets" / "site.js").exists() and not (ROOT / "assets" / "icons.json").exists()
-    pages = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))["pages"]
-    assert all(page.get("icon") for page in pages)
 
 
 def test_a_book_the_catalog_lists_as_published_is_published_even_if_the_registry_says_pending() -> None:
