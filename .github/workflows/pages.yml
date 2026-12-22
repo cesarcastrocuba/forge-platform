@@ -1,10 +1,10 @@
 name: pages
 
-# Builds the Forge Platform site with CoreForge's docs-site generator and the DesignForge site
-# theme through CoreForge's reusable Pages workflow (build, deploy to
-# https://cesarcastrocuba.github.io/forge-platform/, then site-check). The pages are filled from
-# CoreForge's registry at the pinned commit, the hub's catalog and the stack of every active
-# repository (scripts/build_pages.py). Pull requests only build.
+# Builds the Forge Platform site on the common template of the forge sites (PLAT-DEC-013: Quarto,
+# `python -m docsite`, the DesignForge look) through CoreForge's reusable Pages workflow (build,
+# deploy to https://cesarcastrocuba.github.io/forge-platform/, then site-check). The pages are
+# filled from CoreForge's registry at the pinned commit, the hub's catalog, GitHub's releases and
+# workflow runs and the stack of every active repository (`make pages`). Pull requests only build.
 on:
   pull_request:
   push:
@@ -27,14 +27,18 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: cesarcastrocuba/coreforge/.github/workflows/reusable-pages.yml@9a8b6f8beb50cc2f9a27d4426dd9d634081d0d5a # v0.24.0
+    uses: cesarcastrocuba/coreforge/.github/workflows/reusable-pages.yml@fada6cd1b808cfe817b47dd1435ab69821d89518 # v0.25.1
     with:
+      quarto-version: "1.11.9"
       build-command: |
         python -m pip install --upgrade pip
         python -m pip install -r requirements-site.txt
         python -m pip install --no-deps -r requirements-theme.txt
-        make site OUT=_site
+        make site
+      site-dir: _docsite/_site
       deploy: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
-      check-pages: products.html architecture.html
+      check-pages: >-
+        products/index.html products/docforge.html engineering/architecture.html
+        project/roadmap.html get-started/which-forge.html
       product: forge-platform
       expose-token: true

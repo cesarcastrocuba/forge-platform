@@ -1,10 +1,10 @@
 /* Forge Platform's own pictures, drawn by scripts/build_pages.py (fp-*): the stack of layers, the
    figures, the shelf of books, the layer bands, rule cards, tiles, the testing matrix, releases,
    the roadmap board, decisions and health lights. They sit on DesignForge's shared site components
-   (site-hero, site-card, site-door, site-btn, site-toc, site-qa..., DF-DEC-005), which every
-   product site uses; nothing here repeats them. Appended to the theme's site.css by `make site`. */
+   (site-hero, site-card, site-door, site-btn, site-toc, site-qa..., DF-DEC-005); nothing here repeats
+   them. The site builder (docsite) stages it as the layer of the theme (platform.css). */
 
-.site-main:has(.fp) table { display: table; }
+#quarto-document-content:has(.fp) table { display: table; }
 .fp-mono { font-family: var(--font-mono); }
 
 
@@ -67,9 +67,9 @@
 .fp-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--border); max-width: none !important; }
 .fp-list li:last-child { border-bottom: 0; }
 .fp-decision { background: #0B3B3C; color: #F6F1E7; border: 0; }
-.site-main .fp-decision h3 { color: #F6F1E7; font-size: 1.2rem; }
-.site-main .fp-decision p { color: #BFD6D3; }
-.site-main .fp-decision p.fp-big { color: #F6F1E7; font-size: 1.1rem; font-weight: 600; }
+#quarto-document-content .fp-decision h3 { color: #F6F1E7; font-size: 1.2rem; }
+#quarto-document-content .fp-decision p { color: #BFD6D3; }
+#quarto-document-content .fp-decision p.fp-big { color: #F6F1E7; font-size: 1.1rem; font-weight: 600; }
 .fp-decision a, .fp-decision .fp-mono { color: #E0A458; }
 
 /* Books on a shelf. */
@@ -94,8 +94,8 @@
 .fp-band p { flex: 1 1 260px; margin: 0 !important; }
 .fp-band.fp-layer-4 { margin-left: 0; box-shadow: none; border: 1px solid #DDD3C0; }
 .fp-band.fp-layer-3, .fp-band.fp-layer-2, .fp-band.fp-layer-1 { margin-left: 0; box-shadow: none; color: #FFFDF8; }
-.site-main .fp-band.fp-layer-3 p, .site-main .fp-band.fp-layer-2 p, .site-main .fp-band.fp-layer-1 p { color: #E3F0EE; }
-.site-main .fp-band.fp-layer-4 p { color: #55666A; }
+#quarto-document-content .fp-band.fp-layer-3 p, #quarto-document-content .fp-band.fp-layer-2 p, #quarto-document-content .fp-band.fp-layer-1 p { color: #E3F0EE; }
+#quarto-document-content .fp-band.fp-layer-4 p { color: #55666A; }
 
 /* Numbered rule cards, made from a Markdown list inside <div class="fp-rules" markdown="1">. */
 .fp-rules ul { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; counter-reset: rule; }
@@ -116,8 +116,8 @@
 .fp-tier ul { list-style: none; margin: 0; padding: 0; }
 .fp-tier li { padding: .45rem 0; border-top: 1px solid rgba(255,255,255,.14); font-size: .92rem; color: #E3F0EE; }
 .fp-tier li::before { content: "✓ "; color: #E0A458; font-weight: 700; }
-.site-main .fp-tier h3 { color: #FFFDF8; }
-.site-main .fp-tier p { color: #CFE6E3; }
+#quarto-document-content .fp-tier h3 { color: #FFFDF8; }
+#quarto-document-content .fp-tier p { color: #CFE6E3; }
 .fp-tier-hygiene { background: #062B2C; } .fp-tier-content { background: #0B5D5F; } .fp-tier-code { background: #17777A; }
 .fp-ok { color: var(--accent); font-weight: 700; }
 
@@ -131,16 +131,16 @@
   .fp-figures div:nth-child(n+4) b { color: #E7B071; }
 }
 .fp-figure-narrow img { max-width: 620px; }
-.site-main .fp-band.fp-layer-3 code, .site-main .fp-band.fp-layer-2 code, .site-main .fp-band.fp-layer-1 code,
-.site-main .site-card-dark code { background: rgba(255, 255, 255, .14); color: inherit; }
+#quarto-document-content .fp-band.fp-layer-3 code, #quarto-document-content .fp-band.fp-layer-2 code, #quarto-document-content .fp-band.fp-layer-1 code,
+#quarto-document-content .site-card-dark code { background: rgba(255, 255, 255, .14); color: inherit; }
 
 /* ---- Site map round 2: contents row, engineering cards, product facts, testing matrix,
    releases, roadmap board, decision cards ---- */
 .fp-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1000px) { .fp-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .fp-grid-4 { grid-template-columns: 1fr; } }
-.site-main a.fp-eng { text-decoration: none; border-top: 4px solid var(--accent); transition: transform .15s ease, box-shadow .15s ease; }
-.site-main a.fp-eng:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(11, 59, 60, .12); }
+#quarto-document-content a.fp-eng { text-decoration: none; border-top: 4px solid var(--accent); transition: transform .15s ease, box-shadow .15s ease; }
+#quarto-document-content a.fp-eng:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(11, 59, 60, .12); }
 .fp-eng h3 { font-size: 1.2rem; }
 .fp-eng .site-card-foot { margin-top: auto; color: var(--accent); font-size: .82rem; }
 .fp-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .6rem; margin: 0; padding: .8rem 0 0; border-top: 1px dashed var(--border); }
@@ -150,9 +150,9 @@
 .site-card-dark .fp-facts { border-top-color: rgba(255, 255, 255, .25); }
 .site-card-dark .fp-facts dt { color: #CFE6E3; }
 .fp-matrix-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: .6rem 1rem 1rem; }
-.site-main table.fp-matrix { border-collapse: collapse; width: 100%; margin: 0; font-size: .88rem; border: 0; }
-.site-main .fp-matrix th, .site-main .fp-matrix td { border: 0; border-bottom: 1px solid var(--border); padding: .45rem .35rem; background: transparent; color: var(--text); }
-.site-main .fp-matrix thead th { background: transparent; color: var(--muted); font-weight: 600; vertical-align: bottom; }
+#quarto-document-content table.fp-matrix { border-collapse: collapse; width: 100%; margin: 0; font-size: .88rem; border: 0; }
+#quarto-document-content .fp-matrix th, #quarto-document-content .fp-matrix td { border: 0; border-bottom: 1px solid var(--border); padding: .45rem .35rem; background: transparent; color: var(--text); }
+#quarto-document-content .fp-matrix thead th { background: transparent; color: var(--muted); font-weight: 600; vertical-align: bottom; }
 .fp-matrix th.fp-rot { height: 9.5rem; width: 2.6rem; white-space: nowrap; }
 .fp-matrix th.fp-rot span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); font-size: .8rem; }
 .fp-matrix tbody th { text-align: left; font-weight: 600; white-space: nowrap; }
@@ -165,8 +165,8 @@
 .fp-matrix td.fp-floor { font-family: var(--font-mono); font-size: .82rem; font-weight: 600; color: #9A5B1E; }
 .fp-legend { display: flex; flex-wrap: wrap; gap: 1.2rem; font-size: .82rem; color: var(--muted); margin: .7rem 0 1.4rem; }
 .fp-grid-releases { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; margin-top: .6rem; }
-.site-main a.fp-release { text-decoration: none; padding: 1.1rem 1.2rem; gap: .35rem; }
-.site-main a.fp-release:hover { border-color: var(--accent); }
+#quarto-document-content a.fp-release { text-decoration: none; padding: 1.1rem 1.2rem; gap: .35rem; }
+#quarto-document-content a.fp-release:hover { border-color: var(--accent); }
 .fp-release .site-icon { width: 2.1rem; height: 2.1rem; }
 .fp-release-name { font-weight: 600; color: var(--text); }
 .fp-release b { font-size: 1.35rem; color: var(--accent); }
@@ -182,17 +182,17 @@
 .fp-col-done header b { color: var(--accent); } .fp-col-in-progress header b { color: #9A5B1E; } .fp-col-planned header b { color: var(--muted); } .fp-col-blocked header b { color: #B42318; }
 .fp-task { padding: 1rem 1.1rem; gap: .5rem; border-radius: 14px; }
 .fp-task h3 { font-size: 1rem; line-height: 1.35; }
-.site-main .fp-task p { font-size: .85rem; }
+#quarto-document-content .fp-task p { font-size: .85rem; }
 .fp-col-done .fp-task { border-left: 4px solid var(--accent); }
 .fp-col-in-progress .fp-task { border-left: 4px solid #9A5B1E; }
 .fp-col-planned .fp-task { border-left: 4px dashed var(--muted); }
 .fp-col-blocked .fp-task { border-left: 4px solid #B42318; }
 .fp-decisions { display: grid; gap: 1rem; margin: 1.2rem 0 2rem; }
 .fp-dec { gap: .6rem; }
-.site-main .fp-dec .fp-big { color: var(--text); font-size: 1.08rem; line-height: 1.5; font-weight: 500; }
+#quarto-document-content .fp-dec .fp-big { color: var(--text); font-size: 1.08rem; line-height: 1.5; font-weight: 500; }
 .fp-dec details { border-top: 1px solid var(--border); padding-top: .6rem; }
 .fp-dec summary { cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--accent); }
-.site-main .fp-dec details p { margin-top: .6rem; font-size: .9rem; }
+#quarto-document-content .fp-dec details p { margin-top: .6rem; font-size: .9rem; }
 .fp-release b { font-size: 1.15rem; overflow-wrap: anywhere; }
 .fp-matrix td.fp-floor { white-space: nowrap; }
 
@@ -221,13 +221,22 @@
 .fp-path h3 { margin: .2rem 0 0; }
 .fp-path p { color: var(--muted); margin: 0; flex: 1; }
 .fp-path:hover { border-color: var(--accent); transform: translateY(-2px); }
-.site-main:has(.fp-grid-paths) ol { counter-reset: step; list-style: none; padding-left: 0; }
-.site-main:has(.fp-grid-paths) ol > li { counter-increment: step; position: relative; padding: .2rem 0 .9rem 3rem; }
-.site-main:has(.fp-grid-paths) ol > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 2rem; height: 2rem; border-radius: 50%; background: #0B3B3C; color: #F6F1E7; font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
-.site-main:has(.fp-grid-paths) h2 { padding-top: 1rem; }
+#quarto-document-content:has(.fp-grid-paths) ol { counter-reset: step; list-style: none; padding-left: 0; }
+#quarto-document-content:has(.fp-grid-paths) ol > li { counter-increment: step; position: relative; padding: .2rem 0 .9rem 3rem; }
+#quarto-document-content:has(.fp-grid-paths) ol > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 2rem; height: 2rem; border-radius: 50%; background: #0B3B3C; color: #F6F1E7; font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
+#quarto-document-content:has(.fp-grid-paths) h2 { padding-top: 1rem; }
 .fp-terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
 .fp-term h3 { margin: 0 0 .5rem; font-size: 1.1rem; color: var(--accent); }
 .fp-term p { margin: 0; color: var(--muted); line-height: 1.55; }
 .fp-term:target { border-color: #E0A458; box-shadow: 0 0 0 3px rgba(224, 164, 88, .3); }
 .fp-door-chips { margin: .2rem 0 .8rem; }
-.site-hero .fp-layer-items a { color: inherit; }
+#quarto-document-content .site-hero .fp-layer-items a { color: inherit; }
+
+/* On the common template of the forge sites (PLAT-DEC-013): the hero's link colour must not reach
+   the light top layer of the stack. */
+#quarto-document-content .site-hero .fp-layer-4 .fp-layer-items a, .site-hero .fp-layer-4 .fp-layer-items span { color: #1D2A2C; }
+.site-hero .fp-layer-items a:hover { text-decoration: underline; }
+#quarto-document-content .fp-task h3 { font-size: 1.02rem; line-height: 1.35; margin: 0; }
+/* A docs page column fits two or three cards a row, never the four of a full-width home. */
+body:not(.portal-home) #quarto-document-content .fp.site-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+#quarto-document-content .fp h3 { margin-top: 0; }

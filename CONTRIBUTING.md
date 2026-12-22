@@ -19,7 +19,7 @@
 
 | To change | Edit |
 | --- | --- |
-| A page | `README.md` or `docs/*.md`; a new page also needs a row in `site.toml` |
+| A page | `README.md` or `docs/*.md`; a new page also needs its place in `docsite/build.py` (`SOURCES` and its section) |
 | The list of products, books or case sites | CoreForge's `sdlc/repos.json`, then repin `requirements-site.txt` |
 | What a product does, in one line | `platform.toml` |
 | A decision that spans repositories | `docs/decisions.md` (`PLAT-DEC`) |
@@ -45,7 +45,7 @@ or this table drift.
 | Python supported | 3.14 or later |
 | Python in CI | 3.14 |
 | Runner | ubuntu-24.04 |
-| CoreForge | v0.24.0 |
+| CoreForge | v0.25.1 |
 | DesignForge | v0.16.2 |
 | DiagramForge | v0.7.0 |
 <!-- coreforge:stack:end -->
@@ -60,7 +60,7 @@ the Documentation check fails when they drift (`PLAT-DEC-008`).
 
 | Product | Version |
 | --- | --- |
-| CoreForge | v0.24.0 |
+| CoreForge | v0.25.1 |
 | DesignForge | v0.16.2 |
 | DiagramForge | v0.7.0 |
 <!-- coreforge:versions:end -->

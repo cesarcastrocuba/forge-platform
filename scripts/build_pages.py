@@ -372,7 +372,7 @@ def latest_decision(decisions: str) -> tuple[str, str, str] | None:
     if not rows:
         return None
     ident, status, text = rows[-1]
-    text = re.sub(r"^Owner decision [0-9-]+(?: \([^)]*\))?(?:, [^:]+)?: ", "", text.strip())
+    text = re.sub(r"^Owner (?:decision|approval) [0-9-]+(?: of [^(:]*?)?(?: \([^)]*\))?(?:, [^:]+)?: ", "", text.strip())
     text = text[:1].upper() + text[1:]
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
     first = re.split(r"(?<=\.) ", text, maxsplit=1)[0]
@@ -1195,7 +1195,7 @@ def decisions_html(decisions: str) -> str:
             continue
         ident, status, text, rationale = row[:4]
         date = re.search(r"(\d{4}-\d{2}-\d{2})", text)
-        body = re.sub(r"^(Owner decision [0-9-]+(?: \([^)]*\))?(?:, [^:]+)?|Rule of [^:]+): ", "", text)
+        body = re.sub(r"^(Owner (?:decision|approval) [0-9-]+(?: of [^(:]*?)?(?: \([^)]*\))?(?:, [^:]+)?|Rule of [^:]+): ", "", text)
         first = body.partition(". ")[0]
         first = first[:1].upper() + first[1:]
         cards.append(
@@ -1393,7 +1393,7 @@ def releases_feed(ctx: Context, site_url: str, limit: int = 30) -> str:
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">'
         f"<title>Forge Platform releases</title><link href=\"{site_url}releases.xml\" rel=\"self\"/>"
-        f"<link href=\"{site_url}releases.html\"/><id>{site_url}releases.xml</id><updated>{updated}</updated>"
+        f"<link href=\"{site_url}project/releases.html\"/><id>{site_url}releases.xml</id><updated>{updated}</updated>"
         f"{''.join(entries)}</feed>\n"
     )
 
@@ -1464,7 +1464,9 @@ def install_line(ctx: Context, name: str, extras: str = "") -> str:
     return f"```text\n{name}{extras} @ git+https://github.com/{ctx.owner}/{name}@{entry['sha']} # {entry.get('version', '')}\n```"
 
 
-def render(text: str, ctx: Context, page: str = "") -> str:
+def render(text: str, ctx: Context, page: str = "", home_hero: bool = True) -> str:
+    """Fill the markers of one page. ``home_hero`` draws the home page's own hero band; the
+    Quarto site (``docsite``) draws its hero from DesignForge instead."""
     source = text  # the decision cards read a table that is skipped on the site
     text = _SKIP.sub("", text)
     markers = {
@@ -1499,7 +1501,7 @@ def render(text: str, ctx: Context, page: str = "") -> str:
         text = terms(text)
     text = _INSTALL.sub(lambda match: install_line(ctx, match.group(1), match.group(2) or ""), text)
     text = _DIAGRAM.sub(lambda match: draw(match.group(1)), text)
-    return hero(text, page, ctx)
+    return hero(text, page, ctx) if home_hero else text
 
 
 def check_roles(registry: Mapping[str, Any], roles: Mapping[str, str]) -> list[str]:
@@ -1515,24 +1517,27 @@ def sources(root: Path) -> list[Path]:
     return [root / name for name in PAGES] + sorted((root / "docs").glob("*.md"))
 
 
-def build(
+SITE_URL = "https://cesarcastrocuba.github.io/forge-platform/"
+
+
+def context(
     root: Path,
-    out: Path,
     registry: Mapping[str, Any],
     stack: Sequence[Mapping[str, Any]] | None = None,
     catalog: Mapping[str, Any] | None = None,
     releases: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
     health: Mapping[str, Mapping[str, Any]] | None = None,
     roadmap_facts: Mapping[str, Mapping[str, Any]] | None = None,
-) -> list[Path]:
+) -> Context:
+    """The facts every marker is filled from; a product without a role or a roadmap row without a
+    condition raises ``ValueError``."""
     platform = tomllib.loads((root / "platform.toml").read_text(encoding="utf-8"))
     roadmap = load_roadmap(root / "roadmap.toml")
     problems = check_roles(registry, platform["roles"]) + check_roadmap(roadmap, registry)
     if problems:
         raise ValueError("\n".join(problems))
     decisions = root / "docs" / "decisions.md"
-    site_url = tomllib.loads((root / "site.toml").read_text(encoding="utf-8"))["url"]
-    ctx = Context(
+    return Context(
         registry=registry,
         platform=platform,
         stack=stack,
@@ -1543,6 +1548,20 @@ def build(
         roadmap=roadmap,
         roadmap_facts=roadmap_facts,
     )
+
+
+def build(
+    root: Path,
+    out: Path,
+    registry: Mapping[str, Any],
+    stack: Sequence[Mapping[str, Any]] | None = None,
+    catalog: Mapping[str, Any] | None = None,
+    releases: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
+    health: Mapping[str, Mapping[str, Any]] | None = None,
+    roadmap_facts: Mapping[str, Mapping[str, Any]] | None = None,
+) -> list[Path]:
+    ctx = context(root, registry, stack, catalog, releases, health, roadmap_facts)
+    site_url = SITE_URL
     if out.exists():
         shutil.rmtree(out)
     written = []
@@ -1558,6 +1577,16 @@ def build(
         (extra / "releases.xml").write_text(releases_feed(ctx, site_url), encoding="utf-8")
     if ctx.roadmap:
         (extra / "roadmap.json").write_text(roadmap_json(ctx), encoding="utf-8")
+    # What the site was built from, for the Quarto site's builder (``python -m docsite build``).
+    data = {
+        "registry": registry,
+        "catalog": catalog,
+        "stack": stack,
+        "releases": releases,
+        "health": health,
+        "roadmap_facts": roadmap_facts,
+    }
+    (out.parent / "data.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return written
 
 

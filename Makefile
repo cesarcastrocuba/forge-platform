@@ -1,11 +1,10 @@
 .PHONY: check full stack pages site
 
 PYTHON ?= python
-OUT ?= _site
 
 # Fast checks: lint and the tests of the page builder (offline, with a fixture registry).
 check:
-	$(PYTHON) -m ruff check scripts tests
+	$(PYTHON) -m ruff check scripts tests docsite
 	$(PYTHON) -m pytest -q
 
 # The stack of every active repository, from shallow clones (needs the network).
@@ -16,12 +15,12 @@ stack:
 pages: stack
 	$(PYTHON) scripts/build_pages.py --stack build/stack.json
 
-# The whole site: pages, the DesignForge theme plus the platform's own layout (assets/platform.css)
-# and CoreForge's docs-site generator; then the search index, the 404 page and the releases feed.
+# The whole site on the common template of the forge sites (PLAT-DEC-013): the Quarto project in
+# _docsite from the gathered facts, its link check, then Quarto (its post-render step adds the
+# page chrome). The site is _docsite/_site.
 site: pages
-	$(PYTHON) -m designforge.sitetheme export _theme
-	$(PYTHON) scripts/theme_extras.py _theme
-	coreforge-docsite site.toml --theme-dir _theme --out $(OUT)
-	$(PYTHON) scripts/finish_site.py $(OUT)
+	$(PYTHON) -m docsite build
+	$(PYTHON) -m docsite check
+	quarto render _docsite
 
 full: check site
