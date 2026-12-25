@@ -3,7 +3,7 @@
 # Pinned to a released CoreForge commit.
 coreforge[site] @ git+https://github.com/cesarcastrocuba/coreforge@8d8420804419ab9f254071bcb0aebefc74145d6c # v0.25.2
 # Draws the architecture diagram.
-diagramforge @ git+https://github.com/cesarcastrocuba/diagramforge@35ee54944650a7c819488332f499c8ec435e9142 # v0.7.0
+diagramforge @ git+https://github.com/cesarcastrocuba/diagramforge@5d40f8d9133ab3d9ca092d7d90cd6d003ba84db5 # v0.9.0
 # DesignForge's other dependency (requirements-theme.txt installs DesignForge without it).
 jsonschema>=4.10,<5
 # Tests of scripts/build_pages.py.
