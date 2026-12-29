@@ -11,6 +11,9 @@ All notable changes to this repository are recorded here. The site is not versio
   MediaForge build, DesignForge and DiagramForge feed them, CoreForge checks and releases, and
   AssistForge (planned) helps draft. The covers of the series carry each book's short name
   (`[book_initials]` in `platform.toml`), and the latest decisions are a small table.
+- Worked cases are shown as documents, one row per series, each beside the handbook it practises.
+  Library covers stand upright. Every Engineering and Project page opens with a Description
+  heading, and the study products sit under HandbookForge in the Products menu.
 
 - The home's hero draws the platform itself: CoreForge in the middle, every other forge around it
   with what it makes, read from the registry (a forge without a release is drawn dashed, as

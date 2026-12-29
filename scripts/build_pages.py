@@ -206,6 +206,7 @@ class Context:
                 "title": str(entry.get("title") or entry["slug"]),
                 "status": "active",
                 "site": str(entry["site_url"]),
+                "version": str((entry.get("latest_release") or {}).get("version") or ""),
                 **({"companion_of": book} if book else {}),
             }
         return found
@@ -668,6 +669,46 @@ def book_initials(ctx: Context, repo: Mapping[str, Any]) -> str:
         return str(named)
     words = str(repo["title"]).replace(" Handbook", "").split()
     return "".join(word[0] for word in words if word[0].isupper()) or "?"
+
+
+def case_documents_html(ctx: Context) -> str:
+    """The worked-case sites as documents, one row per series in reading order, each beside the
+    handbook it practises; a case site tied to no listed book goes last."""
+
+    cases = {str(case.get("companion_of")): case for case in ctx.case_sites() if case.get("companion_of")}
+    shown: set[str] = set()
+    sections = []
+    for title, books in _series_groups(ctx):
+        cards = []
+        for position, (repo, _) in enumerate(books, 1):
+            case = cases.get(str(repo["name"]))
+            if not case:
+                continue
+            shown.add(str(case["name"]))
+            cards.append(_case_document(case, repo, book_initials(ctx, repo), position))
+        if cards:
+            sections.append(f'<section class="fp-case-series"><h3>{escape(title)}</h3><div class="fp-case-docs">{"".join(cards)}</div></section>')
+    rest = [case for case in ctx.case_sites() if str(case["name"]) not in shown]
+    if rest:
+        cards = "".join(_case_document(case, None, "", 0) for case in rest)
+        sections.append(f'<section class="fp-case-series"><h3>More worked cases</h3><div class="fp-case-docs">{cards}</div></section>')
+    return f'<div class="fp fp-cases">{"".join(sections)}</div>\n'
+
+
+def _case_document(case: Mapping[str, Any], book: Mapping[str, Any] | None, initials: str, position: int) -> str:
+    cover = f"fp-cover-{position if 1 <= position <= 3 else 2}"
+    version = f'<small>Edition {escape(str(case["version"]))}</small>' if case.get("version") else ""
+    practises = (
+        f'<p>Practises the {_a(book.get("site"), str(book["title"]))}' + ".</p>"
+        if book and book.get("site")
+        else ""
+    )
+    href = escape(str(case.get("site") or ""), quote=True)
+    return (
+        f'<article class="fp-case-doc"><div class="fp-case-band {cover}"><b>{escape(initials or "Cases")}</b><span>Worked cases</span></div>'
+        f'<div class="fp-case-body"><h4><a href="{href}">{escape(str(case["title"]))}</a></h4>{version}{practises}'
+        f'<a class="fp-case-open" href="{href}">Open the cases →</a></div></article>'
+    )
 
 
 def _series_groups(ctx: Context) -> list[tuple[str, list[tuple[Mapping[str, Any], Mapping[str, Any]]]]]:
