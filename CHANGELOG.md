@@ -7,6 +7,9 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Added
 
+- Each worked-case document lists its cases, read from the `cases-index.json` of the site's latest
+  release; the links use the site address of the hub's catalog.
+
 - The home's "Markdown in, every format out" diagram shows every forge: HandbookForge, DocForge and
   MediaForge build, DesignForge and DiagramForge feed them, CoreForge checks and releases, and
   AssistForge (planned) helps draft. The covers of the series carry each book's short name
