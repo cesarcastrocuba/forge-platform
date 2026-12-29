@@ -1,5 +1,8 @@
 # Status
 
+Where the platform stands: the health of every repository's workflows, what is done and what
+is open.
+
 **Updated:** 2026-12-22
 
 ## Health

@@ -1,5 +1,8 @@
 # Contributing
 
+How to propose a change to this repository and its site: branch, check, open a pull request; the
+Owner merges.
+
 1. Read [`AGENTS.md`](https://github.com/cesarcastrocuba/forge-platform/blob/main/AGENTS.md).
 2. Branch from `main` as `<type>/<topic>` (for example `docs/roadmap-mediaforge`); the pull request
    title is a Conventional Commit.

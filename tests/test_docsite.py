@@ -161,3 +161,12 @@ def test_the_study_products_are_a_section_of_handbookforge(site: Path) -> None:
 def test_worked_cases_are_documents_by_series(site: Path) -> None:
     page = (site / "library" / "cases.qmd").read_text(encoding="utf-8")
     assert 'class="fp-case-doc"' in page and "Open the cases" in page
+
+
+def test_every_page_opens_with_a_sentence(site: Path) -> None:
+    """Search engines and readers see a page's first paragraph: never a list item or a date."""
+    for page in site.rglob("*.qmd"):
+        match = re.search(r"^description: ['\"]?(.+)$", page.read_text(encoding="utf-8"), re.MULTILINE)
+        if match:
+            text = match.group(1)
+            assert not re.match(r"\d|\*\*|Updated", text), (page, text)
