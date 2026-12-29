@@ -523,7 +523,7 @@ def test_latest_releases_show_the_time_and_what_changed() -> None:
     release = {"tag_name": "v1.0.0", "published_at": "2026-12-29T12:34:24Z", "html_url": "u", "summary": "Adds `x`."}
     ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, catalog=CATALOG, releases={"coreforge": [release]})
     html = build_pages.recent_releases(ctx)
-    assert "2026-12-29 12:34 UTC" in html and "<code>x</code>" in html
+    assert "2026-12-29 12:34" in html and "<code>x</code>" in html
 
 
 def test_home_covers_carry_the_book_short_name() -> None:
@@ -582,3 +582,14 @@ def test_each_case_document_lists_its_cases(monkeypatch) -> None:
     assert [case["url"] for case in published[0]["cases"]] == ["https://x/site/one/index.html", "https://x/site/two/index.html"]
     html = build_pages.case_documents_html(context(catalog=catalog))
     assert '<ol class="fp-case-list">' in html and ">Case one</a>" in html and "2 cases" in html
+
+
+def test_generated_release_notes_lose_the_author_and_link() -> None:
+    body = "## What's Changed\n* fix: corrections from the review by @someone in https://github.com/o/r/pull/3\n"
+    assert build_pages.release_summary(body) == "Corrections from the review"
+
+
+def test_a_new_pin_is_not_shown_as_what_changed() -> None:
+    release = {"tag_name": "v1.0.2", "published_at": "2026-12-29T16:39:00Z", "html_url": "u", "summary": "Pin DocForge v0.15.2"}
+    ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, catalog=CATALOG, releases={"coreforge": [release]})
+    assert "Pin DocForge" not in build_pages.recent_releases(ctx)

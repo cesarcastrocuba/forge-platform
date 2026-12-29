@@ -484,7 +484,7 @@ def latest_html(ctx: Context) -> str:
         rows = recent_releases(ctx)
         releases = (
             '<div class="site-card"><div class="fp-card-top"><h3>Latest releases</h3>'
-            '<a href="docs/releases.md">All releases →</a></div>'
+            '<a href="docs/releases.md">All releases →</a></div><small class="fp-rel-utc">Times in UTC</small>'
             f'<ul class="fp-list">{rows}</ul></div>'
         )
         return _latest_grid(ctx, releases)
@@ -1086,6 +1086,10 @@ def release_summary(body: str, limit: int = 160) -> str:
         item.append(re.sub(r"^[-*] ", "", text))
     text = " ".join(item)
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text).replace("**", "")
+    # GitHub's generated notes: "fix: what changed by @someone in https://…/pull/3".
+    text = re.sub(r"\s+by @\S+ in https?://\S+", "", text)
+    text = re.sub(r"^[a-z]+(?:\([^)]*\))?!?:\s+", "", text)
+    text = text[:1].upper() + text[1:]
     if len(text) > limit:
         cut = text[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:( ")
         if cut.count("`") % 2:
@@ -1154,12 +1158,12 @@ def recent_releases(ctx: Context, limit: int = 5) -> str:
     rows = []
     for repo, release in list(seen.values())[:limit]:
         summary = str(release.get("summary") or "")
-        if re.fullmatch(r"(?:Release )?v?[0-9][0-9.]*\.?", summary):  # a book's notes only name the tag
-            summary = "New edition" if repo.get("kind") == "book" else ""
+        if re.fullmatch(r"(?:Release )?v?[0-9][0-9.]*\.?", summary) or re.match(r"(?:re)?pin |bump |align ", summary, re.IGNORECASE):
+            summary = ""  # a book's notes only name the tag; a new pin says nothing to a reader
         note = f"<small>{_md_inline(summary)}</small>" if summary else ""
         rows.append(
-            f'<li class="fp-rel"><div><a href="{escape(str(release.get("html_url") or ""), quote=True)}">{escape(str(repo["title"]))}</a>'
-            f'<span class="fp-mono fp-version">{escape(str(release["tag_name"]))} · {_stamp(release["published_at"])}</span></div>{note}</li>'
+            f'<li class="fp-rel"><div><a href="{escape(str(release.get("html_url") or ""), quote=True)}">{escape(str(repo["title"]).replace(" Handbook", ""))}</a>'
+            f'<span class="fp-mono fp-version">{escape(str(release["tag_name"]))} · {_stamp(release["published_at"]).removesuffix(" UTC")}</span></div>{note}</li>'
         )
     return "".join(rows)
 
