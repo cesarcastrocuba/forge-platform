@@ -1,7 +1,7 @@
 # Builds the platform site (.github/workflows/pages.yml): CoreForge's docs-site generator. The repository
 # registry (sdlc/repos.json) the site lists is read from CoreForge's main (scripts/build_pages.py).
 # Pinned to a released CoreForge commit.
-coreforge[site] @ git+https://github.com/cesarcastrocuba/coreforge@8d8420804419ab9f254071bcb0aebefc74145d6c # v0.25.2
+coreforge[site] @ git+https://github.com/cesarcastrocuba/coreforge@72f10657c5fbaedad0778dea702e0861aec70c67 # v0.25.3
 # Draws the architecture diagram.
 diagramforge @ git+https://github.com/cesarcastrocuba/diagramforge@cb2a61d3fbbd93637c427eb544754b893b7fbb03 # v0.11.0
 # DesignForge's other dependency (requirements-theme.txt installs DesignForge without it).
