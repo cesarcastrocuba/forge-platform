@@ -140,13 +140,7 @@ done = [
 work = "Every handbook gets its study pages and EPUB edition"
 repositories = "Each book at its next edition built with HandbookForge 0.38.0 or later"
 done = [
-  { kind = "release", repo = "handbook-sample-01", asset = "book.epub" },
-  { kind = "release", repo = "handbook-solutions-architecture", asset = "book.epub" },
-  { kind = "release", repo = "handbook-software-architecture", asset = "book.epub" },
-  { kind = "release", repo = "handbook-enterprise-architecture", asset = "book.epub" },
-  { kind = "release", repo = "handbook-security-architecture", asset = "book.epub" },
-  { kind = "release", repo = "handbook-secure-software-delivery", asset = "book.epub" },
-  { kind = "release", repo = "handbook-detection-response", asset = "book.epub" },
+  { kind = "catalog", asset = "epub" },
 ]
 
 [[item]]

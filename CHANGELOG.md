@@ -7,6 +7,15 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Added
 
+- Every diagram gets a full-screen button at its bottom right (Escape closes it).
+- Each product page's "Recent releases" table says what changed, from the first item of each
+  release's notes; "How it fits" counts the handbooks and case sites that pin the product.
+- AssistForge, the common AI engine in preparation, has its role and layer (base) in
+  `platform.toml`, so the site builds with CoreForge's current registry.
+- The roadmap's `catalog` condition takes `asset`: every published book of the hub's catalog has
+  that edition. The EPUB row uses it, so a new book joins it without an edit and the sample
+  handbook (not in the catalog) no longer holds it open.
+
 - The site moves to the common template of the forge sites (`PLAT-DEC-013`): Quarto, built by
   `python -m docsite`, with the sidebar, "On this page", search, page tools and the left phone menu
   of every forge site. New pages: Which forge do I need?, Before you start, one page per forge,
@@ -124,6 +133,18 @@ All notable changes to this repository are recorded here. The site is not versio
   daily `stack-audit` does; fixtures refreshed from the live repositories.
 
 ### Fixed
+
+- The library, the home figures and the worked-cases page list every handbook of the hub's catalog
+  (15 books in five trilogies), not only the books CoreForge's registry had at the pinned commit
+  (7); each case site sits beside its book again. The series come in the order the library grew
+  (architecture, security, AI, data, cloud); the home shelf names the other series. The registry
+  is read from CoreForge's `main` (the pinned commit is the fallback), as the stack check already
+  did.
+- The titles on the book covers are readable (light on every cover), and the shelf holds three
+  books to a row on a wide screen, one trilogy per row.
+- "All decisions" on the home's dark decision card is readable.
+- The outputs above the home stack include EPUB and MP3; the doors, HandbookForge's and
+  MediaForge's roles and chips name EPUB, Markdown, study pages and podcast MP3.
 
 - Two roadmap rows stayed In progress although their work was done: the diagram leftovers row
   asked for `tests/fixtures/diagrams` to disappear from DocForge, but DocForge's own tests still use

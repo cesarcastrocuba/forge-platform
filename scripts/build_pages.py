@@ -148,6 +148,17 @@ class Context:
             return repo
         return {**repo, "status": "active", "site": repo.get("site") or entry["reading_url"]}
 
+    def books(self) -> list[Mapping[str, Any]]:
+        """Every handbook: the hub catalog's books (the source of what is published, HUB-DEC-068),
+        then the registry's book repositories the catalog does not list (in preparation, samples)."""
+
+        registered = {str(repo["name"]): repo for repo in self.repos("book")}
+        found: list[Mapping[str, Any]] = []
+        for name, entry in self.series().items():
+            base = registered.pop(name, None) or {"name": name, "kind": "book", "title": str(entry.get("title") or name)}
+            found.append(self._published(base))
+        return found + list(registered.values())
+
     def expected(self) -> Mapping[str, Any]:
         """The stack on CoreForge's main when collected, else the pinned registry's."""
 
@@ -288,7 +299,7 @@ def stack_html(ctx: Context) -> str:
     layers = []
     for layer in LAYER_ORDER:
         if layer == "library":
-            books = ctx.repos("book")
+            books = ctx.books()
             cases = ctx.case_sites()
             hub = next((repo for repo in ctx.repos("hub")), None)
             items = []
@@ -346,12 +357,17 @@ def _examples(items: Sequence[str]) -> str:
 def figures_html(ctx: Context) -> str:
     forges = ctx.repos("forge")
     released = sum(1 for repo in forges if repo["name"] in ctx.expected().get("forges", {}))
-    books = ctx.repos("book")
-    published = sum(1 for repo in books if repo.get("site"))
+    listed = ctx.series()
+    series = {str((entry.get("series") or {}).get("id")) for entry in listed.values() if entry.get("series")}
+    preparing = sum(1 for repo in ctx.books() if repo.get("status") == "pending")
+    published = len(listed) or sum(1 for repo in ctx.books() if repo.get("site"))
     cases = ctx.case_sites()
+    label = f"handbooks published in {len(series)} series" if series else "handbooks published"
+    if preparing:
+        label += f", {preparing} in preparation"
     cells = [
         (str(len(forges)), f"forges, {released} released"),
-        (str(len(books)), f"handbooks: {published} published, {len(books) - published} in preparation"),
+        (str(published), label),
         (str(len(cases)), "worked-case sites"),
         (str(len(ctx.repos())), "repositories in one registry"),
     ]
@@ -501,7 +517,7 @@ def _book_card(ctx: Context, repo: Mapping[str, Any], entry: Mapping[str, Any] |
     short = str(repo["title"]).replace(" Handbook", "")
     cover_cls = f"fp-cover-{position if 1 <= position <= 3 else (2 if published else 0)}"
     small = f"Edition {edition}" if edition else ("Published" if published else "In preparation")
-    tags = [f'<span class="site-tag">{"Published" if published else "In preparation"}</span>']
+    tags = [] if published else ['<span class="site-tag">In preparation</span>']
     if series:
         tags.append(f'<span class="site-tag fp-tag-warm">{escape(str(series.get("title")))} · Book {position}</span>')
     links = []
@@ -515,7 +531,7 @@ def _book_card(ctx: Context, repo: Mapping[str, Any], entry: Mapping[str, Any] |
     if companion:
         comp_html = (
             f'<div class="fp-companion">{icon("link")}<div><strong>{_a(companion.get("site"), companion["title"])}</strong>'
-            '<div class="fp-note">Worked cases built with DocForge</div></div></div>'
+            '<div class="fp-note">Worked cases, built with DocForge</div></div></div>'
         )
     cover = (
         f'<a class="fp-cover {cover_cls}" href="{escape(repo.get("site") or _repo_url(ctx.owner, repo["name"]), quote=True)}">'
@@ -523,7 +539,7 @@ def _book_card(ctx: Context, repo: Mapping[str, Any], entry: Mapping[str, Any] |
     )
     return (
         f'<article class="site-card fp-book">{cover}<div class="fp-book-body"><div class="site-chips">{"".join(tags)}</div>'
-        f'<h3>{escape(str(repo["title"]))}</h3><div class="site-card-foot" style="border:0;padding:0;margin:0">{"".join(links)}</div>'
+        f'<h3>{escape(str(repo["title"]))}</h3><div class="fp-book-links">{"".join(links)}</div>'
         f"{comp_html}</div></article>"
     )
 
@@ -535,7 +551,7 @@ def library_html(ctx: Context, limit: int | None = None) -> str:
     companions = {str(repo["companion_of"]): repo for repo in ctx.case_sites() if repo.get("companion_of")}
     groups: dict[str, list[tuple[int, Mapping[str, Any], Mapping[str, Any] | None]]] = {}
     titles: dict[str, str] = {}
-    for repo in ctx.repos("book"):
+    for repo in ctx.books():
         entry = catalog.get(repo["name"])
         series = (entry or {}).get("series")
         if series:
@@ -548,20 +564,49 @@ def library_html(ctx: Context, limit: int | None = None) -> str:
         else:
             titles.setdefault("more", "More handbooks")
             groups.setdefault("more", []).append((99, repo, entry))
-    order = [key for key in groups if key not in ("pending", "more")] + [k for k in ("pending", "more") if k in groups]
+    def first_release(key: str) -> str:
+        """The series whose first book came out first comes first (the order the library grew in)."""
+        days = [
+            str(release.get("published_at") or "9999")
+            for _, repo, _ in groups[key]
+            for release in (ctx.releases or {}).get(str(repo["name"]), [])
+            if release.get("published_at")
+        ]
+        return min(days, default="9999")
+
+    series_keys = sorted((key for key in groups if key not in ("pending", "more")), key=first_release)
+    order = series_keys + [k for k in ("pending", "more") if k in groups]
     parts = []
+    if limit is None:
+        in_series = sum(len(groups[key]) for key in series_keys)
+        others = sum(len(groups[key]) for key in ("pending", "more") if key in groups)
+        extra = f" (and {others} more below)" if others else ""
+        parts.append(
+            f'<p class="fp fp-hub-note">{in_series} handbooks in {len(series_keys)} series{extra}, each series in reading order, and '
+            f'{len(companions)} worked-case sites. <a href="{HUB_URL}">The Handbook Hub</a> is the library of record: '
+            "the complete list of published books, with every download (PDF, Word, EPUB, Markdown) and the chapter summaries.</p>"
+        )
     hub_link = f' Downloads and chapter summaries are on <a href="{HUB_URL}">the Handbook Hub</a>.'
     for key in order[: limit or None]:
         books = sorted(groups[key], key=lambda item: item[0])
         cards = "".join(_book_card(ctx, repo, entry, companions) for _, repo, entry in books)
         published = sum(1 for _, repo, _ in books if repo.get("site") and repo.get("status", "active") == "active")
-        note = f" {published} of {len(books)} published. Read them in this order." if key not in ("pending", "more") else ""
+        count = f"{len(books)} {'book' if len(books) == 1 else 'books'}"
+        if key in ("pending", "more"):
+            names = ", ".join(str(repo["title"]) for _, repo, _ in books)
+            note = f"{count}: {escape(names)}. Not part of a series in the hub's catalog."
+        else:
+            note = f"{count}. {published} of {len(books)} published. Read them in this order.{hub_link}"
         parts.append(
             f'<div class="fp"><p class="site-eyebrow">{escape(titles[key])}</p>'
-            f'<p class="fp-note">{len(books)} {"book" if len(books) == 1 else "books"}.{note}'
-            f"{hub_link if key not in ('pending', 'more') else ''}</p>"
+            f'<p class="fp-note">{note}</p>'
             f'<div class="fp-shelf">{cards}</div></div>'
         )
+    rest = [key for key in order[limit:] if key not in ("pending", "more")] if limit else []
+    if rest:
+        chips = "".join(f'<a href="docs/library.md">{escape(titles[key])}</a>' for key in rest)
+        total = sum(len(groups[key]) for key in rest)
+        parts.append(f'<div class="fp fp-series-more"><span class="fp-note">Also in the library ({total} more books):</span>{chips}</div>')
     return "\n".join(parts) + "\n"
 
 
@@ -816,10 +861,35 @@ def fetch_releases(registry: Mapping[str, Any], token: str | None = None) -> dic
             {
                 **{key: item.get(key) for key in ("tag_name", "name", "published_at", "html_url", "prerelease", "draft")},
                 "assets": [asset.get("name") for asset in item.get("assets", [])],
+                "summary": release_summary(item.get("body") or ""),
             }
             for item in items
         ]
     return found
+
+
+def release_summary(body: str, limit: int = 160) -> str:
+    """The first paragraph or bullet of a release's notes (no heading), as one plain line.
+
+    Notes are wrapped at about 100 columns, so the lines of the first item are joined first.
+    """
+
+    item: list[str] = []
+    for line in body.splitlines():
+        text = line.strip()
+        if item and (not text or text.startswith(("#", "- ", "* ", "|"))):
+            break
+        if not text or text.startswith(("#", "<!--", "|", "---")):
+            continue
+        item.append(re.sub(r"^[-*] ", "", text))
+    text = " ".join(item)
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text).replace("**", "")
+    if len(text) > limit:
+        cut = text[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:( ")
+        if cut.count("`") % 2:
+            cut = cut[: cut.rfind("`")].rstrip(",;:( ")
+        text = cut + "…"
+    return text
 
 
 def _published(ctx: Context) -> list[tuple[Mapping[str, Any], Mapping[str, Any]]]:
@@ -953,8 +1023,8 @@ def check_roadmap(items: Sequence[Mapping[str, Any]], registry: Mapping[str, Any
             missing = [key for key in needs if key not in condition]
             if kind == "release" and not ("version" in condition or "asset" in condition):
                 missing.append("version or asset")
-            if kind == "catalog" and not ({"slug", "schema", "language"} & set(condition)):
-                missing.append("slug, schema or language")
+            if kind == "catalog" and not ({"slug", "schema", "language", "asset"} & set(condition)):
+                missing.append("slug, schema, language or asset")
             if missing:
                 problems.append(f"{where}: a {kind} condition needs {', '.join(missing)}")
     return problems
@@ -1061,6 +1131,24 @@ def _catalog_outcome(ctx: Context, condition: Mapping[str, Any]) -> Outcome:
         if catalog is None:
             return Outcome(label, None)
         return Outcome(label, any(book.get("status") == "published" and book.get("language") == condition["language"] for book in catalog.get("books", [])))
+    if "asset" in condition:
+        # Every book the hub publishes has the asset in its latest release (catalog `assets` keys):
+        # a new book joins the condition without an edit here.
+        asset = str(condition["asset"])
+        label = f"every published handbook in the hub catalog with its `{asset}` edition"
+        if catalog is None:
+            return Outcome(label, None)
+        books = [book for book in catalog.get("books", []) if book.get("status") == "published"]
+        missing = [str(book.get("title") or book.get("slug")) for book in books if asset not in ((book.get("latest_release") or {}).get("assets") or {})]
+        if missing:
+            return Outcome(f"{label} ({len(books) - len(missing)} of {len(books)}; missing: {', '.join(missing)})", False)
+        # The day it became true: the latest of each book's first release that carried the asset.
+        days = []
+        for name in ctx.series():
+            firsts = [str(r["published_at"]) for r in (ctx.releases or {}).get(name, []) if any(a.startswith("book.") and a.endswith("." + asset) for a in r.get("assets") or [])]
+            if firsts:
+                days.append(_day(min(firsts)))
+        return Outcome(f"{label} ({len(books)} of {len(books)})", bool(books), max(days, default=""))
     slug, version = condition["slug"], condition.get("version")
     entries = (catalog or {}).get("books", []) + (catalog or {}).get("case_sites", [])
     entry = next((item for item in entries if item.get("slug") == slug), None)
@@ -1222,6 +1310,14 @@ def _brand_host() -> Any:
     return replace(base, current_tokens=lambda: base.load_tokens(DIAGRAM_TOKENS))
 
 
+ZOOM_BUTTON = (
+    '<button type="button" class="fp-zoom" data-fp-zoom aria-label="Show the diagram full screen" title="Full screen">'
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'
+    '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>'
+)
+"""The full-screen button at the bottom right of every diagram (``ZOOM_SCRIPT`` in docsite/build.py)."""
+
+
 def draw(source: str) -> str:
     """One DiagramForge YAML diagram as an ``<img>`` with an SVG data URL, in the site's colours."""
 
@@ -1238,7 +1334,7 @@ def draw(source: str) -> str:
     narrow = " fp-figure-narrow" if re.search(r"^view: dsm$", source, re.MULTILINE) else ""
     return (
         f'<figure class="fp-figure{narrow} platform-diagram site-diagram"><img src="data:image/svg+xml;base64,{data}" '
-        f'alt="{escape(str(alt), quote=True)}"><figcaption><b>DiagramForge</b>Drawn from YAML when the site is built'
+        f'alt="{escape(str(alt), quote=True)}">{ZOOM_BUTTON}<figcaption><b>DiagramForge</b>Drawn from YAML when the site is built'
         "</figcaption></figure>\n"
     )
 
@@ -1592,7 +1688,7 @@ def build(
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--registry", type=Path, help="a repos.json (default: CoreForge's at the pinned commit)")
+    parser.add_argument("--registry", type=Path, help="a repos.json (default: CoreForge's on main, else at the pinned commit)")
     parser.add_argument("--catalog", type=Path, help="a catalog.json (default: the hub's on main; skipped if unreachable)")
     parser.add_argument("--stack", type=Path, help="the results of scripts/collect_stack.py, for the Versions page")
     parser.add_argument("--releases", type=Path, help="a releases.json (default: GitHub's API; skipped if unreachable)")
@@ -1603,7 +1699,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.registry:
         registry = json.loads(args.registry.read_text(encoding="utf-8"))
     else:
-        registry = fetch_registry(coreforge_commit(ROOT / "requirements-site.txt"))
+        # The registry on CoreForge's main, as scripts/collect_stack.py and CoreForge's daily audit
+        # read it: a release of CoreForge can only list the repositories registered before it, so the
+        # pinned commit's registry lags every new book, case site or forge. The pinned commit is the
+        # fallback when main cannot be read.
+        try:
+            registry = fetch_registry("main")
+        except OSError as exc:
+            print(f"warning: the registry on main was not read ({exc}); using the pinned commit's", file=sys.stderr)
+            registry = fetch_registry(coreforge_commit(ROOT / "requirements-site.txt"))
     if args.catalog:
         catalog: dict[str, Any] | None = json.loads(args.catalog.read_text(encoding="utf-8"))
     else:

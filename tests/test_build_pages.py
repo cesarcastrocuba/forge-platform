@@ -448,3 +448,53 @@ def test_the_hub_catalog_names_the_published_case_sites() -> None:
 def test_without_case_sites_in_the_catalog_the_registry_names_them() -> None:
     names = {site["name"] for site in context().case_sites()}
     assert "docforge-enterprise-architecture" in names
+
+
+def _catalog_with_a_new_series() -> dict:
+    book = {
+        "slug": "data-governance-handbook",
+        "title": "Data Governance Handbook",
+        "reading_url": "https://cesarcastrocuba.github.io/handbook-data-governance/",
+        "status": "published",
+        "latest_release": {"version": "1.0.2", "assets": {"pdf": "x", "epub": "y"}},
+        "series": {"id": "data", "title": "Data trilogy", "position": 1},
+    }
+    case = {"slug": "docforge-data-governance", "title": "Data governance cases", "companion_of": "data-governance-handbook",
+            "site_url": "https://cesarcastrocuba.github.io/docforge-data-governance/", "status": "published"}
+    return {**CATALOG, "books": [*CATALOG["books"], book], "case_sites": [*CATALOG.get("case_sites", []), case]}
+
+
+def test_the_library_lists_every_book_of_the_catalog_even_one_the_registry_lacks() -> None:
+    ctx = context(catalog=_catalog_with_a_new_series())
+    assert "handbook-data-governance" not in {repo["name"] for repo in REGISTRY["repos"]}
+    html = build_pages.library_html(ctx)
+    assert "Data trilogy" in html and "Data Governance Handbook" in html and "Data governance cases" in html
+    assert "the complete list of published books" in html  # the hub is named as the library of record
+    shelf = build_pages.library_html(ctx, limit=1)
+    assert "Also in the library" in shelf and "Data trilogy" in shelf
+    assert "handbooks published in 2 series" in build_pages.figures_html(ctx)
+
+
+def test_a_catalog_asset_condition_covers_every_published_book() -> None:
+    item = {"work": "w", "repositories": "r", "done": [{"kind": "catalog", "asset": "epub"}]}
+    outcome = build_pages.roadmap_outcomes(roadmap_context([item]), item)[0]
+    assert outcome.met is False and "missing" in outcome.label  # the fixture books carry no epub
+    books = [{**book, "status": "published", "latest_release": {"version": "1", "assets": {"epub": "e"}}} for book in CATALOG["books"]]
+    ctx = roadmap_context([item])
+    ctx.catalog = {**CATALOG, "books": books}
+    assert build_pages.roadmap_outcomes(ctx, item)[0].met is True
+    assert build_pages.check_roadmap([item], REGISTRY) == []
+
+
+def test_a_release_summary_is_the_first_item_of_its_notes() -> None:
+    body = "### Added\n\n- Registry: the three books (`a`,\n  `b`), released.\n- Another item."
+    assert build_pages.release_summary(body) == "Registry: the three books (`a`, `b`), released."
+    assert build_pages.release_summary("") == ""
+    long = build_pages.release_summary("word " * 80)
+    assert long.endswith("…") and len(long) <= 160
+
+
+def test_every_diagram_has_a_full_screen_button() -> None:
+    source = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
+    page = build_pages.render(source, context(), "docs/architecture.md")
+    assert page.count("data-fp-zoom") == page.count("<figure")

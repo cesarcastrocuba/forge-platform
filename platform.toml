@@ -3,11 +3,12 @@
 # kind forge, hub or template; the build fails when one is missing or unknown.
 [roles]
 coreforge = "The common base: the SDLC baseline every repository runs, the repository registry and the shared `coreforge` package (results, doctor, build info and reproducible archives, release and stack checks, site helpers and checks, documentation currency, visual evidence, the docs-site generator)."
-handbookforge = "Handbooks: the toolkit, the standard profile and the book template that build each book's site, PDF and Word editions, with cross-book references, links to worked cases and generated catalogs."
+handbookforge = "Handbooks: the toolkit, the standard profile and the book template that build each book's reading site and its PDF, Word, EPUB and Markdown editions, with cross-book references, links to worked cases and generated catalogs."
 docforge = "Documents of every kind: architecture documents, CVs and cover letters, slide decks, business proposals or any Markdown, published as Word, PDF and PowerPoint with the checks each document type needs."
 designforge = "The shared look: themes, design tokens, fonts, stylesheets, the Quarto theme staging, the common header and footer, social cards, and the DOCX and Typst references."
 diagramforge = "Diagrams: architecture diagrams written as YAML and drawn as SVG, PDF, PNG, draw.io, Mermaid, PlantUML and native Word and PowerPoint shapes, with its own `diagramforge` command and the books' Graphviz renderer."
-mediaforge = "Videos: narrated, captioned videos and podcast episodes built from a repository's own content, first the handbooks' overview and chapter videos."
+mediaforge = "Videos and podcasts: narrated, captioned videos (MP4) and podcast episodes (MP3, with a podcast feed) built from a repository's own content, first the handbooks' overview and chapter videos."
+assistforge = "The common AI engine of the forges, in preparation: one place for the model calls a forge makes, instead of each forge calling models its own way."
 handbooks-hub = "The library: the catalog of approved book releases and the portal where readers find every handbook."
 handbooks-template = "The book template that a new handbook starts from, published from HandbookForge."
 
@@ -16,6 +17,7 @@ handbooks-template = "The book template that a new handbook starts from, publish
 # are in "library" by their kind.
 [layers]
 coreforge = "base"
+assistforge = "base"
 designforge = "look"
 diagramforge = "look"
 handbookforge = "products"
@@ -42,15 +44,15 @@ library = "Each book owns its manuscript, each case site its documents, and the 
 coreforge = ["site-check", "stack-check", "doc-currency", "evidence", "docs-site"]
 designforge = ["tokens", "Quarto theme", "header and footer", "social cards", "DOCX and Typst"]
 diagramforge = ["pack generic", "pack architecture", "pack security", "pack infographic"]
-handbookforge = ["reading site", "PDF", "Word", "cross-book links", "catalogs"]
+handbookforge = ["reading site", "PDF", "Word", "EPUB", "Markdown", "study pages", "cross-book links", "catalogs"]
 docforge = ["pack generic", "pack architecture", "pack security", "pack learning", "pack curriculum", "pack presentation", "pack proposal"]
-mediaforge = ["chapter videos"]
+mediaforge = ["chapter videos", "MP4", "podcast MP3", "captions", "podcast feed"]
 
 # The three doors of the home page.
 [[doors]]
 who = "Readers"
 title = "Read a handbook"
-text = "Architecture and security handbooks, free to read online or download as PDF, Word and Markdown, with worked case sites beside each book."
+text = "Handbooks on architecture, security, AI, data and cloud, in trilogies, free to read online or download as PDF, Word, EPUB and Markdown, with a worked case site beside each book."
 link = "Open the Handbook Hub"
 url = "https://cesarcastrocuba.github.io/handbooks-hub/"
 icon = "book"
@@ -58,7 +60,7 @@ icon = "book"
 [[doors]]
 who = "Book authors"
 title = "Write a handbook"
-text = "Start from the book template and let HandbookForge build the reading site, the PDF and Word editions, cross-book links and catalogs."
+text = "Start from the book template and let HandbookForge build the reading site, the PDF, Word, EPUB and Markdown editions, study pages, cross-book links and catalogs."
 link = "Start with HandbookForge"
 url = "https://cesarcastrocuba.github.io/handbookforge/"
 icon = "pen"
@@ -74,4 +76,4 @@ url = "https://cesarcastrocuba.github.io/docforge/"
 icon = "doc"
 
 [home]
-outputs = ["Markdown", "HTML", "PDF", "DOCX", "PPTX", "SVG", "MP4"]
+outputs = ["Markdown", "HTML", "PDF", "DOCX", "EPUB", "PPTX", "SVG", "MP4", "MP3"]
