@@ -155,6 +155,9 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Fixed
 
+- A cut-off answer from GitHub (`IncompleteRead`) is a warning, like any other failed read, and
+  the releases feed is always written, empty when the releases could not be read (a preview build
+  without a token over the rate limit).
 - The library, the home figures and the worked-cases page list every handbook of the hub's catalog
   (15 books in five trilogies), not only the books CoreForge's registry had at the pinned commit
   (7); each case site sits beside its book again. The series come in the order the library grew

@@ -538,3 +538,21 @@ def test_the_home_lists_the_last_decisions_in_a_small_table() -> None:
     html = build_pages._latest_grid(ctx, "")
     assert '<table class="fp-dec-mini">' in html and html.count("<tr><td>") == 3
     assert 'href="docs/decisions.md#plat-dec-013"' in html
+
+
+def test_a_cut_off_github_answer_is_a_warning_not_a_crash(monkeypatch) -> None:
+    import http.client
+    import io
+
+    class CutOff(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self, *args):
+            raise http.client.IncompleteRead(b"x", 5)
+
+    monkeypatch.setattr(build_pages.urllib.request, "urlopen", lambda *a, **k: CutOff())
+    assert build_pages.fetch_health({"owner": "o", "repos": [{"name": "a"}]}, None) == {}

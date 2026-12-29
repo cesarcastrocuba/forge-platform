@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import http.client
 import json
 import math
 import os
@@ -65,6 +66,9 @@ _PIN = re.compile(r"^coreforge\[site\] @ git\+https://github\.com/cesarcastrocub
 _DIAGRAM = re.compile(r"^```diagram\n(.*?)^```\n", re.DOTALL | re.MULTILINE)
 _SKIP = re.compile(r"<!-- site:skip -->.*?<!-- /site:skip -->\n?", re.DOTALL)
 _LEAD = re.compile(r"\A# (?P<title>[^\n]+)\n\n(?P<lead>(?:(?!```)[^\n#<|>-][^\n]*\n)+)")
+
+NETWORK_ERRORS = (OSError, http.client.HTTPException, ValueError)
+"""What a read from GitHub can raise: no network, an HTTP error, a cut-off body, broken JSON."""
 
 PRODUCT_KINDS = ("forge", "hub", "template")
 STATUS_LABEL = {"active": "Active", "pending": "In preparation"}
@@ -1008,7 +1012,7 @@ def fetch_releases(registry: Mapping[str, Any], token: str | None = None) -> dic
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
                 items = json.loads(response.read().decode("utf-8"))
-        except OSError as exc:
+        except NETWORK_ERRORS as exc:
             print(f"warning: the releases of {repo['name']} were not read ({exc})", file=sys.stderr)
             continue
         found[repo["name"]] = [
@@ -1229,7 +1233,7 @@ def fetch_roadmap_facts(items: Sequence[Mapping[str, Any]], owner: str, token: s
                 elif kind == "pr":
                     pull = _github(PULL_URL.format(owner=owner, name=repo, number=condition["number"]), token)
                     facts["prs"][f"{repo}#{condition['number']}"] = {"merged_at": pull.get("merged_at"), "state": pull.get("state")}
-            except OSError as exc:
+            except NETWORK_ERRORS as exc:
                 print(f"warning: roadmap condition {kind} {repo} was not checked ({exc})", file=sys.stderr)
     return facts
 
@@ -1569,7 +1573,7 @@ def fetch_health(registry: Mapping[str, Any], token: str | None = None) -> dict[
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
                 runs = json.loads(response.read().decode("utf-8")).get("workflow_runs", [])
-        except OSError as exc:
+        except NETWORK_ERRORS as exc:
             print(f"warning: the workflows of {repo['name']} were not read ({exc})", file=sys.stderr)
             continue
         found[repo["name"]] = {"workflows": workflow_states(runs, skip_run=own_run)}
@@ -1870,8 +1874,9 @@ def build(
         written.append(target)
     extra = out.parent / "extra"  # files copied as they are into the site (scripts/finish_site.py)
     extra.mkdir(parents=True, exist_ok=True)
-    if releases:
-        (extra / "releases.xml").write_text(releases_feed(ctx, site_url), encoding="utf-8")
+    # The feed is always written: a build whose releases could not be read (a preview without a
+    # token, over GitHub's rate limit) publishes an empty feed rather than none.
+    (extra / "releases.xml").write_text(releases_feed(ctx, site_url), encoding="utf-8")
     if ctx.roadmap:
         (extra / "roadmap.json").write_text(roadmap_json(ctx), encoding="utf-8")
     # What the site was built from, for the Quarto site's builder (``python -m docsite build``).
@@ -1906,7 +1911,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         # fallback when main cannot be read.
         try:
             registry = fetch_registry("main")
-        except OSError as exc:
+        except NETWORK_ERRORS as exc:
             print(f"warning: the registry on main was not read ({exc}); using the pinned commit's", file=sys.stderr)
             registry = fetch_registry(coreforge_commit(ROOT / "requirements-site.txt"))
     if args.catalog:
@@ -1914,7 +1919,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     else:
         try:
             catalog = _fetch_json(CATALOG_URL)
-        except OSError as exc:  # the shelf then falls back to the registry's order
+        except NETWORK_ERRORS as exc:  # the shelf then falls back to the registry's order
             print(f"warning: the hub's catalog was not read ({exc})", file=sys.stderr)
             catalog = None
     stack = json.loads(args.stack.read_text(encoding="utf-8")) if args.stack else None
