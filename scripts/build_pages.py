@@ -211,6 +211,7 @@ class Context:
                 "status": "active",
                 "site": str(entry["site_url"]),
                 "version": str((entry.get("latest_release") or {}).get("version") or ""),
+                "cases": list(entry.get("cases") or []),
                 **({"companion_of": book} if book else {}),
             }
         return found
@@ -239,6 +240,40 @@ def coreforge_commit(requirements: Path) -> str:
 def _fetch_json(url: str) -> dict[str, Any]:
     with urllib.request.urlopen(url, timeout=30) as response:
         return json.loads(response.read().decode("utf-8"))
+
+
+CASES_INDEX = "{repository}/releases/latest/download/cases-index.json"
+"""Each case site's list of cases (DocForge ``docforge.cases-index/1``), a file of its latest release."""
+
+
+def add_case_lists(catalog: dict[str, Any]) -> None:
+    """Give each published case site of the catalog the cases of its latest release (``cases``:
+    title, summary, address). A site whose list cannot be read keeps none and is drawn without it."""
+
+    for entry in catalog.get("case_sites", []):
+        repository = str(entry.get("repository") or "").rstrip("/")
+        if entry.get("status") != "published" or not repository:
+            continue
+        try:
+            index = _fetch_json(CASES_INDEX.format(repository=repository))
+        except NETWORK_ERRORS as exc:
+            print(f"warning: the cases of {entry.get('slug')} were not read ({exc})", file=sys.stderr)
+            continue
+        site = str(entry.get("site_url") or "").rstrip("/") + "/"
+        entry["cases"] = [
+            {"title": str(case["title"]), "summary": str(case.get("summary") or ""), "url": _case_url(site, case)}
+            for case in index.get("cases", [])
+            if case.get("title")
+        ]
+
+
+def _case_url(site: str, case: Mapping[str, Any]) -> str:
+    """A case's address under the site the hub's catalog names: the index's own addresses can name
+    another site (DocForge 0.15.1 wrote the Solutions Architecture site into six indexes)."""
+
+    url = str(case.get("url") or "")
+    path = url.split("/site/", 1)[1] if "/site/" in url else f"{case.get('slug')}/index.html" if case.get("slug") else ""
+    return site + "site/" + path if path else site
 
 
 def fetch_registry(commit: str) -> dict[str, Any]:
@@ -708,9 +743,18 @@ def _case_document(case: Mapping[str, Any], book: Mapping[str, Any] | None, init
         else ""
     )
     href = escape(str(case.get("site") or ""), quote=True)
+    listed = case.get("cases") or []
+    items = "".join(
+        f'<li><a href="{escape(str(item.get("url") or case.get("site") or ""), quote=True)}"'
+        f'{" title=" + chr(34) + escape(str(item.get("summary") or ""), quote=True) + chr(34) if item.get("summary") else ""}>'
+        f'{escape(str(item["title"]))}</a></li>'
+        for item in listed
+    )
+    count = f'<span>{len(listed)} cases</span>' if listed else "<span>Worked cases</span>"
     return (
-        f'<article class="fp-case-doc"><div class="fp-case-band {cover}"><b>{escape(initials or "Cases")}</b><span>Worked cases</span></div>'
+        f'<article class="fp-case-doc"><div class="fp-case-band {cover}"><b>{escape(initials or "Cases")}</b>{count}</div>'
         f'<div class="fp-case-body"><h4><a href="{href}">{escape(str(case["title"]))}</a></h4>{version}{practises}'
+        f'{f"<ol class={chr(34)}fp-case-list{chr(34)}>{items}</ol>" if items else ""}'
         f'<a class="fp-case-open" href="{href}">Open the cases →</a></div></article>'
     )
 
@@ -1922,6 +1966,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         except NETWORK_ERRORS as exc:  # the shelf then falls back to the registry's order
             print(f"warning: the hub's catalog was not read ({exc})", file=sys.stderr)
             catalog = None
+        else:
+            add_case_lists(catalog)
     stack = json.loads(args.stack.read_text(encoding="utf-8")) if args.stack else None
     if args.releases:
         releases = json.loads(args.releases.read_text(encoding="utf-8"))

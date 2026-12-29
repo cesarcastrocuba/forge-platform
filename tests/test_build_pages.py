@@ -556,3 +556,29 @@ def test_a_cut_off_github_answer_is_a_warning_not_a_crash(monkeypatch) -> None:
 
     monkeypatch.setattr(build_pages.urllib.request, "urlopen", lambda *a, **k: CutOff())
     assert build_pages.fetch_health({"owner": "o", "repos": [{"name": "a"}]}, None) == {}
+
+
+def test_each_case_document_lists_its_cases(monkeypatch) -> None:
+    catalog = json.loads(json.dumps(CATALOG))
+    book = catalog["books"][0]
+    sites = catalog["case_sites"] = [
+        {"slug": "cases-x", "title": "X cases", "companion_of": book["slug"], "status": "published",
+         "site_url": "https://x/", "repository": "https://github.com/o/cases-x"}
+    ]
+    monkeypatch.setattr(
+        build_pages,
+        "_fetch_json",
+        lambda url: {"cases": [
+            {"title": "Case one", "summary": "S", "url": "https://elsewhere/site/one/index.html"},
+            {"title": "Case two", "slug": "two"},
+        ]},
+    )
+    for site in sites:
+        site.setdefault("repository", "https://github.com/o/r")
+    build_pages.add_case_lists(catalog)
+    published = [site for site in sites if site.get("status") == "published"]
+    assert published and all(len(site["cases"]) == 2 for site in published)
+    # The catalog's site wins over the address written in the index.
+    assert [case["url"] for case in published[0]["cases"]] == ["https://x/site/one/index.html", "https://x/site/two/index.html"]
+    html = build_pages.case_documents_html(context(catalog=catalog))
+    assert '<ol class="fp-case-list">' in html and ">Case one</a>" in html and "2 cases" in html
