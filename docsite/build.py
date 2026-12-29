@@ -423,9 +423,12 @@ def product_page(ctx: bp.Context, repo: Mapping[str, Any]) -> str:
         "",
         "## Features {#features}",
         "",
-        *[f"- **{title}**" + (f": {text}" if text else "") for title, text in features],
+        *[
+            f"- **{title}**" + (f": {text}" if text else "")
+            + (f" See [Study products](#{STUDY_ANCHOR})." if name == "handbookforge" and title == "Study pages" else "")
+            for title, text in features
+        ],
         "",
-        *([study_section(ctx), ""] if name == "handbookforge" else []),
         "## At a glance {#glance}",
         "",
         f'<div class="fp fp-glance">{cells}</div>',
@@ -459,6 +462,8 @@ def product_page(ctx: bp.Context, repo: Mapping[str, Any]) -> str:
         for kind, links in by_kind.items():
             parts.append(f"- **{plural.get(kind, kind.capitalize())} ({len(links)})**: {', '.join(links)}")
         parts.append("")
+    if name == "handbookforge":
+        parts += [study_section(ctx), ""]
     parts += [
         "## Install {#install}",
         "",
