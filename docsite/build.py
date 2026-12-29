@@ -273,6 +273,17 @@ def sections_of(text: str) -> list[tuple[str, str]]:
     return [(title, "".join(body)) for title, body in found]
 
 
+def described(target: str, text: str) -> str:
+    """An Engineering or Project page opens with a Description heading over its first paragraph."""
+    sections_pages = {path for path, _, _ in ENGINEERING} | {
+        path for _, pages in PROJECT for path, _, _ in pages
+    }
+    body = text.lstrip()
+    if target not in sections_pages or body.startswith("## "):
+        return text
+    return "## Description {#description}\n\n" + body
+
+
 def repository_page(
     ctx: bp.Context, source: str, here: str
 ) -> tuple[str, dict[str, str]]:
@@ -293,7 +304,7 @@ def repository_page(
             rewrite(bp.render(text, ctx, source, home_hero=False), source, target)
         )
         cut_pages[target] = docs_page(heading, filled, source, raw=body)
-    text = "".join(kept)
+    text = described(here, "".join(kept))
     filled = raw_blocks(
         rewrite(bp.render(text, ctx, source, home_hero=False), source, here)
     )
@@ -399,6 +410,11 @@ def product_page(ctx: bp.Context, repo: Mapping[str, Any]) -> str:
         "## Features {#features}",
         "",
         *[f"- **{title}**" + (f": {text}" if text else "") for title, text in features],
+        *(
+            ["", "Study pages, flashcards, quizzes and other study products come from each book's own words: see [Study products](study-products.qmd)."]
+            if name == "handbookforge"
+            else []
+        ),
         "",
         "## At a glance {#glance}",
         "",
@@ -472,39 +488,17 @@ def product_page(ctx: bp.Context, repo: Mapping[str, Any]) -> str:
 
 def cases_page(ctx: bp.Context) -> str:
     cases = ctx.case_sites()
-    books = {repo["name"]: repo for repo in ctx.books()}
-    rows = ["| Handbook | Worked-case site |", "| --- | --- |"]
-    for case in sorted(
-        cases,
-        key=lambda c: (
-            str(books.get(c.get("companion_of"), {}).get("title", "~")),
-            c["title"],
-        ),
-    ):
-        book = books.get(str(case.get("companion_of")))
-        book_link = (
-            f"[{book['title']}]({_site_or_repo(ctx, book)})"
-            if book
-            else "Not tied to one book"
-        )
-        site = (
-            f"[{_cell(case['title'])}]({case['site']})"
-            if case.get("site")
-            else _cell(case["title"])
-        )
-        rows.append(f"| {book_link} | {site} |")
     body = (
         f"{len(cases)} sites of worked cases, each built with DocForge beside the handbook it practises: "
         "the decisions, documents and diagrams of one realistic case, published like a book. The list "
         "is read from the Handbook Hub's catalog when the site is built.\n\n"
-        + "\n".join(rows)
-        + "\n\n"
-        "[Books](index.html) shows each handbook beside its case site, in reading order.\n"
+        + bp.case_documents_html(ctx)
+        + "\n[Books](index.html) shows each handbook beside its case site, in reading order.\n"
     )
     return generated_page(
         "Worked cases",
         "Every worked-case site beside the handbook it practises, from the hub's catalog.",
-        body,
+        raw_blocks(body),
     )
 
 
@@ -542,7 +536,7 @@ def registry_page(ctx: bp.Context) -> str:
     return generated_page(
         "Repository registry",
         "Every repository of the platform, from CoreForge's registry.",
-        "\n".join(parts),
+        described(REGISTRY, "\n".join(parts)),
     )
 
 
@@ -568,7 +562,7 @@ def licences_page() -> str:
     return generated_page(
         "Licences",
         "The licences of this site's content and code, and its notices.",
-        body,
+        described(LICENCES, body),
     )
 
 
@@ -648,6 +642,19 @@ def _links(pages: Sequence[Page]) -> tuple[qs.Link, ...]:
     return tuple(qs.Link(path, text, icon) for path, text, icon in pages)
 
 
+STUDY: Page = ("products/study-products.qmd", "Study products (HandbookForge)", "mortarboard")
+"""The study products are a HandbookForge feature: listed right under it, linked from its page."""
+
+
+def _with_study(pages: list[Page]) -> list[Page]:
+    found: list[Page] = []
+    for page in pages:
+        found.append(page)
+        if page[0] == product_path("handbookforge"):
+            found.append(STUDY)
+    return found if STUDY in found else [*found, STUDY]
+
+
 def product_pages(ctx: bp.Context) -> list[Page]:
     return [
         (product_path(repo["name"]), str(repo["title"]), "box") for repo in forges(ctx)
@@ -668,17 +675,7 @@ def sections(ctx: bp.Context) -> list[qs.Section]:
                 qs.Group(
                     "", (qs.Link("products/index.qmd", "Overview", "grid-3x3-gap"),)
                 ),
-                qs.Group("Forges", _links(product_pages(ctx))),
-                qs.Group(
-                    "From the books",
-                    (
-                        qs.Link(
-                            "products/study-products.qmd",
-                            "Study products",
-                            "mortarboard",
-                        ),
-                    ),
-                ),
+                qs.Group("Forges", _links(_with_study(product_pages(ctx)))),
             ),
         ),
         qs.Section(

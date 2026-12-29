@@ -142,3 +142,19 @@ def test_llms_lists_the_sections(site: Path) -> None:
         "## Project",
     ):
         assert section in text
+
+
+def test_engineering_and_project_pages_open_with_a_description(site: Path) -> None:
+    for page in ("engineering/testing.qmd", "engineering/registry.qmd", "project/roadmap.qmd", "project/licences.qmd"):
+        assert "## Description {#description}" in (site / page).read_text(encoding="utf-8"), page
+
+
+def test_the_study_products_sit_under_handbookforge(site: Path) -> None:
+    paths = [path for path, _, _ in build._with_study([("products/handbookforge.qmd", "HandbookForge", "book"), ("products/docforge.qmd", "DocForge", "box")])]
+    assert paths == ["products/handbookforge.qmd", "products/study-products.qmd", "products/docforge.qmd"]
+    assert "(study-products.qmd)" in (site / "products" / "handbookforge.qmd").read_text(encoding="utf-8")
+
+
+def test_worked_cases_are_documents_by_series(site: Path) -> None:
+    page = (site / "library" / "cases.qmd").read_text(encoding="utf-8")
+    assert 'class="fp-case-doc"' in page and "Open the cases" in page

@@ -524,3 +524,35 @@ def test_latest_releases_show_the_time_and_what_changed() -> None:
     ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, catalog=CATALOG, releases={"coreforge": [release]})
     html = build_pages.recent_releases(ctx)
     assert "2026-12-29 12:34 UTC" in html and "<code>x</code>" in html
+
+
+def test_home_covers_carry_the_book_short_name() -> None:
+    html = build_pages.shelf_html(context(catalog=_catalog_with_a_new_series()))
+    assert re.search(r'<b aria-hidden="true">[A-Z]{2,4}</b>', html)
+    assert build_pages.book_initials(context(), {"name": "x", "title": "Detection and Incident Response Handbook"}) == "DIR"
+
+
+def test_the_home_lists_the_last_decisions_in_a_small_table() -> None:
+    ctx = context()
+    ctx.decisions = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
+    html = build_pages._latest_grid(ctx, "")
+    assert '<table class="fp-dec-mini">' in html and html.count("<tr><td>") == 3
+    assert 'href="docs/decisions.md#plat-dec-013"' in html
+
+
+def test_a_cut_off_github_answer_is_a_warning_not_a_crash(monkeypatch) -> None:
+    import http.client
+    import io
+
+    class CutOff(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self, *args):
+            raise http.client.IncompleteRead(b"x", 5)
+
+    monkeypatch.setattr(build_pages.urllib.request, "urlopen", lambda *a, **k: CutOff())
+    assert build_pages.fetch_health({"owner": "o", "repos": [{"name": "a"}]}, None) == {}

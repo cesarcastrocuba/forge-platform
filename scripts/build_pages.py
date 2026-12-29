@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import http.client
 import json
 import math
 import os
@@ -65,6 +66,9 @@ _PIN = re.compile(r"^coreforge\[site\] @ git\+https://github\.com/cesarcastrocub
 _DIAGRAM = re.compile(r"^```diagram\n(.*?)^```\n", re.DOTALL | re.MULTILINE)
 _SKIP = re.compile(r"<!-- site:skip -->.*?<!-- /site:skip -->\n?", re.DOTALL)
 _LEAD = re.compile(r"\A# (?P<title>[^\n]+)\n\n(?P<lead>(?:(?!```)[^\n#<|>-][^\n]*\n)+)")
+
+NETWORK_ERRORS = (OSError, http.client.HTTPException, ValueError)
+"""What a read from GitHub can raise: no network, an HTTP error, a cut-off body, broken JSON."""
 
 PRODUCT_KINDS = ("forge", "hub", "template")
 STATUS_LABEL = {"active": "Active", "pending": "In preparation"}
@@ -206,6 +210,7 @@ class Context:
                 "title": str(entry.get("title") or entry["slug"]),
                 "status": "active",
                 "site": str(entry["site_url"]),
+                "version": str((entry.get("latest_release") or {}).get("version") or ""),
                 **({"companion_of": book} if book else {}),
             }
         return found
@@ -415,6 +420,17 @@ def latest_decisions(decisions: str, limit: int = 3) -> list[tuple[str, str, str
     return list(reversed(found))[:limit]
 
 
+def _clip(text: str, limit: int) -> str:
+    """Cut a sentence at a word before ``limit`` characters, never inside a code span."""
+
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:( ")
+    if cut.count("`") % 2:
+        cut = cut[: cut.rfind("`")].rstrip(",;:( ")
+    return cut + "…"
+
+
 def _decision_day(text: str) -> str:
     match = re.search(r"(\d{4}-\d{2}-\d{2})", text)
     return match.group(1) if match else ""
@@ -451,14 +467,19 @@ def latest_html(ctx: Context) -> str:
 
 def _latest_grid(ctx: Context, releases: str) -> str:
     decisions = latest_decisions(ctx.decisions, 3)
+    topics = ctx.platform.get("decision_topics", {})
     if decisions:
-        items = "".join(
-            f'<li><span class="fp-mono">{escape(ident)}{" · " + escape(day) if day else ""}</span><p>{_md_inline(text)}</p></li>'
+        rows = "".join(
+            f'<tr><td><a class="fp-mono" href="docs/decisions.md#{ident.lower()}">{escape(ident)}</a>'
+            f'<br><small>{escape(str(topics.get(ident, "")))}</small></td>'
+            f'<td class="fp-mono">{escape(day)}</td><td>{_md_inline(_clip(text, 80))}</td></tr>'
             for ident, day, text in decisions
         )
         decided = (
             '<div class="site-card fp-decision"><div class="fp-card-top"><h3>Latest platform decisions</h3>'
-            f'<a href="docs/decisions.md">All decisions →</a></div><ul class="fp-dec-list">{items}</ul></div>'
+            '<a href="docs/decisions.md">All decisions →</a></div>'
+            '<table class="fp-dec-mini"><thead><tr><th>Decision</th><th>Date</th><th>What it says</th></tr></thead>'
+            f"<tbody>{rows}</tbody></table></div>"
         )
     else:
         decided = ""
@@ -643,6 +664,57 @@ def library_html(ctx: Context, limit: int | None = None) -> str:
     return "\n".join(parts) + "\n"
 
 
+def book_initials(ctx: Context, repo: Mapping[str, Any]) -> str:
+    """The short name the project gives a book (``[book_initials]`` in ``platform.toml``), or the
+    initials of its title when it has none yet."""
+
+    named = ctx.platform.get("book_initials", {}).get(str(repo["name"]))
+    if named:
+        return str(named)
+    words = str(repo["title"]).replace(" Handbook", "").split()
+    return "".join(word[0] for word in words if word[0].isupper()) or "?"
+
+
+def case_documents_html(ctx: Context) -> str:
+    """The worked-case sites as documents, one row per series in reading order, each beside the
+    handbook it practises; a case site tied to no listed book goes last."""
+
+    cases = {str(case.get("companion_of")): case for case in ctx.case_sites() if case.get("companion_of")}
+    shown: set[str] = set()
+    sections = []
+    for title, books in _series_groups(ctx):
+        cards = []
+        for position, (repo, _) in enumerate(books, 1):
+            case = cases.get(str(repo["name"]))
+            if not case:
+                continue
+            shown.add(str(case["name"]))
+            cards.append(_case_document(case, repo, book_initials(ctx, repo), position))
+        if cards:
+            sections.append(f'<section class="fp-case-series"><h3>{escape(title)}</h3><div class="fp-case-docs">{"".join(cards)}</div></section>')
+    rest = [case for case in ctx.case_sites() if str(case["name"]) not in shown]
+    if rest:
+        cards = "".join(_case_document(case, None, "", 0) for case in rest)
+        sections.append(f'<section class="fp-case-series"><h3>More worked cases</h3><div class="fp-case-docs">{cards}</div></section>')
+    return f'<div class="fp fp-cases">{"".join(sections)}</div>\n'
+
+
+def _case_document(case: Mapping[str, Any], book: Mapping[str, Any] | None, initials: str, position: int) -> str:
+    cover = f"fp-cover-{position if 1 <= position <= 3 else 2}"
+    version = f'<small>Edition {escape(str(case["version"]))}</small>' if case.get("version") else ""
+    practises = (
+        f'<p>Practises the {_a(book.get("site"), str(book["title"]))}' + ".</p>"
+        if book and book.get("site")
+        else ""
+    )
+    href = escape(str(case.get("site") or ""), quote=True)
+    return (
+        f'<article class="fp-case-doc"><div class="fp-case-band {cover}"><b>{escape(initials or "Cases")}</b><span>Worked cases</span></div>'
+        f'<div class="fp-case-body"><h4><a href="{href}">{escape(str(case["title"]))}</a></h4>{version}{practises}'
+        f'<a class="fp-case-open" href="{href}">Open the cases →</a></div></article>'
+    )
+
+
 def _series_groups(ctx: Context) -> list[tuple[str, list[tuple[Mapping[str, Any], Mapping[str, Any]]]]]:
     """(series title, [(book, catalog entry)] in reading order), series in the order the library grew."""
 
@@ -683,7 +755,7 @@ def shelf_html(ctx: Context) -> str:
                 links.append(_a(companion["site"], "Cases"))
             items.append(
                 f'<div class="fp-mini"><a class="fp-mini-cover {cover}" href="{escape(str(repo.get("site") or _repo_url(ctx.owner, repo["name"])), quote=True)}" '
-                f'aria-label="{escape(str(repo["title"]), quote=True)}"></a><div><strong>{escape(short)}</strong>'
+                f'aria-label="{escape(str(repo["title"]), quote=True)}"><b aria-hidden="true">{escape(book_initials(ctx, repo))}</b></a><div><strong>{escape(short)}</strong>'
                 f'{f"<small>Edition {escape(str(edition))}</small>" if edition else ""}<span>{" · ".join(links)}</span></div></div>'
             )
         rows.append(
@@ -940,7 +1012,7 @@ def fetch_releases(registry: Mapping[str, Any], token: str | None = None) -> dic
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
                 items = json.loads(response.read().decode("utf-8"))
-        except OSError as exc:
+        except NETWORK_ERRORS as exc:
             print(f"warning: the releases of {repo['name']} were not read ({exc})", file=sys.stderr)
             continue
         found[repo["name"]] = [
@@ -1161,7 +1233,7 @@ def fetch_roadmap_facts(items: Sequence[Mapping[str, Any]], owner: str, token: s
                 elif kind == "pr":
                     pull = _github(PULL_URL.format(owner=owner, name=repo, number=condition["number"]), token)
                     facts["prs"][f"{repo}#{condition['number']}"] = {"merged_at": pull.get("merged_at"), "state": pull.get("state")}
-            except OSError as exc:
+            except NETWORK_ERRORS as exc:
                 print(f"warning: roadmap condition {kind} {repo} was not checked ({exc})", file=sys.stderr)
     return facts
 
@@ -1501,7 +1573,7 @@ def fetch_health(registry: Mapping[str, Any], token: str | None = None) -> dict[
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
                 runs = json.loads(response.read().decode("utf-8")).get("workflow_runs", [])
-        except OSError as exc:
+        except NETWORK_ERRORS as exc:
             print(f"warning: the workflows of {repo['name']} were not read ({exc})", file=sys.stderr)
             continue
         found[repo["name"]] = {"workflows": workflow_states(runs, skip_run=own_run)}
@@ -1802,8 +1874,9 @@ def build(
         written.append(target)
     extra = out.parent / "extra"  # files copied as they are into the site (scripts/finish_site.py)
     extra.mkdir(parents=True, exist_ok=True)
-    if releases:
-        (extra / "releases.xml").write_text(releases_feed(ctx, site_url), encoding="utf-8")
+    # The feed is always written: a build whose releases could not be read (a preview without a
+    # token, over GitHub's rate limit) publishes an empty feed rather than none.
+    (extra / "releases.xml").write_text(releases_feed(ctx, site_url), encoding="utf-8")
     if ctx.roadmap:
         (extra / "roadmap.json").write_text(roadmap_json(ctx), encoding="utf-8")
     # What the site was built from, for the Quarto site's builder (``python -m docsite build``).
@@ -1838,7 +1911,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         # fallback when main cannot be read.
         try:
             registry = fetch_registry("main")
-        except OSError as exc:
+        except NETWORK_ERRORS as exc:
             print(f"warning: the registry on main was not read ({exc}); using the pinned commit's", file=sys.stderr)
             registry = fetch_registry(coreforge_commit(ROOT / "requirements-site.txt"))
     if args.catalog:
@@ -1846,7 +1919,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     else:
         try:
             catalog = _fetch_json(CATALOG_URL)
-        except OSError as exc:  # the shelf then falls back to the registry's order
+        except NETWORK_ERRORS as exc:  # the shelf then falls back to the registry's order
             print(f"warning: the hub's catalog was not read ({exc})", file=sys.stderr)
             catalog = None
     stack = json.loads(args.stack.read_text(encoding="utf-8")) if args.stack else None

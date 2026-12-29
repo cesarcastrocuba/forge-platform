@@ -140,6 +140,25 @@ assistforge = [
 ]
 
 # The topic of each platform decision, for the filter of the Decisions page.
+# The short name of each book, as the books and their case sites use it; drawn on the home's covers.
+# A book missing here gets the initials of its title.
+[book_initials]
+handbook-solutions-architecture = "SA"
+handbook-software-architecture = "SW"
+handbook-enterprise-architecture = "EA"
+handbook-security-architecture = "SEC"
+handbook-secure-software-delivery = "SSD"
+handbook-detection-response = "DIR"
+handbook-enterprise-ai-governance = "AIG"
+handbook-ai-systems-architecture = "AIS"
+handbook-ai-software-engineering = "AIE"
+handbook-data-governance = "DG"
+handbook-data-architecture = "DA"
+handbook-data-engineering = "DE"
+handbook-enterprise-cloud-strategy = "ECS"
+handbook-cloud-network-architecture = "CNA"
+handbook-infrastructure-engineering = "INE"
+
 [decision_topics]
 "PLAT-DEC-001" = "Sites"
 "PLAT-DEC-002" = "Repositories"
