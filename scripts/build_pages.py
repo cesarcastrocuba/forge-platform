@@ -37,6 +37,7 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import math
 import os
 import re
 import shutil
@@ -287,46 +288,54 @@ def hero(text: str, page: str, ctx: Context) -> str:
         f"<h1>{escape(title)}</h1><p>{lead_html}</p>"
         '<p class="site-actions"><a class="site-btn" href="#choose-your-door">Choose your door</a>'
         '<a class="site-btn site-btn-ghost" href="docs/architecture.md">See how it fits together</a></p>'
-        f"</div>{stack_html(ctx)}</div></section>\n"
+        f"</div>{map_html(ctx)}</div></section>\n"
     )
     return band + text[match.end():]
 
 
-def stack_html(ctx: Context) -> str:
+def map_html(ctx: Context) -> str:
+    """The home hero's map of the platform: the base in the middle, every other forge around it,
+    each with a few words on what it makes; the outputs above. Read from the registry, so a new forge
+    joins the map without an edit (a forge without a release yet is drawn dashed, as planned)."""
+
     home = ctx.platform.get("home", {})
+    captions = ctx.platform.get("captions", {})
     outputs = "".join(f"<span>{escape(item)}</span>" for item in home.get("outputs", []))
-    outputs += "".join(f'<span class="soon">{escape(item)} soon</span>' for item in home.get("soon", []))
-    layers = []
-    for layer in LAYER_ORDER:
-        if layer == "library":
-            books = ctx.books()
-            cases = ctx.case_sites()
-            hub = next((repo for repo in ctx.repos("hub")), None)
-            items = []
-            if hub:
-                items.append(_a(hub.get("site"), hub["title"]))
-            # The hub's catalog decides what is published (HUB-DEC-068): count its books, as the hub
-            # does, and fall back to the registry's book repositories without a catalog.
-            listed = len(ctx.series()) or len(books)
-            items.append(_a("docs/library.md", f"{listed} handbooks"))
-            items.append(_a("docs/library.md", f"{len(cases)} case sites"))
-        else:
-            items = []
-            for repo in ctx.repos("forge"):
-                if ctx.layer(repo) != layer:
-                    continue
-                released = repo["name"] in ctx.expected().get("forges", {})
-                if released:
-                    items.append(_a(repo.get("site"), repo["title"]))
-                else:
-                    items.append(f'<span class="planned">{escape(repo["title"])} · planned</span>')
-            if layer == "base":
-                items.append('<span class="fp-mono">repos.json</span>')
-        layers.append(
-            f'<div class="fp-layer fp-layer-{LAYER_NUMBER[layer]}"><div class="fp-layer-name">{escape(ctx.layer_title(layer))}</div>'
-            f'<div class="fp-layer-items">{"".join(items)}</div></div>'
+    released = ctx.expected().get("forges", {})
+    forges = sorted(ctx.repos("forge"), key=lambda repo: family_rank(ctx, repo["name"]))
+    core = [repo for repo in forges if ctx.layer(repo) == "base" and repo["name"] in released]
+    around = [repo for repo in forges if repo not in core]
+    around.sort(key=lambda repo: repo["name"] not in released)  # planned forges last
+
+    def node(repo: Mapping[str, Any], cls: str, style: str = "") -> str:
+        planned = repo["name"] not in released
+        caption = captions.get(repo["name"], "")
+        if planned:
+            caption = f"{caption} · planned" if caption else "planned"
+        tag = "a" if repo.get("site") and not planned else "span"
+        href = f' href="{escape(str(repo["site"]), quote=True)}"' if tag == "a" else ""
+        return (
+            f'<{tag} class="fp-node {cls}{" fp-node-planned" if planned else ""}"{href}{style}>'
+            f'<strong>{escape(str(repo["title"]))}</strong><small>{escape(caption)}</small></{tag}>'
         )
-    return f'<div class="fp-stack" aria-label="The platform in four layers"><div class="fp-outputs">{outputs}</div>{"".join(layers)}</div>'
+
+    nodes = [node(repo, "fp-node-core") for repo in core]
+    count = len(around)
+    for index, repo in enumerate(around):
+        angle = -math.pi / 2 + 2 * math.pi * index / max(count, 1)
+        left = 50 + 38 * math.cos(angle)
+        top = 50 + 40 * math.sin(angle)
+        nodes.append(node(repo, "fp-node-forge", f' style="left:{left:.1f}%;top:{top:.1f}%"'))
+    return (
+        f'<div class="fp-map-wrap"><div class="fp-outputs">{outputs}</div>'
+        f'<div class="fp-map" role="img" aria-label="{escape(_map_label(core, around), quote=True)}">'
+        f'<span class="fp-map-ring" aria-hidden="true"></span>{"".join(nodes)}</div></div>'
+    )
+
+
+def _map_label(core: Sequence[Mapping[str, Any]], around: Sequence[Mapping[str, Any]]) -> str:
+    middle = " and ".join(str(repo["title"]) for repo in core) or "The base"
+    return f"{middle} in the middle, with {', '.join(str(repo['title']) for repo in around)} around it."
 
 
 # ---------------------------------------------------------------------------------------------
@@ -395,6 +404,29 @@ def latest_decision(decisions: str) -> tuple[str, str, str] | None:
     return ident, status.strip(), first
 
 
+def latest_decisions(decisions: str, limit: int = 3) -> list[tuple[str, str, str]]:
+    """The newest ``PLAT-DEC`` rows: (id, day, first sentence), newest first."""
+
+    found = []
+    for row in _table_rows(decisions.split("## Where each repository", 1)[0]):
+        if len(row) < 3 or not row[0].startswith("PLAT-DEC"):
+            continue
+        found.append((row[0], _decision_day(row[2]), _decision_first(row[2])))
+    return list(reversed(found))[:limit]
+
+
+def _decision_day(text: str) -> str:
+    match = re.search(r"(\d{4}-\d{2}-\d{2})", text)
+    return match.group(1) if match else ""
+
+
+def _decision_first(text: str) -> str:
+    body = re.sub(r"^(Owner (?:decision|approval) [0-9-]+(?: of [^(:]*?)?(?: \([^)]*\))?(?:, [^:]+)?|Rule of [^:]+): ", "", text.strip())
+    body = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", body).replace("**", "")
+    first = body.partition(". ")[0].rstrip(".")
+    return first[:1].upper() + first[1:] + "."
+
+
 def latest_html(ctx: Context) -> str:
     forges = ctx.expected().get("forges", {})
     if ctx.releases:
@@ -418,14 +450,15 @@ def latest_html(ctx: Context) -> str:
 
 
 def _latest_grid(ctx: Context, releases: str) -> str:
-    decision = latest_decision(ctx.decisions)
-    if decision:
-        ident, status, text = decision
+    decisions = latest_decisions(ctx.decisions, 3)
+    if decisions:
+        items = "".join(
+            f'<li><span class="fp-mono">{escape(ident)}{" · " + escape(day) if day else ""}</span><p>{_md_inline(text)}</p></li>'
+            for ident, day, text in decisions
+        )
         decided = (
-            '<div class="site-card fp-decision"><div class="fp-card-top"><h3>Latest platform decision</h3>'
-            '<a href="docs/decisions.md">All decisions →</a></div>'
-            f'<span class="fp-mono">{escape(ident)} · {escape(status)}</span>'
-            f'<p class="fp-big">{_md_inline(text)}</p></div>'
+            '<div class="site-card fp-decision"><div class="fp-card-top"><h3>Latest platform decisions</h3>'
+            f'<a href="docs/decisions.md">All decisions →</a></div><ul class="fp-dec-list">{items}</ul></div>'
         )
     else:
         decided = ""
@@ -608,6 +641,59 @@ def library_html(ctx: Context, limit: int | None = None) -> str:
         total = sum(len(groups[key]) for key in rest)
         parts.append(f'<div class="fp fp-series-more"><span class="fp-note">Also in the library ({total} more books):</span>{chips}</div>')
     return "\n".join(parts) + "\n"
+
+
+def _series_groups(ctx: Context) -> list[tuple[str, list[tuple[Mapping[str, Any], Mapping[str, Any]]]]]:
+    """(series title, [(book, catalog entry)] in reading order), series in the order the library grew."""
+
+    catalog = ctx.series()
+    groups: dict[str, list[tuple[int, Mapping[str, Any], Mapping[str, Any]]]] = {}
+    titles: dict[str, str] = {}
+    for repo in ctx.books():
+        entry = catalog.get(str(repo["name"]))
+        series = (entry or {}).get("series")
+        if not series:
+            continue
+        key = str(series.get("id"))
+        titles[key] = str(series.get("title"))
+        groups.setdefault(key, []).append((int(series.get("position", 99)), repo, entry or {}))
+
+    def first(key: str) -> str:
+        days = [str(r.get("published_at")) for _, repo, _ in groups[key] for r in (ctx.releases or {}).get(str(repo["name"]), []) if r.get("published_at")]
+        return min(days, default="9999")
+
+    return [(titles[key], [(repo, entry) for _, repo, entry in sorted(groups[key], key=lambda item: item[0])]) for key in sorted(groups, key=first)]
+
+
+def shelf_html(ctx: Context) -> str:
+    """The home page's library: every series on one line, each book a small cover with its links."""
+
+    companions = {str(repo["companion_of"]): repo for repo in ctx.case_sites() if repo.get("companion_of")}
+    rows = []
+    for title, books in _series_groups(ctx):
+        cases = sum(1 for repo, _ in books if str(repo["name"]) in companions)
+        items = []
+        for position, (repo, entry) in enumerate(books, 1):
+            short = str(repo["title"]).replace(" Handbook", "")
+            edition = ((entry or {}).get("latest_release") or {}).get("version")
+            cover = f"fp-cover-{position if position <= 3 else 2}"
+            links = [_a(repo.get("site"), "Read")] if repo.get("site") else []
+            companion = companions.get(str(repo["name"]))
+            if companion and companion.get("site"):
+                links.append(_a(companion["site"], "Cases"))
+            items.append(
+                f'<div class="fp-mini"><a class="fp-mini-cover {cover}" href="{escape(str(repo.get("site") or _repo_url(ctx.owner, repo["name"])), quote=True)}" '
+                f'aria-label="{escape(str(repo["title"]), quote=True)}"></a><div><strong>{escape(short)}</strong>'
+                f'{f"<small>Edition {escape(str(edition))}</small>" if edition else ""}<span>{" · ".join(links)}</span></div></div>'
+            )
+        rows.append(
+            f'<div class="site-card fp-series-row"><div class="fp-series-name"><strong>{escape(title)}</strong>'
+            f'<small>{len(books)} books · {cases} case sites</small></div><div class="fp-series-books">{"".join(items)}</div></div>'
+        )
+    if not rows:
+        return library_html(ctx, limit=1)
+    hub = f'<p class="fp-note"><a href="{HUB_URL}">Every book, download and chapter summary is on the Handbook Hub →</a></p>'
+    return f'<div class="fp fp-series">{"".join(rows)}</div>\n{hub}\n'
 
 
 # ---------------------------------------------------------------------------------------------
@@ -949,12 +1035,24 @@ def recent_releases(ctx: Context, limit: int = 5) -> str:
     seen: dict[str, tuple[Mapping[str, Any], Mapping[str, Any]]] = {}
     for repo, release in _published(ctx):
         seen.setdefault(repo["name"], (repo, release))
-    rows = "".join(
-        f'<li><span>{escape(str(repo["title"]))}</span><span class="fp-mono fp-version">{escape(str(release["tag_name"]))}'
-        f' · {_day(release["published_at"])}</span></li>'
-        for repo, release in list(seen.values())[:limit]
-    )
-    return rows
+    rows = []
+    for repo, release in list(seen.values())[:limit]:
+        summary = str(release.get("summary") or "")
+        if re.fullmatch(r"(?:Release )?v?[0-9][0-9.]*\.?", summary):  # a book's notes only name the tag
+            summary = "New edition" if repo.get("kind") == "book" else ""
+        note = f"<small>{_md_inline(summary)}</small>" if summary else ""
+        rows.append(
+            f'<li class="fp-rel"><div><a href="{escape(str(release.get("html_url") or ""), quote=True)}">{escape(str(repo["title"]))}</a>'
+            f'<span class="fp-mono fp-version">{escape(str(release["tag_name"]))} · {_stamp(release["published_at"])}</span></div>{note}</li>'
+        )
+    return "".join(rows)
+
+
+def _stamp(stamp: str) -> str:
+    """``2026-12-29T12:34:24Z`` as ``2026-12-29 12:34 UTC``: the day and time of a release."""
+
+    text = str(stamp)
+    return f"{text[:10]} {text[11:16]} UTC" if len(text) >= 16 and text[10] == "T" else text[:10]
 
 
 def _md_cell(text: str) -> str:
@@ -1238,27 +1336,57 @@ def roadmap_state(ctx: Context, item: Mapping[str, Any]) -> tuple[str, str, str]
 BOARD = ("Done", "In progress", "Blocked", "Planned")
 
 
-def roadmap_board(ctx: Context) -> str:
-    """The roadmap's rows (``roadmap.toml``) as three columns, each row's state computed (PLAT-DEC-011)."""
+def roadmap_board(ctx: Context, shown: int = 8) -> str:
+    """The roadmap's rows (``roadmap.toml``), each row's state computed (PLAT-DEC-011): the work in
+    progress, blocked or planned as cards with their progress, then what is done as a table, newest
+    first."""
 
-    columns: dict[str, list[tuple[str, str]]] = {name: [] for name in BOARD}
+    open_cards: dict[str, list[str]] = {"In progress": [], "Blocked": [], "Planned": []}
+    done: list[tuple[str, Mapping[str, Any], str]] = []
     for item in ctx.roadmap or []:
         column, state, day = roadmap_state(ctx, item)
-        card = (
+        if column == "Done":
+            done.append((day, item, state))
+            continue
+        outcomes = roadmap_outcomes(ctx, item)
+        met = sum(1 for outcome in outcomes if outcome.met)
+        share = round(100 * met / len(outcomes)) if outcomes else 0
+        open_cards[column].append(
             f'<article class="site-card fp-task"><h3>{_md_cell(str(item["work"]))}</h3>'
-            f'<p class="fp-note">{_md_cell(str(item["repositories"]))}</p><p>{_md_cell(state)}</p></article>'
+            f'<p class="fp-note">{_md_cell(str(item["repositories"]))}</p>'
+            f'<div class="fp-bar" role="img" aria-label="{met} of {len(outcomes)} conditions met"><span style="width:{share}%"></span></div>'
+            f'<p class="fp-bar-text">{met} of {len(outcomes)} done</p>'
+            f'<details><summary>Conditions</summary><p>{_md_cell(state)}</p></details></article>'
         )
-        columns[column].append((day, card))
-    columns["Done"].sort(key=lambda pair: pair[0], reverse=True)  # newest first; ties keep the file's order
-    body = "".join(
+    columns = "".join(
         f'<section class="fp-col fp-col-{slug(name)}"><header><b>{escape(name)}</b><span>{len(cards)}</span></header>'
-        f'{"".join(card for _, card in cards)}</section>'
-        for name, cards in columns.items()
+        f'{"".join(cards) or "<p class=fp-note>Nothing right now.</p>"}</section>'
+        for name, cards in open_cards.items()
         if cards or name != "Blocked"  # the Blocked column shows only when a row is blocked
     )
+    done.sort(key=lambda entry: entry[0], reverse=True)  # newest first; ties keep the file's order
+
+    def rows(entries: Sequence[tuple[str, Mapping[str, Any], str]]) -> str:
+        return "".join(
+            f'<tr><td class="fp-mono">{escape(day or "—")}</td><td><details><summary>{_md_cell(str(item["work"]))}</summary>'
+            f'<p>{_md_cell(state)}</p></details></td><td>{_md_cell(str(item["repositories"]))}</td></tr>'
+            for day, item, state in entries
+        )
+
+    head = "<thead><tr><th>Done</th><th>Work</th><th>Repositories</th></tr></thead>"
+    cols = '<colgroup><col style="width:7.5rem"><col><col style="width:32%"></colgroup>'
+    table = f'<table class="fp-done">{cols}{head}<tbody>{rows(done[:shown])}</tbody></table>'
+    if len(done) > shown:
+        table += (
+            f'<details class="fp-more"><summary>Show the other {len(done) - shown} done rows</summary>'
+            f'<table class="fp-done">{cols}{head}<tbody>{rows(done[shown:])}</tbody></table></details>'
+        )
     stamp = (ctx.now or datetime.now(UTC)).strftime("%Y-%m-%d %H:%M UTC")
     note = f'<p class="fp-note">State computed from each row\'s conditions when the site was built, {stamp}.</p>'
-    return f'<div class="fp fp-board">{body}</div>\n{note}\n'
+    return (
+        f'<div class="fp fp-board">{columns}</div>\n'
+        f'<div class="fp fp-done-wrap"><p class="site-eyebrow">Done · {len(done)}</p>{table}</div>\n{note}\n'
+    )
 
 
 def roadmap_json(ctx: Context) -> str:
@@ -1274,27 +1402,33 @@ def roadmap_json(ctx: Context) -> str:
     return json.dumps({"schema": "forge-platform.roadmap/1", "built": stamp, "rows": rows}, indent=2) + "\n"
 
 
-def decisions_html(decisions: str) -> str:
-    """Each PLAT-DEC as a card: id, status, date, the decision's first sentence; the rest folded."""
+def decisions_html(decisions: str, topics: Mapping[str, str] | None = None) -> str:
+    """Every PLAT-DEC as one row of a table (id, date, topic, first sentence), newest first; a row
+    opens to the whole decision and its rationale; topic chips above filter the rows."""
 
-    cards = []
+    topics = topics or {}
+    rows = []
+    counts: dict[str, int] = {}
     for row in _table_rows(decisions.split("## Where each repository", 1)[0]):
         if len(row) < 4 or not row[0].startswith("PLAT-DEC"):
             continue
         ident, status, text, rationale = row[:4]
-        date = re.search(r"(\d{4}-\d{2}-\d{2})", text)
-        body = re.sub(r"^(Owner (?:decision|approval) [0-9-]+(?: of [^(:]*?)?(?: \([^)]*\))?(?:, [^:]+)?|Rule of [^:]+): ", "", text)
-        first = body.partition(". ")[0]
-        first = first[:1].upper() + first[1:]
-        cards.append(
-            f'<article class="site-card fp-dec" id="{ident.lower()}"><div class="fp-card-top">'
-            f'<span class="fp-mono">{escape(ident)}</span>'
-            f'<span class="site-tag">{escape(status)}{" · " + date.group(1) if date else ""}</span></div>'
-            f'<p class="fp-big">{_md_cell(first.rstrip(".") + ".")}</p>'
-            f'<details><summary>Decision and rationale</summary><p>{_md_cell(text)}</p>'
-            f'<p><strong>Why:</strong> {_md_cell(rationale)}</p></details></article>'
+        topic = str(topics.get(ident, "Other"))
+        counts[topic] = counts.get(topic, 0) + 1
+        rows.append(
+            f'<details class="fp-dec-row" id="{ident.lower()}" data-topic="{escape(topic, quote=True)}"><summary>'
+            f'<span class="fp-mono fp-dec-id">{escape(ident)}</span><span class="fp-mono fp-dec-day">{escape(_decision_day(text) or "—")}</span>'
+            f'<span class="fp-dec-topic">{escape(topic)}</span><span class="fp-dec-text">{_md_cell(_decision_first(text))}</span></summary>'
+            f'<div class="fp-dec-body"><p><strong>{escape(status)}.</strong> {_md_cell(text)}</p>'
+            f'<p><strong>Why:</strong> {_md_cell(rationale)}</p></div></details>'
         )
-    return f'<div class="fp fp-decisions">{"".join(reversed(cards))}</div>\n'
+    rows.reverse()
+    chips = f'<button type="button" class="fp-chip" data-fp-topic="" aria-pressed="true">All · {len(rows)}</button>' + "".join(
+        f'<button type="button" class="fp-chip" data-fp-topic="{escape(name, quote=True)}" aria-pressed="false">{escape(name)} · {count}</button>'
+        for name, count in sorted(counts.items())
+    )
+    head = '<div class="fp-dec-head" aria-hidden="true"><span>Id</span><span>Date</span><span>Topic</span><span>Decision</span></div>'
+    return f'<div class="fp fp-dec-filter">{chips}</div>\n<div class="fp fp-dec-table">{head}{"".join(rows)}</div>\n'
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1334,8 +1468,7 @@ def draw(source: str) -> str:
     narrow = " fp-figure-narrow" if re.search(r"^view: dsm$", source, re.MULTILINE) else ""
     return (
         f'<figure class="fp-figure{narrow} platform-diagram site-diagram"><img src="data:image/svg+xml;base64,{data}" '
-        f'alt="{escape(str(alt), quote=True)}">{ZOOM_BUTTON}<figcaption><b>DiagramForge</b>Drawn from YAML when the site is built'
-        "</figcaption></figure>\n"
+        f'alt="{escape(str(alt), quote=True)}">{ZOOM_BUTTON}</figure>\n'
     )
 
 
@@ -1568,7 +1701,7 @@ def render(text: str, ctx: Context, page: str = "", home_hero: bool = True) -> s
     markers = {
         "<!-- doors -->": lambda: doors_html(ctx),
         "<!-- figures -->": lambda: figures_html(ctx),
-        "<!-- shelf -->": lambda: library_html(ctx, limit=1),
+        "<!-- shelf -->": lambda: shelf_html(ctx),
         "<!-- latest -->": lambda: latest_html(ctx),
         "<!-- products -->": lambda: products_html(ctx),
         "<!-- library -->": lambda: library_html(ctx),
@@ -1580,7 +1713,7 @@ def render(text: str, ctx: Context, page: str = "", home_hero: bool = True) -> s
         "<!-- engineering -->": lambda: engineering_html(ctx),
         "<!-- releases -->": lambda: releases_html(ctx),
         "<!-- roadmap-board -->": lambda: roadmap_board(ctx),
-        "<!-- decisions -->": lambda: decisions_html(source),
+        "<!-- decisions -->": lambda: decisions_html(source, ctx.platform.get("decision_topics", {})),
         "<!-- paths -->": paths_html,
         "<!-- health -->": lambda: health_html(ctx),
         "<!-- health-strip -->": lambda: health_strip(ctx),

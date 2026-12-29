@@ -128,6 +128,8 @@ def test_a_product_page_is_read_from_the_registry(site: Path) -> None:
         page,
     )
     assert "## How it fits" in page and "pins" in page
+    assert "## Description" in page and "## Features" in page and "- **Diagrams as YAML**:" in page
+    assert 'class="fp fp-glance"' in page and "Coverage floor" in page
 
 
 def test_llms_lists_the_sections(site: Path) -> None:

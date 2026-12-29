@@ -7,9 +7,51 @@ or draw a diagram with DiagramForge. Each path links to the product's own guide 
 
 ## Before you start
 
-You need Git and Python 3.14, the version every repository of the platform uses. DocForge runs through
-[uv](https://docs.astral.sh/uv/); a book's builds need Quarto, which `make doctor` checks. Nothing
-else is shared: each forge installs the others it needs at released commits.
+What you need depends on what you want to do. Every repository of the platform uses Python 3.14;
+each forge installs the others it needs at released commits, so nothing else is shared. Each path
+has a command that checks the machine before you start.
+
+### Read a book
+
+Nothing to install. Read each handbook online, or download its PDF, Word, EPUB or Markdown edition
+from the [Handbook Hub](https://cesarcastrocuba.github.io/handbooks-hub/).
+
+### Write documents with DocForge
+
+Git, Python 3.14 and [uv](https://docs.astral.sh/uv/). LibreOffice is needed for slide decks and
+some PDF conversions, Poppler and Tesseract only to turn PDF files into Markdown (Tesseract reads
+scanned pages). `doctor` says what this machine can build:
+
+```bash
+git clone https://github.com/cesarcastrocuba/docforge.git
+cd docforge
+uv run docforge doctor
+```
+
+### Write a handbook
+
+A GitHub account, Git and Python 3.14; Quarto to build the reading site and the PDF, Word and EPUB
+editions on your machine (the book's release workflow builds them on GitHub anyway). In the book's
+clone, `make doctor` checks all of them:
+
+```bash
+make doctor
+```
+
+### Draw diagrams or make videos
+
+DiagramForge needs Python 3.14 and the requirement line in [Draw a diagram](get-started.md#draw-a-diagram).
+MediaForge needs uv and checks the rest itself (the tools for sound and video, your voice profile)
+with `uv run mediaforge doctor`.
+
+### Contribute to a forge
+
+Git and Python 3.14 (uv where the forge uses it). Clone the repository and run its fast checks
+before a pull request; its CI runs the same ones:
+
+```bash
+make check
+```
 
 ## Write a handbook
 

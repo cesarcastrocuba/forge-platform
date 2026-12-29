@@ -119,7 +119,9 @@ def test_other_pages_leave_their_title_and_lead_to_the_shared_hero() -> None:
 def test_the_home_hero_carries_the_stack_and_skips_github_only_text() -> None:
     source = (ROOT / "README.md").read_text(encoding="utf-8")
     page = build_pages.render(source, context(), "README.md")
-    assert page.startswith('<section class="site-hero site-hero-home">') and "fp-stack" in page
+    assert page.startswith('<section class="site-hero site-hero-home">') and "fp-map" in page
+    assert '<a class="fp-node fp-node-core" href="https://cesarcastrocuba.github.io/coreforge/">' in page  # the base in the middle
+    assert "EPUB" in page and "MP3" in page
     assert '<a class="site-btn" href="#choose-your-door">' in page
     assert "Start here" not in page and "<!-- site:skip -->" not in page
     assert 'id="choose-your-door"' in page
@@ -320,7 +322,8 @@ def test_products_follow_the_forges_menu_order() -> None:
 
 def test_the_roadmap_board_and_the_decision_cards() -> None:
     board = build_pages.roadmap_board(roadmap_context(ROADMAP))
-    assert '<section class="fp-col fp-col-done">' in board and "<header><b>Planned</b>" in board
+    assert "<header><b>In progress</b>" in board and "<header><b>Planned</b>" in board
+    assert '<table class="fp-done">' in board
     assert "Not checked in this build" in board  # no releases in this context
     assert "2026-12-17 23:00 UTC" in board
     cards = build_pages.decisions_html((ROOT / "docs" / "decisions.md").read_text(encoding="utf-8"))
@@ -397,7 +400,7 @@ def test_the_start_pages_get_paths_questions_and_terms() -> None:
 
 def test_the_platform_css_adds_only_the_platform_pictures() -> None:
     css = (ROOT / "assets" / "platform.css").read_text(encoding="utf-8")
-    assert ".fp-stack" in css
+    assert ".fp-map" in css
     for shared in (".site-hero {", ".site-card {", ".site-btn {", ".site-toc {", ".site-qa {", "pre {", "fp-search"):
         assert shared not in css, shared  # DesignForge's components, not copied here
     assert not (ROOT / "assets" / "site.js").exists() and not (ROOT / "assets" / "icons.json").exists()
@@ -498,3 +501,26 @@ def test_every_diagram_has_a_full_screen_button() -> None:
     source = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
     page = build_pages.render(source, context(), "docs/architecture.md")
     assert page.count("data-fp-zoom") == page.count("<figure")
+
+
+def test_the_decisions_table_has_topics_a_filter_and_folded_rationale() -> None:
+    source = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
+    html = build_pages.decisions_html(source, PLATFORM["decision_topics"])
+    rows = re.findall(r'<details class="fp-dec-row" id="(plat-dec-\d+)" data-topic="([^"]+)"', html)
+    assert rows and all(topic != "Other" for _, topic in rows)  # every decision has its topic
+    assert f'aria-pressed="true">All · {len(rows)}</button>' in html
+    assert "<strong>Why:</strong>" in html
+    assert [ident for ident, _, _ in build_pages.latest_decisions(source, 3)] == ["PLAT-DEC-013", "PLAT-DEC-012", "PLAT-DEC-011"]
+
+
+def test_the_home_shelf_puts_every_series_on_one_line() -> None:
+    html = build_pages.shelf_html(context(catalog=_catalog_with_a_new_series()))
+    assert html.count('class="site-card fp-series-row"') == 2
+    assert "Architecture trilogy" in html and "Data trilogy" in html and "Every book, download" in html
+
+
+def test_latest_releases_show_the_time_and_what_changed() -> None:
+    release = {"tag_name": "v1.0.0", "published_at": "2026-12-29T12:34:24Z", "html_url": "u", "summary": "Adds `x`."}
+    ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, catalog=CATALOG, releases={"coreforge": [release]})
+    html = build_pages.recent_releases(ctx)
+    assert "2026-12-29 12:34 UTC" in html and "<code>x</code>" in html
