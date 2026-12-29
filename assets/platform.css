@@ -347,3 +347,11 @@ table.fp-dec-mini td { vertical-align: top; }
 table.fp-dec-mini td:first-child { white-space: nowrap; }
 #quarto-document-content table.fp-dec-mini td:first-child small { display: block; color: var(--muted); font-size: .75rem; }
 table.fp-dec-mini td:nth-child(2) { white-space: nowrap; font-size: .78rem; color: var(--muted); }
+/* On the dark decisions card the small table keeps the card's colours. */
+#quarto-document-content .fp-decision table.fp-dec-mini, #quarto-document-content .fp-decision table.fp-dec-mini :is(thead, tbody, tr, th, td) { background: transparent; border-color: rgba(207, 230, 227, .22); box-shadow: none; }
+#quarto-document-content .fp-decision table.fp-dec-mini { border: 0; }
+#quarto-document-content .fp-decision table.fp-dec-mini th { color: #CFE6E3; font-size: .75rem; border-bottom: 1px solid rgba(207, 230, 227, .4); }
+#quarto-document-content .fp-decision table.fp-dec-mini td { color: #F6F1E7; border-bottom: 1px solid rgba(207, 230, 227, .18); }
+#quarto-document-content .fp-decision table.fp-dec-mini td:first-child small, #quarto-document-content .fp-decision table.fp-dec-mini td:nth-child(2) { color: #CFE6E3; }
+#quarto-document-content .fp-decision table.fp-dec-mini a { color: #E0A458; }
+#quarto-document-content .fp-decision table.fp-dec-mini code { background: rgba(255, 255, 255, .12); color: #F6F1E7; border: 0; }

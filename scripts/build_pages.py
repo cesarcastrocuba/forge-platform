@@ -471,7 +471,7 @@ def _latest_grid(ctx: Context, releases: str) -> str:
             for ident, day, text in decisions
         )
         decided = (
-            '<div class="site-card"><div class="fp-card-top"><h3>Latest platform decisions</h3>'
+            '<div class="site-card fp-decision"><div class="fp-card-top"><h3>Latest platform decisions</h3>'
             '<a href="docs/decisions.md">All decisions →</a></div>'
             '<table class="fp-dec-mini"><thead><tr><th>Decision</th><th>Date</th><th>What it says</th></tr></thead>'
             f"<tbody>{rows}</tbody></table></div>"
