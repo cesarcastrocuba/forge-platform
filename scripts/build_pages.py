@@ -415,6 +415,17 @@ def latest_decisions(decisions: str, limit: int = 3) -> list[tuple[str, str, str
     return list(reversed(found))[:limit]
 
 
+def _clip(text: str, limit: int) -> str:
+    """Cut a sentence at a word before ``limit`` characters, never inside a code span."""
+
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:( ")
+    if cut.count("`") % 2:
+        cut = cut[: cut.rfind("`")].rstrip(",;:( ")
+    return cut + "…"
+
+
 def _decision_day(text: str) -> str:
     match = re.search(r"(\d{4}-\d{2}-\d{2})", text)
     return match.group(1) if match else ""
@@ -451,14 +462,19 @@ def latest_html(ctx: Context) -> str:
 
 def _latest_grid(ctx: Context, releases: str) -> str:
     decisions = latest_decisions(ctx.decisions, 3)
+    topics = ctx.platform.get("decision_topics", {})
     if decisions:
-        items = "".join(
-            f'<li><span class="fp-mono">{escape(ident)}{" · " + escape(day) if day else ""}</span><p>{_md_inline(text)}</p></li>'
+        rows = "".join(
+            f'<tr><td><a class="fp-mono" href="docs/decisions.md#{ident.lower()}">{escape(ident)}</a>'
+            f'<br><small>{escape(str(topics.get(ident, "")))}</small></td>'
+            f'<td class="fp-mono">{escape(day)}</td><td>{_md_inline(_clip(text, 80))}</td></tr>'
             for ident, day, text in decisions
         )
         decided = (
-            '<div class="site-card fp-decision"><div class="fp-card-top"><h3>Latest platform decisions</h3>'
-            f'<a href="docs/decisions.md">All decisions →</a></div><ul class="fp-dec-list">{items}</ul></div>'
+            '<div class="site-card"><div class="fp-card-top"><h3>Latest platform decisions</h3>'
+            '<a href="docs/decisions.md">All decisions →</a></div>'
+            '<table class="fp-dec-mini"><thead><tr><th>Decision</th><th>Date</th><th>What it says</th></tr></thead>'
+            f"<tbody>{rows}</tbody></table></div>"
         )
     else:
         decided = ""
@@ -643,6 +659,17 @@ def library_html(ctx: Context, limit: int | None = None) -> str:
     return "\n".join(parts) + "\n"
 
 
+def book_initials(ctx: Context, repo: Mapping[str, Any]) -> str:
+    """The short name the project gives a book (``[book_initials]`` in ``platform.toml``), or the
+    initials of its title when it has none yet."""
+
+    named = ctx.platform.get("book_initials", {}).get(str(repo["name"]))
+    if named:
+        return str(named)
+    words = str(repo["title"]).replace(" Handbook", "").split()
+    return "".join(word[0] for word in words if word[0].isupper()) or "?"
+
+
 def _series_groups(ctx: Context) -> list[tuple[str, list[tuple[Mapping[str, Any], Mapping[str, Any]]]]]:
     """(series title, [(book, catalog entry)] in reading order), series in the order the library grew."""
 
@@ -683,7 +710,7 @@ def shelf_html(ctx: Context) -> str:
                 links.append(_a(companion["site"], "Cases"))
             items.append(
                 f'<div class="fp-mini"><a class="fp-mini-cover {cover}" href="{escape(str(repo.get("site") or _repo_url(ctx.owner, repo["name"])), quote=True)}" '
-                f'aria-label="{escape(str(repo["title"]), quote=True)}"></a><div><strong>{escape(short)}</strong>'
+                f'aria-label="{escape(str(repo["title"]), quote=True)}"><b aria-hidden="true">{escape(book_initials(ctx, repo))}</b></a><div><strong>{escape(short)}</strong>'
                 f'{f"<small>Edition {escape(str(edition))}</small>" if edition else ""}<span>{" · ".join(links)}</span></div></div>'
             )
         rows.append(

@@ -338,3 +338,12 @@ table.fp-done summary { cursor: pointer; }
 table.fp-done { table-layout: fixed; }
 table.fp-done th:first-child { width: 7.5rem; } table.fp-done th:last-child { width: 32%; }
 .fp-dec-head, .fp-dec-row summary { grid-template-columns: 8rem 6rem 8.5rem minmax(0, 1fr); }
+
+/* Home covers carry the book's short name; the last decisions fit a small table. */
+.fp-mini-cover { display: grid; place-items: center; text-decoration: none; }
+#quarto-document-content .fp-mini-cover b { color: #FFFDF8; font-family: var(--font-mono); font-size: .74rem; letter-spacing: .04em; font-weight: 700; }
+table.fp-dec-mini { width: 100%; font-size: .86rem; margin: .3rem 0 0; }
+table.fp-dec-mini td { vertical-align: top; }
+table.fp-dec-mini td:first-child { white-space: nowrap; }
+#quarto-document-content table.fp-dec-mini td:first-child small { display: block; color: var(--muted); font-size: .75rem; }
+table.fp-dec-mini td:nth-child(2) { white-space: nowrap; font-size: .78rem; color: var(--muted); }

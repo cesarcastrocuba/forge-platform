@@ -37,30 +37,41 @@ built (`scripts/build_pages.py`): [Products](docs/products.md), [Architecture](d
 
 ## Markdown in, every format out
 
-An author writes chapters and documents in Markdown and diagrams in YAML. A forge builds them with
-the DesignForge look and DiagramForge figures, checks the result and publishes the reading site, the
-PDF, Word and PowerPoint files and a Markdown edition. DocForge also works the other way: it turns
-existing PDF, Word and PowerPoint files into Markdown, with OCR for scanned pages.
+An author writes chapters, documents and video scripts in Markdown and diagrams in YAML.
+HandbookForge builds books, DocForge documents and MediaForge videos, all with the DesignForge look
+and DiagramForge figures; CoreForge checks every repository the same way and releases the result:
+the reading site, PDF, Word, EPUB and PowerPoint files, a Markdown edition, videos and podcasts.
+AssistForge, the AI engine in preparation, will help draft and review the sources. DocForge also
+works the other way: it turns existing PDF, Word and PowerPoint files into Markdown, with OCR for
+scanned pages.
 
 ```diagram
 type: dataflow
-title: "Write once, publish everywhere"
+title: "Write once, publish everywhere, with every forge"
 elements:
-  - {id: author, kind: external, label: Author, at: [1, 0]}
-  - {id: md, kind: store, label: "D1 Markdown and YAML sources", at: [1, 1]}
-  - {id: build, kind: process, label: "1. Build with a forge", at: [1, 2]}
-  - {id: check, kind: process, label: "2. Check and validate", at: [1, 3]}
-  - {id: reader, kind: external, label: Reader, at: [1, 4]}
+  - {id: author, kind: external, label: Author, at: [2, 0]}
+  - {id: assist, kind: store, label: "D4 AssistForge, AI engine (planned)", at: [0, 1]}
+  - {id: md, kind: store, label: "D1 Markdown and YAML sources", at: [2, 1]}
   - {id: look, kind: store, label: "D2 DesignForge look", at: [0, 2]}
-  - {id: figs, kind: store, label: "D3 DiagramForge figures", at: [2, 2]}
+  - {id: books, kind: process, label: "1a. HandbookForge", at: [1, 2]}
+  - {id: docs, kind: process, label: "1b. DocForge", at: [2, 2]}
+  - {id: media, kind: process, label: "1c. MediaForge", at: [3, 2]}
+  - {id: figs, kind: store, label: "D3 DiagramForge figures", at: [4, 2]}
+  - {id: check, kind: process, label: "2. CoreForge checks", at: [2, 3]}
+  - {id: reader, kind: external, label: Reader, at: [2, 4]}
 boundaries:
-  - {id: repo, label: "One repository per book or case site", contains: [md, build, check, look, figs]}
+  - {id: repo, label: "One repository per book, case site or video set", contains: [assist, md, look, books, docs, media, figs, check]}
 relations:
   - {from: author, to: md, label: writes}
-  - {from: md, to: build, label: chapters}
-  - {from: look, to: build, label: tokens and fonts}
-  - {from: figs, to: build, label: SVG figures}
-  - {from: build, to: check, label: "site, PDF, Word, PPTX, Markdown"}
+  - {from: assist, to: md, label: "drafts and reviews"}
+  - {from: md, to: books, label: chapters}
+  - {from: md, to: docs, label: documents}
+  - {from: md, to: media, label: scripts}
+  - {from: look, to: books, label: "look of every forge"}
+  - {from: figs, to: media, label: "figures for every forge"}
+  - {from: books, to: check, label: "site, PDF, Word, EPUB"}
+  - {from: docs, to: check, label: "Word, PDF, PPTX"}
+  - {from: media, to: check, label: "MP4, MP3"}
   - {from: check, to: reader, label: release}
 ```
 

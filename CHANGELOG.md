@@ -7,6 +7,11 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Added
 
+- The home's "Markdown in, every format out" diagram shows every forge: HandbookForge, DocForge and
+  MediaForge build, DesignForge and DiagramForge feed them, CoreForge checks and releases, and
+  AssistForge (planned) helps draft. The covers of the series carry each book's short name
+  (`[book_initials]` in `platform.toml`), and the latest decisions are a small table.
+
 - The home's hero draws the platform itself: CoreForge in the middle, every other forge around it
   with what it makes, read from the registry (a forge without a release is drawn dashed, as
   planned). Below it, each series of handbooks takes one line; the latest releases show their time
