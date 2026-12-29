@@ -67,6 +67,7 @@ def test_every_page_of_the_map_is_written(site: Path) -> None:
         if p.stem not in ("index", "study-products")
     )
     assert forges == [
+        "assistforge",
         "coreforge",
         "designforge",
         "diagramforge",

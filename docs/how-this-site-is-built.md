@@ -9,7 +9,7 @@ without a commit in this repository.
 
 | Source | What the site takes from it |
 | --- | --- |
-| CoreForge's registry (`sdlc/repos.json`) at the commit `requirements-site.txt` pins | The repositories, their kind, layer, site, pins and coverage floor; the products and the library |
+| CoreForge's registry (`sdlc/repos.json`) on its `main` (the commit `requirements-site.txt` pins when `main` cannot be read) | The repositories, their kind, layer, site, pins and coverage floor; the products and the library |
 | [`platform.toml`](https://github.com/cesarcastrocuba/forge-platform/blob/main/platform.toml) | Each product's one-line role, its chips and layer, the home page's doors |
 | The Handbook Hub's catalog (`catalog/catalog.json` on its `main`) | Which books and case sites are published, each book's series, position and edition |
 | GitHub's releases and workflow runs | The latest releases, the releases feed and the health light of every repository |

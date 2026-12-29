@@ -1,5 +1,5 @@
-# Builds the platform site (.github/workflows/pages.yml): CoreForge's docs-site generator. The same
-# commit decides which repository registry (sdlc/repos.json) the site lists (scripts/build_pages.py).
+# Builds the platform site (.github/workflows/pages.yml): CoreForge's docs-site generator. The repository
+# registry (sdlc/repos.json) the site lists is read from CoreForge's main (scripts/build_pages.py).
 # Pinned to a released CoreForge commit.
 coreforge[site] @ git+https://github.com/cesarcastrocuba/coreforge@8d8420804419ab9f254071bcb0aebefc74145d6c # v0.25.2
 # Draws the architecture diagram.

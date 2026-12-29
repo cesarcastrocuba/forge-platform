@@ -3,7 +3,7 @@ name: pages
 # Builds the Forge Platform site on the common template of the forge sites (PLAT-DEC-013: Quarto,
 # `python -m docsite`, the DesignForge look) through CoreForge's reusable Pages workflow (build,
 # deploy to https://cesarcastrocuba.github.io/forge-platform/, then site-check). The pages are
-# filled from CoreForge's registry at the pinned commit, the hub's catalog, GitHub's releases and
+# filled from CoreForge's registry on main (the pinned commit as fallback), the hub's catalog, GitHub's releases and
 # workflow runs and the stack of every active repository (`make pages`). Pull requests only build.
 on:
   pull_request:

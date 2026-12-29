@@ -430,8 +430,9 @@ def product_page(ctx: bp.Context, repo: Mapping[str, Any]) -> str:
             )
             by_kind.setdefault(str(other["kind"]), []).append(link)
         parts.append(f"{len(used_by)} repositories of the registry pin {title}:\n")
+        plural = {"forge": "Forges", "platform": "Platform", "hub": "Hub", "template": "Template", "book": "Handbooks", "cases": "Case sites"}
         for kind, links in by_kind.items():
-            parts.append(f"- **{kind.capitalize()}**: {', '.join(links)}")
+            parts.append(f"- **{plural.get(kind, kind.capitalize())} ({len(links)})**: {', '.join(links)}")
         parts.append("")
     parts += [
         "## Install {#install}",
@@ -446,10 +447,11 @@ def product_page(ctx: bp.Context, repo: Mapping[str, Any]) -> str:
         parts += [
             "## Recent releases {#releases}",
             "",
-            "| Release | Published |",
-            "| --- | --- |",
+            "| Release | Published | What changed |",
+            "| --- | --- | --- |",
             *[
-                f"| [{_cell(r.get('name') or r.get('tag_name'))}]({r.get('html_url')}) | {bp._day(str(r['published_at']))} |"
+                f"| [{_cell(r.get('tag_name') or r.get('name'))}]({r.get('html_url')}) | {bp._day(str(r['published_at']))} "
+                f"| {_cell(r.get('summary') or 'See the release notes')} |"
                 for r in rows
             ],
             "",
@@ -469,7 +471,7 @@ def product_page(ctx: bp.Context, repo: Mapping[str, Any]) -> str:
 
 def cases_page(ctx: bp.Context) -> str:
     cases = ctx.case_sites()
-    books = {repo["name"]: repo for repo in ctx.repos("book")}
+    books = {repo["name"]: repo for repo in ctx.books()}
     rows = ["| Handbook | Worked-case site |", "| --- | --- |"]
     for case in sorted(
         cases,
@@ -514,7 +516,7 @@ def registry_page(ctx: bp.Context) -> str:
     parts = [
         (
             f"CoreForge's registry (`sdlc/repos.json`) lists {len(repos)} repositories. Every check, version "
-            "table and product card on this site reads it, at the CoreForge commit this site pins. Its "
+            "table and product card on this site reads it, on CoreForge's `main` when the site is built. Its "
             "fields are described on [CoreForge's Registry page]"
             "(https://cesarcastrocuba.github.io/coreforge/reference/registry.html).\n"
         ),
@@ -726,7 +728,7 @@ def site_config(ctx: bp.Context, redirect_paths: Sequence[str]) -> str:
     from designforge.quartosite import theme_format, theme_resources
     from designforge.sitechrome import family_menu, source_item
 
-    html = theme_format(THEME, layer_name=LAYER, header=(FEED_LINK,))
+    html = theme_format(THEME, layer_name=LAYER, header=(FEED_LINK, ZOOM_SCRIPT))
     site = qs.Site(
         title=TITLE,
         url=SITE_URL,
@@ -753,6 +755,13 @@ def site_config(ctx: bp.Context, redirect_paths: Sequence[str]) -> str:
     )
     return qs.to_yaml(config)
 
+
+ZOOM_SCRIPT = (
+    "<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-fp-zoom]');if(!b)return;"
+    "var f=b.closest('figure');if(document.fullscreenElement){document.exitFullscreen();}"
+    "else if(f&&f.requestFullscreen){f.requestFullscreen();}});</script>"
+)
+"""Opens a diagram's figure full screen from its button (``build_pages.ZOOM_BUTTON``); Escape closes it."""
 
 FEED_LINK = '<link rel="alternate" type="application/atom+xml" title="Forge Platform releases" href="https://cesarcastrocuba.github.io/forge-platform/releases.xml">'
 
