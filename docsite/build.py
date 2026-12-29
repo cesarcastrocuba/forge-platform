@@ -88,12 +88,13 @@ CUTS: dict[tuple[str, str], tuple[str, str]] = {
         "get-started/before-you-start.qmd",
         TOOLS,
     ),
-    ("docs/products.md", "Study products from the books"): (
-        "products/study-products.qmd",
-        "",
-    ),
 }
 """Sections that are pages of their own: ``(file, heading) -> (site path, marker added under it)``."""
+
+STUDY_SOURCE = ("docs/products.md", "Study products from the books")
+"""The study products are a HandbookForge feature: this section of the Products overview is shown
+on HandbookForge's page, under "Study products"."""
+STUDY_ANCHOR = "study"
 
 TITLES = {
     "docs/get-started.md": "Overview",
@@ -151,6 +152,8 @@ def place(path: str, anchor: str) -> tuple[str, str] | None:
     for (source, heading), (target, _) in CUTS.items():
         if source == path and anchor == slug(heading):
             return target, ""
+    if (path, anchor) == (STUDY_SOURCE[0], slug(STUDY_SOURCE[1])):
+        return product_path("handbookforge"), STUDY_ANCHOR
     if path in SOURCES:
         return SOURCES[path], anchor
     return None
@@ -294,6 +297,8 @@ def repository_page(
     cut_pages: dict[str, str] = {}
     kept = []
     for heading, body in sections_of(rest):
+        if (source, heading) == STUDY_SOURCE:
+            continue
         cut = CUTS.get((source, heading))
         if cut is None:
             kept.append((f"## {heading}\n" if heading else "") + body)
@@ -377,6 +382,15 @@ def _release_rows(
     ][:limit]
 
 
+def study_section(ctx: bp.Context) -> str:
+    """The Products overview's study section, as HandbookForge's "Study products" section."""
+    source, heading = STUDY_SOURCE
+    _, rest = split((REPO / source).read_text(encoding="utf-8"))
+    body = dict(sections_of(rest)).get(heading, "").strip()
+    text = f"## Study products {{#{STUDY_ANCHOR}}}\n\n{body}\n"
+    return rewrite(bp.render(text, ctx, source, home_hero=False), source, product_path("handbookforge"))
+
+
 def product_page(ctx: bp.Context, repo: Mapping[str, Any]) -> str:
     name = repo["name"]
     title = str(repo["title"])
@@ -410,12 +424,8 @@ def product_page(ctx: bp.Context, repo: Mapping[str, Any]) -> str:
         "## Features {#features}",
         "",
         *[f"- **{title}**" + (f": {text}" if text else "") for title, text in features],
-        *(
-            ["", "Study pages, flashcards, quizzes and other study products come from each book's own words: see [Study products](study-products.qmd)."]
-            if name == "handbookforge"
-            else []
-        ),
         "",
+        *([study_section(ctx), ""] if name == "handbookforge" else []),
         "## At a glance {#glance}",
         "",
         f'<div class="fp fp-glance">{cells}</div>',
@@ -642,19 +652,6 @@ def _links(pages: Sequence[Page]) -> tuple[qs.Link, ...]:
     return tuple(qs.Link(path, text, icon) for path, text, icon in pages)
 
 
-STUDY: Page = ("products/study-products.qmd", "Study products (HandbookForge)", "mortarboard")
-"""The study products are a HandbookForge feature: listed right under it, linked from its page."""
-
-
-def _with_study(pages: list[Page]) -> list[Page]:
-    found: list[Page] = []
-    for page in pages:
-        found.append(page)
-        if page[0] == product_path("handbookforge"):
-            found.append(STUDY)
-    return found if STUDY in found else [*found, STUDY]
-
-
 def product_pages(ctx: bp.Context) -> list[Page]:
     return [
         (product_path(repo["name"]), str(repo["title"]), "box") for repo in forges(ctx)
@@ -675,7 +672,7 @@ def sections(ctx: bp.Context) -> list[qs.Section]:
                 qs.Group(
                     "", (qs.Link("products/index.qmd", "Overview", "grid-3x3-gap"),)
                 ),
-                qs.Group("Forges", _links(_with_study(product_pages(ctx)))),
+                qs.Group("Forges", _links(product_pages(ctx))),
             ),
         ),
         qs.Section(
@@ -784,11 +781,14 @@ def redirects() -> dict[str, str]:
         for (s, h), (t, _) in CUTS.items()
         if s == "docs/products.md"
     }
+    study = f"{product_path('handbookforge').replace('.qmd', '.html')}#{STUDY_ANCHOR}"
+    products[slug(STUDY_SOURCE[1])] = study
     table: dict[str, tuple[str, Mapping[str, str]]] = {
         "get-started.html": ("get-started/index.html", get_started),
         "faq.html": ("get-started/faq.html", {}),
         "glossary.html": ("get-started/glossary.html", {}),
         "products.html": ("products/index.html", products),
+        "products/study-products.html": (study, {}),
         "library.html": ("library/index.html", {}),
         "architecture.html": ("engineering/architecture.html", {}),
         "delivery.html": ("engineering/delivery.html", {}),

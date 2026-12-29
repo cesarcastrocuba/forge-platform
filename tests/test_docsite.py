@@ -64,7 +64,7 @@ def test_every_page_of_the_map_is_written(site: Path) -> None:
     forges = sorted(
         p.stem
         for p in (site / "products").glob("*.qmd")
-        if p.stem not in ("index", "study-products")
+        if p.stem != "index"
     )
     assert forges == [
         "assistforge",
@@ -149,10 +149,13 @@ def test_engineering_and_project_pages_open_with_a_description(site: Path) -> No
         assert "## Description {#description}" in (site / page).read_text(encoding="utf-8"), page
 
 
-def test_the_study_products_sit_under_handbookforge(site: Path) -> None:
-    paths = [path for path, _, _ in build._with_study([("products/handbookforge.qmd", "HandbookForge", "book"), ("products/docforge.qmd", "DocForge", "box")])]
-    assert paths == ["products/handbookforge.qmd", "products/study-products.qmd", "products/docforge.qmd"]
-    assert "(study-products.qmd)" in (site / "products" / "handbookforge.qmd").read_text(encoding="utf-8")
+def test_the_study_products_are_a_section_of_handbookforge(site: Path) -> None:
+    page = (site / "products" / "handbookforge.qmd").read_text(encoding="utf-8")
+    assert "## Study products {#study}" in page and "Final exam" in page
+    assert not (site / "products" / "study-products.qmd").exists()
+    assert "Study products from the books" not in (site / "products" / "index.qmd").read_text(encoding="utf-8")
+    moved = (site / "products" / "study-products.html").read_text(encoding="utf-8")
+    assert "products/handbookforge.html#study" in moved
 
 
 def test_worked_cases_are_documents_by_series(site: Path) -> None:
