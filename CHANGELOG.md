@@ -7,6 +7,19 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Added
 
+- The home's hero draws the platform itself: CoreForge in the middle, every other forge around it
+  with what it makes, read from the registry (a forge without a release is drawn dashed, as
+  planned). Below it, each series of handbooks takes one line; the latest releases show their time
+  and what changed, and the three latest decisions sit beside them.
+- Decisions are a table with a filter by topic (`[decision_topics]` in `platform.toml`); each row
+  opens to the decision and its rationale.
+- The roadmap shows the open work as cards with a progress bar and its conditions folded, and what
+  is done as a table, newest first.
+- Each product page opens with Description, Features (`[features]` in `platform.toml`) and the
+  facts at a glance, before How it fits, Install and Recent releases.
+- Before you start says what to install for each path (read, write documents, write a handbook,
+  draw diagrams or make videos, contribute) and the command that checks the machine.
+
 - Every diagram gets a full-screen button at its bottom right (Escape closes it).
 - Each product page's "Recent releases" table says what changed, from the first item of each
   release's notes; "How it fits" counts the handbooks and case sites that pin the product.

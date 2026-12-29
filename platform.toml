@@ -45,8 +45,18 @@ coreforge = ["site-check", "stack-check", "doc-currency", "evidence", "docs-site
 designforge = ["tokens", "Quarto theme", "header and footer", "social cards", "DOCX and Typst"]
 diagramforge = ["pack generic", "pack architecture", "pack security", "pack infographic"]
 handbookforge = ["reading site", "PDF", "Word", "EPUB", "Markdown", "study pages", "cross-book links", "catalogs"]
-docforge = ["pack generic", "pack architecture", "pack security", "pack learning", "pack curriculum", "pack presentation", "pack proposal"]
+docforge = ["pack generic", "pack architecture", "pack security", "pack ai", "pack learning", "pack curriculum", "pack presentation", "pack proposal"]
 mediaforge = ["chapter videos", "MP4", "podcast MP3", "captions", "podcast feed"]
+
+# The few words under each forge on the home page's platform map.
+[captions]
+coreforge = "base · SDLC · registry · checks"
+designforge = "the look"
+diagramforge = "diagrams, YAML to SVG"
+handbookforge = "books: site, PDF, Word, EPUB"
+docforge = "documents: Word, PDF, PowerPoint"
+mediaforge = "videos MP4, podcasts MP3"
+assistforge = "the AI engine"
 
 # The three doors of the home page.
 [[doors]]
@@ -69,7 +79,7 @@ dark = true
 [[doors]]
 who = "Anyone who writes documents"
 title = "Write documents of every kind"
-text = "One Markdown draft becomes a checked Word, PDF, PowerPoint or Markdown document, in six packages. Bring your PDF, Word or PowerPoint files: DocForge turns them into Markdown, with OCR for scans."
+text = "One Markdown draft becomes a checked Word, PDF, PowerPoint or Markdown document, in packs for each field. Bring your PDF, Word or PowerPoint files: DocForge turns them into Markdown, with OCR for scans."
 examples = ["Architecture: ADR, arc42 SAD, roadmap", "Security: threat model, control matrix, incident report", "CVs and cover letters", "Slide decks", "Business proposals", "Any Markdown, restyled"]
 link = "Start with DocForge"
 url = "https://cesarcastrocuba.github.io/docforge/"
@@ -77,3 +87,70 @@ icon = "doc"
 
 [home]
 outputs = ["Markdown", "HTML", "PDF", "DOCX", "EPUB", "PPTX", "SVG", "MP4", "MP3"]
+
+# What each forge offers, as "Features" on its product page: one title and one sentence each.
+# Facts that change (versions, counts, health) are never written here; the build reads them.
+[features]
+coreforge = [
+  ["SDLC baseline", "Reusable workflows (hygiene, code, content, pages, release), templates and repository settings that every repository runs."],
+  ["Repository registry", "`sdlc/repos.json` lists every repository with its kind, layer, site, pins and coverage floor; every check and this site read it."],
+  ["Checks", "`stack-check`, `site-check`, `arch-check` and the documentation checks keep every repository on the same versions and rules."],
+  ["Docs-site generator", "The Quarto template of the forge sites: sidebar, search, page tools, \"On this page\" and the 404 page."],
+  ["Releases", "Build information, reproducible archives and release checks for every forge."],
+]
+designforge = [
+  ["Themes and tokens", "Design tokens checked against a schema, with declared contrast pairs that meet WCAG 2.2 AA."],
+  ["One look for every site", "The stylesheets, fonts (Inter, JetBrains Mono), header, footer and Forges menu of every site and book."],
+  ["Word and PDF looks", "The DOCX and Typst references the books and DocForge use for their Word and PDF editions."],
+  ["Social cards", "Link-preview cards and podcast covers drawn from the same tokens."],
+]
+diagramforge = [
+  ["Diagrams as YAML", "Architecture diagrams written as YAML, laid out once and drawn the same way everywhere."],
+  ["Every format", "SVG, PDF, PNG, draw.io, Mermaid, PlantUML and native Word and PowerPoint shapes."],
+  ["Packs", "Diagram types grouped in packs: generic, architecture, security and infographic."],
+  ["Command line", "`diagramforge render`, `check` and `import` (Mermaid, D2 and draw.io back to YAML)."],
+  ["The books' figures", "One Graphviz renderer in one house style for the figures of every handbook."],
+]
+handbookforge = [
+  ["Book template and profile", "A new handbook starts from the template; the standard profile says what every book holds."],
+  ["Every edition", "The reading site and the PDF, Word, EPUB and Markdown editions, built and checked from one manuscript."],
+  ["Cross-book links", "References between books and links to each book's worked cases, checked at every build."],
+  ["Study pages", "A study page per chapter: mind map, interactive infographic, flashcards and quiz, built from the book's own words."],
+  ["Shared library", "Sources, terms and products cited from the hub's shared records, so every book says them the same way."],
+  ["Releases and catalog", "Release checks, a publication manifest and the entry the hub's catalog lists."],
+]
+docforge = [
+  ["One draft, every format", "One Markdown draft becomes a checked Word, PDF or PowerPoint document."],
+  ["Packs of document types", "Architecture (ADR, arc42 SAD, roadmap…), security, AI, learning, curriculum (CVs), presentation and proposal."],
+  ["Checks per type", "Each type checks its own rules: placeholders, evidence, standard ids and generated tables."],
+  ["Convert to Markdown", "`docforge convert` turns PDF, Word and PowerPoint files into Markdown, with OCR for scanned pages."],
+  ["Published versions", "`docforge publish` keeps an immutable version of each document."],
+  ["Automation", "`--json` on every command, a Python API and an MCP server for assistants."],
+]
+mediaforge = [
+  ["Narration in your voice", "`mediaforge narrate` reads a scene script with your voice profile and checks the audio."],
+  ["Videos (MP4) with captions", "Scenes, layouts and cues become a captioned MP4 and a poster image."],
+  ["The book's own figures", "Chapter videos draw the book's figures with DiagramForge, revealed step by step."],
+  ["Podcast (MP3) and feed", "Each episode as an MP3 with a podcast feed checked against Apple's and Spotify's rules."],
+  ["Publish to the release", "Videos and episodes go to the repository's GitHub release, indexed in `media.lock.json`."],
+  ["Any source repository", "Works from any repository's content, with its settings in `mediaforge.toml`."],
+]
+assistforge = [
+  ["In preparation", "The common AI engine of the forges; its features are listed here with its first release."],
+]
+
+# The topic of each platform decision, for the filter of the Decisions page.
+[decision_topics]
+"PLAT-DEC-001" = "Sites"
+"PLAT-DEC-002" = "Repositories"
+"PLAT-DEC-003" = "Repositories"
+"PLAT-DEC-004" = "Sites"
+"PLAT-DEC-005" = "Repositories"
+"PLAT-DEC-006" = "Sites"
+"PLAT-DEC-007" = "Delivery and testing"
+"PLAT-DEC-008" = "Delivery and testing"
+"PLAT-DEC-009" = "Repositories"
+"PLAT-DEC-010" = "Delivery and testing"
+"PLAT-DEC-011" = "Delivery and testing"
+"PLAT-DEC-012" = "Sites"
+"PLAT-DEC-013" = "Sites"

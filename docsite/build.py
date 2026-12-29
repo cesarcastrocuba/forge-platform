@@ -377,35 +377,34 @@ def product_page(ctx: bp.Context, repo: Mapping[str, Any]) -> str:
     chips = ctx.platform.get("chips", {}).get(name, [])
     floor = (repo.get("coverage") or {}).get("floor")
     state = bp.health_state((ctx.health or {}).get(name)) if ctx.health else "unknown"
-    facts = [
+    site = repo.get("site")
+    glance = [
         ("Layer", ctx.layer_title(ctx.layer(repo))),
         ("Latest release", version),
-        (
-            "Site",
-            f"[{repo.get('site')}]({repo.get('site')})"
-            if repo.get("site")
-            else "none yet",
-        ),
-        ("Repository", f"[{ctx.owner}/{name}]({repo_url})"),
-        ("Workflows on `main`", bp.HEALTH_LABEL[state]),
+        ("Workflows on main", bp.HEALTH_LABEL[state]),
+        ("Coverage floor", f"{floor} %" if floor is not None else "none"),
+        ("Site", bp._a(site, site.replace("https://", "").rstrip("/")) if site else "none yet"),
+        ("Repository", bp._a(repo_url, f"{ctx.owner}/{name}")),
     ]
-    if floor is not None:
-        facts.append(("Coverage floor", f"{floor} %"))
+    cells = "".join(
+        f'<div><span>{key}</span><b>{value if key in ("Site", "Repository") else bp.escape(str(value))}</b></div>'
+        for key, value in glance
+    )
+    features = ctx.platform.get("features", {}).get(name) or [[chip, ""] for chip in chips]
     parts = [
+        "## Description {#description}",
+        "",
         role,
         "",
-        "| | |",
-        "| --- | --- |",
-        *[f"| {key} | {_cell(value)} |" for key, value in facts],
+        "## Features {#features}",
+        "",
+        *[f"- **{title}**" + (f": {text}" if text else "") for title, text in features],
+        "",
+        "## At a glance {#glance}",
+        "",
+        f'<div class="fp fp-glance">{cells}</div>',
         "",
     ]
-    if chips:
-        parts += [
-            "## What it offers {#offers}",
-            "",
-            *[f"- {chip}" for chip in chips],
-            "",
-        ]
     names = {other["name"]: other for other in ctx.repos()}
     uses = [names[n] for n in repo.get("uses") or [] if n in names]
     used_by = [other for other in ctx.repos() if name in (other.get("uses") or [])]
@@ -465,8 +464,10 @@ def product_page(ctx: bp.Context, repo: Mapping[str, Any]) -> str:
         "Read from CoreForge's registry, `platform.toml`, GitHub's releases and workflow runs when the "
         "site is built; nothing on this page is typed by hand."
     )
-    first = re.split(r"(?<=[.:])\s", role, maxsplit=1)[0].rstrip(":.")
-    return generated_page(title, first + ".", "\n".join(parts))
+    head, _, rest = role.partition(": ")
+    first = re.split(r"(?<=\.)\s", rest or head, maxsplit=1)[0].rstrip(".")
+    first = re.sub(r"`([^`]+)`", r"\1", first)
+    return generated_page(title, first[:1].upper() + first[1:] + ".", raw_blocks("\n".join(parts)))
 
 
 def cases_page(ctx: bp.Context) -> str:
@@ -759,9 +760,14 @@ def site_config(ctx: bp.Context, redirect_paths: Sequence[str]) -> str:
 ZOOM_SCRIPT = (
     "<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-fp-zoom]');if(!b)return;"
     "var f=b.closest('figure');if(document.fullscreenElement){document.exitFullscreen();}"
-    "else if(f&&f.requestFullscreen){f.requestFullscreen();}});</script>"
+    "else if(f&&f.requestFullscreen){f.requestFullscreen();}});"
+    "document.addEventListener('click',function(e){var c=e.target.closest('[data-fp-topic]');if(!c)return;"
+    "var t=c.getAttribute('data-fp-topic');document.querySelectorAll('[data-fp-topic]').forEach(function(b){"
+    "b.setAttribute('aria-pressed',b===c?'true':'false');});document.querySelectorAll('.fp-dec-row').forEach(function(r){"
+    "r.hidden=!!t&&r.getAttribute('data-topic')!==t;});});</script>"
 )
-"""Opens a diagram's figure full screen from its button (``build_pages.ZOOM_BUTTON``); Escape closes it."""
+"""Opens a diagram's figure full screen from its button (``build_pages.ZOOM_BUTTON``; Escape closes
+it), and filters the Decisions table by topic (``build_pages.decisions_html``)."""
 
 FEED_LINK = '<link rel="alternate" type="application/atom+xml" title="Forge Platform releases" href="https://cesarcastrocuba.github.io/forge-platform/releases.xml">'
 
