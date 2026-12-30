@@ -42,7 +42,7 @@ case sites). See [Architecture](architecture.md).
 
 **Pack**: A named group of a product's types for one field. DocForge has document packs and
 DiagramForge diagram packs with the same names (`generic`, `architecture`, `security`;
-`PLAT-DEC-009`). DiagramForge's icon packs are vendor icons, not types.
+`PLAT-DEC-009`); DiagramForge also has `infrastructure`, `data` and `infographic` (`PLAT-DEC-014`). DiagramForge's icon packs are vendor icons, not types.
 
 **Pin**: A dependency on another repository at the full commit of one of its releases, never a
 branch.

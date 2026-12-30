@@ -110,8 +110,8 @@ diagramforge check payments.yaml               # exit 1 on an error
 diagramforge import flow.mmd                   # Mermaid, D2 or draw.io back to YAML
 ```
 
-The diagram types come in packs named like DocForge's document packs (`generic`, `architecture`,
-`security`); `diagramforge types` lists them, and each pack, with its YAML, is on
+The diagram types come in six packs: `generic`, `architecture`, `infrastructure`, `data`, `security`
+and `infographic`, most named like DocForge's document packs; `diagramforge types` lists them, and each pack, with its YAML, is on
 [DiagramForge's site](https://cesarcastrocuba.github.io/diagramforge/types.html).
 
 ## Build on the platform

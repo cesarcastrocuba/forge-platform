@@ -43,7 +43,7 @@ library = "Each book owns its manuscript, each case site its documents, and the 
 [chips]
 coreforge = ["site-check", "stack-check", "doc-currency", "evidence", "docs-site"]
 designforge = ["tokens", "Quarto theme", "header and footer", "social cards", "DOCX and Typst"]
-diagramforge = ["pack generic", "pack architecture", "pack security", "pack infographic"]
+diagramforge = ["pack generic", "pack architecture", "pack infrastructure", "pack data", "pack security", "pack infographic"]
 handbookforge = ["reading site", "PDF", "Word", "EPUB", "Markdown", "study pages", "cross-book links", "catalogs"]
 docforge = ["pack generic", "pack architecture", "pack security", "pack ai", "pack learning", "pack curriculum", "pack presentation", "pack proposal"]
 mediaforge = ["chapter videos", "MP4", "podcast MP3", "captions", "podcast feed"]
@@ -107,7 +107,7 @@ designforge = [
 diagramforge = [
   ["Diagrams as YAML", "Architecture diagrams written as YAML, laid out once and drawn the same way everywhere."],
   ["Every format", "SVG, PDF, PNG, draw.io, Mermaid, PlantUML and native Word and PowerPoint shapes."],
-  ["Packs", "Diagram types grouped in packs: generic, architecture, security and infographic."],
+  ["Packs", "45 diagram types in six packs: generic, architecture, infrastructure, data, security and infographic."],
   ["Command line", "`diagramforge render`, `check` and `import` (Mermaid, D2 and draw.io back to YAML)."],
   ["The books' figures", "One Graphviz renderer in one house style for the figures of every handbook."],
 ]
@@ -169,6 +169,7 @@ handbook-infrastructure-engineering = "INE"
 "PLAT-DEC-007" = "Delivery and testing"
 "PLAT-DEC-008" = "Delivery and testing"
 "PLAT-DEC-009" = "Repositories"
+"PLAT-DEC-014" = "Repositories"
 "PLAT-DEC-010" = "Delivery and testing"
 "PLAT-DEC-011" = "Delivery and testing"
 "PLAT-DEC-012" = "Sites"
