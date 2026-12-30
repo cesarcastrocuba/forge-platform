@@ -593,3 +593,11 @@ def test_a_new_pin_is_not_shown_as_what_changed() -> None:
     release = {"tag_name": "v1.0.2", "published_at": "2026-12-29T16:39:00Z", "html_url": "u", "summary": "Pin DocForge v0.15.2"}
     ctx = build_pages.Context(registry=REGISTRY, platform=PLATFORM, catalog=CATALOG, releases={"coreforge": [release]})
     assert "Pin DocForge" not in build_pages.recent_releases(ctx)
+
+
+def test_health_reads_the_repositories_the_catalog_publishes() -> None:
+    registry = {"owner": "o", "repos": [{"name": "cases-x", "kind": "cases", "status": "pending"}, {"name": "f", "kind": "forge"}]}
+    catalog = {"case_sites": [{"slug": "cases-x", "status": "published", "site_url": "https://o.github.io/cases-x/"}]}
+    shown = build_pages.shown_registry(registry, catalog)
+    assert [repo.get("status", "active") for repo in shown["repos"]] == ["active", "active"]
+    assert build_pages.shown_registry(registry, None)["repos"][0]["status"] == "pending"
