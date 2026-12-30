@@ -601,3 +601,13 @@ def test_health_reads_the_repositories_the_catalog_publishes() -> None:
     shown = build_pages.shown_registry(registry, catalog)
     assert [repo.get("status", "active") for repo in shown["repos"]] == ["active", "active"]
     assert build_pages.shown_registry(registry, None)["repos"][0]["status"] == "pending"
+
+
+def test_the_unfinished_runs_of_the_commit_being_built_give_way() -> None:
+    runs = [
+        {"id": 3, "name": "ci", "event": "push", "status": "in_progress", "conclusion": None, "head_sha": "new"},
+        {"id": 2, "name": "ci", "event": "push", "status": "completed", "conclusion": "success", "head_sha": "old"},
+    ]
+    states = build_pages.workflow_states(runs, skip_sha="new")
+    assert [(s["status"], s["head_sha"]) for s in states] == [("completed", "old")]
+    assert build_pages.workflow_states(runs)[0]["status"] == "in_progress"

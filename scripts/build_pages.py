@@ -1631,15 +1631,21 @@ def fetch_health(registry: Mapping[str, Any], token: str | None = None) -> dict[
         except NETWORK_ERRORS as exc:
             print(f"warning: the workflows of {repo['name']} were not read ({exc})", file=sys.stderr)
             continue
-        found[repo["name"]] = {"workflows": workflow_states(runs, skip_run=own_run)}
+        own = repo["name"] == os.environ.get("GITHUB_REPOSITORY", "").rpartition("/")[2]
+        skip_sha = os.environ.get("GITHUB_SHA") if own else None
+        found[repo["name"]] = {"workflows": workflow_states(runs, skip_run=own_run, skip_sha=skip_sha)}
     return found
 
 
-def workflow_states(runs: Sequence[Mapping[str, Any]], skip_run: str | None = None) -> list[dict[str, Any]]:
+def workflow_states(
+    runs: Sequence[Mapping[str, Any]], skip_run: str | None = None, skip_sha: str | None = None
+) -> list[dict[str, Any]]:
     """The newest run of each workflow (pushes, schedules and manual runs), newest first.
 
     ``skip_run`` is the id of the run building this site: it is always in progress while it reads
     the runs, so the platform's own light would always show amber. The run before it counts instead.
+    ``skip_sha`` is the commit being built: the other workflows of that push are still running too,
+    so their unfinished runs give way to the run before them.
     """
 
     latest: dict[str, dict[str, Any]] = {}
@@ -1647,6 +1653,8 @@ def workflow_states(runs: Sequence[Mapping[str, Any]], skip_run: str | None = No
         if run.get("event") not in HEALTH_EVENTS or run.get("name") in latest:
             continue
         if skip_run and str(run.get("id")) == str(skip_run):
+            continue
+        if skip_sha and run.get("head_sha") == skip_sha and run.get("status") != "completed":
             continue
         latest[str(run.get("name"))] = {
             key: run.get(key) for key in ("name", "event", "status", "conclusion", "html_url", "created_at", "head_sha")
