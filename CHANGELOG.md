@@ -5,6 +5,16 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ## Unreleased
 
+### Changed
+
+- The Decisions table, the Roadmap board and the diagrams come from the shared parts instead of this
+  site's own copy: CoreForge `projectsite.decision_rows` (grouped by topic) and
+  `projectsite.roadmap_board`, release lines from `projectsite.release_summary`, and DesignForge's
+  figure, so each diagram also shows its YAML (tabs *Diagram*, *YAML*, *Side by side*, *Copy* and
+  full screen). The copied CSS and script are gone; `roadmap.json` rows of open work carry `met` and
+  `total`, so every forge's Roadmap draws the same progress bars. Pins CoreForge `v0.27.0` and
+  DesignForge `v0.22.0`.
+
 ### Added
 
 - DiagramForge 0.12.0: its card and page name six diagram packs (`infrastructure` and `data` are new) and

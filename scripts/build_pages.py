@@ -1071,31 +1071,12 @@ def fetch_releases(registry: Mapping[str, Any], token: str | None = None) -> dic
 
 
 def release_summary(body: str, limit: int = 160) -> str:
-    """The first paragraph or bullet of a release's notes (no heading), as one plain line.
+    """The first paragraph or bullet of a release's notes (no heading), as one plain line: CoreForge's
+    ``projectsite.release_summary``, which every forge's Releases page uses too."""
 
-    Notes are wrapped at about 100 columns, so the lines of the first item are joined first.
-    """
+    from coreforge.projectsite import release_summary as shared
 
-    item: list[str] = []
-    for line in body.splitlines():
-        text = line.strip()
-        if item and (not text or text.startswith(("#", "- ", "* ", "|"))):
-            break
-        if not text or text.startswith(("#", "<!--", "|", "---")):
-            continue
-        item.append(re.sub(r"^[-*] ", "", text))
-    text = " ".join(item)
-    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text).replace("**", "")
-    # GitHub's generated notes: "fix: what changed by @someone in https://…/pull/3".
-    text = re.sub(r"\s+by @\S+ in https?://\S+", "", text)
-    text = re.sub(r"^[a-z]+(?:\([^)]*\))?!?:\s+", "", text)
-    text = text[:1].upper() + text[1:]
-    if len(text) > limit:
-        cut = text[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:( ")
-        if cut.count("`") % 2:
-            cut = cut[: cut.rfind("`")].rstrip(",;:( ")
-        text = cut + "…"
-    return text
+    return shared(body, limit)
 
 
 def _published(ctx: Context) -> list[tuple[Mapping[str, Any], Mapping[str, Any]]]:
@@ -1456,99 +1437,51 @@ def roadmap_state(ctx: Context, item: Mapping[str, Any]) -> tuple[str, str, str]
 BOARD = ("Done", "In progress", "Blocked", "Planned")
 
 
-def roadmap_board(ctx: Context, shown: int = 8) -> str:
-    """The roadmap's rows (``roadmap.toml``), each row's state computed (PLAT-DEC-011): the work in
-    progress, blocked or planned as cards with their progress, then what is done as a table, newest
-    first."""
+def roadmap_rows(ctx: Context) -> list[dict[str, Any]]:
+    """The roadmap's rows (``roadmap.toml``) with their computed state (PLAT-DEC-011) and, for an open
+    row, how many of its conditions are met."""
 
-    open_cards: dict[str, list[str]] = {"In progress": [], "Blocked": [], "Planned": []}
-    done: list[tuple[str, Mapping[str, Any], str]] = []
+    rows = []
     for item in ctx.roadmap or []:
         column, state, day = roadmap_state(ctx, item)
-        if column == "Done":
-            done.append((day, item, state))
-            continue
-        outcomes = roadmap_outcomes(ctx, item)
-        met = sum(1 for outcome in outcomes if outcome.met)
-        share = round(100 * met / len(outcomes)) if outcomes else 0
-        open_cards[column].append(
-            f'<article class="site-card fp-task"><h3>{_md_cell(str(item["work"]))}</h3>'
-            f'<p class="fp-note">{_md_cell(str(item["repositories"]))}</p>'
-            f'<div class="fp-bar" role="img" aria-label="{met} of {len(outcomes)} conditions met"><span style="width:{share}%"></span></div>'
-            f'<p class="fp-bar-text">{met} of {len(outcomes)} done</p>'
-            f'<details><summary>Conditions</summary><p>{_md_cell(state)}</p></details></article>'
-        )
-    columns = "".join(
-        f'<section class="fp-col fp-col-{slug(name)}"><header><b>{escape(name)}</b><span>{len(cards)}</span></header>'
-        f'{"".join(cards) or "<p class=fp-note>Nothing right now.</p>"}</section>'
-        for name, cards in open_cards.items()
-        if cards or name != "Blocked"  # the Blocked column shows only when a row is blocked
-    )
-    done.sort(key=lambda entry: entry[0], reverse=True)  # newest first; ties keep the file's order
+        row: dict[str, Any] = {"work": str(item["work"]), "repositories": str(item["repositories"]),
+                               "column": column, "state": state, "day": day}
+        if column != "Done":
+            outcomes = roadmap_outcomes(ctx, item)
+            row["met"] = sum(1 for outcome in outcomes if outcome.met)
+            row["total"] = len(outcomes)
+        rows.append(row)
+    return rows
 
-    def rows(entries: Sequence[tuple[str, Mapping[str, Any], str]]) -> str:
-        return "".join(
-            f'<tr><td class="fp-mono">{escape(day or "—")}</td><td><details><summary>{_md_cell(str(item["work"]))}</summary>'
-            f'<p>{_md_cell(state)}</p></details></td><td>{_md_cell(str(item["repositories"]))}</td></tr>'
-            for day, item, state in entries
-        )
 
-    head = "<thead><tr><th>Done</th><th>Work</th><th>Repositories</th></tr></thead>"
-    cols = '<colgroup><col style="width:7.5rem"><col><col style="width:32%"></colgroup>'
-    table = f'<table class="fp-done">{cols}{head}<tbody>{rows(done[:shown])}</tbody></table>'
-    if len(done) > shown:
-        table += (
-            f'<details class="fp-more"><summary>Show the other {len(done) - shown} done rows</summary>'
-            f'<table class="fp-done">{cols}{head}<tbody>{rows(done[shown:])}</tbody></table></details>'
-        )
+def roadmap_board(ctx: Context, shown: int = 8) -> str:
+    """The work in progress, blocked or planned as cards with their progress, then what is done as a
+    table, newest first: CoreForge's ``projectsite.roadmap_board``, the board every forge's Roadmap
+    page draws from ``roadmap.json``."""
+
+    from coreforge.projectsite import roadmap_board as shared
+
     stamp = (ctx.now or datetime.now(UTC)).strftime("%Y-%m-%d %H:%M UTC")
-    note = f'<p class="fp-note">State computed from each row\'s conditions when the site was built, {stamp}.</p>'
-    return (
-        f'<div class="fp fp-board">{columns}</div>\n'
-        f'<div class="fp fp-done-wrap"><p class="site-eyebrow">Done · {len(done)}</p>{table}</div>\n{note}\n'
-    )
+    note = f'<p class="site-note">State computed from each row\'s conditions when the site was built, {stamp}.</p>'
+    return shared(roadmap_rows(ctx), "", shown, headings=False, state_label="Conditions") + f"\n{note}\n"
 
 
 def roadmap_json(ctx: Context) -> str:
     """The roadmap's rows with their computed state, published as ``roadmap.json`` so each forge's
     own Roadmap page lists its rows without computing them again (one computation, PLAT-DEC-011)."""
 
-    rows = []
-    for item in ctx.roadmap or []:
-        column, state, day = roadmap_state(ctx, item)
-        rows.append({"work": str(item["work"]), "repositories": str(item["repositories"]),
-                     "column": column, "state": state, "day": day})
     stamp = (ctx.now or datetime.now(UTC)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    return json.dumps({"schema": "forge-platform.roadmap/1", "built": stamp, "rows": rows}, indent=2) + "\n"
+    return json.dumps({"schema": "forge-platform.roadmap/1", "built": stamp, "rows": roadmap_rows(ctx)}, indent=2) + "\n"
 
 
 def decisions_html(decisions: str, topics: Mapping[str, str] | None = None) -> str:
-    """Every PLAT-DEC as one row of a table (id, date, topic, first sentence), newest first; a row
-    opens to the whole decision and its rationale; topic chips above filter the rows."""
+    """Every PLAT-DEC as one row (id, date, topic, first sentence), newest first; a row opens to the
+    whole decision and its rationale; topic chips above filter the rows. CoreForge's
+    ``projectsite.decision_rows``, grouped by the topics of ``platform.toml``."""
 
-    topics = topics or {}
-    rows = []
-    counts: dict[str, int] = {}
-    for row in _table_rows(decisions.split("## Where each repository", 1)[0]):
-        if len(row) < 4 or not row[0].startswith("PLAT-DEC"):
-            continue
-        ident, status, text, rationale = row[:4]
-        topic = str(topics.get(ident, "Other"))
-        counts[topic] = counts.get(topic, 0) + 1
-        rows.append(
-            f'<details class="fp-dec-row" id="{ident.lower()}" data-topic="{escape(topic, quote=True)}"><summary>'
-            f'<span class="fp-mono fp-dec-id">{escape(ident)}</span><span class="fp-mono fp-dec-day">{escape(_decision_day(text) or "—")}</span>'
-            f'<span class="fp-dec-topic">{escape(topic)}</span><span class="fp-dec-text">{_md_cell(_decision_first(text))}</span></summary>'
-            f'<div class="fp-dec-body"><p><strong>{escape(status)}.</strong> {_md_cell(text)}</p>'
-            f'<p><strong>Why:</strong> {_md_cell(rationale)}</p></div></details>'
-        )
-    rows.reverse()
-    chips = f'<button type="button" class="fp-chip" data-fp-topic="" aria-pressed="true">All · {len(rows)}</button>' + "".join(
-        f'<button type="button" class="fp-chip" data-fp-topic="{escape(name, quote=True)}" aria-pressed="false">{escape(name)} · {count}</button>'
-        for name, count in sorted(counts.items())
-    )
-    head = '<div class="fp-dec-head" aria-hidden="true"><span>Id</span><span>Date</span><span>Topic</span><span>Decision</span></div>'
-    return f'<div class="fp fp-dec-filter">{chips}</div>\n<div class="fp fp-dec-table">{head}{"".join(rows)}</div>\n'
+    from coreforge.projectsite import decision_rows
+
+    return decision_rows(decisions.split("## Where each repository", 1)[0], groups=topics or {}, label="Topic")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1564,16 +1497,10 @@ def _brand_host() -> Any:
     return replace(base, current_tokens=lambda: base.load_tokens(DIAGRAM_TOKENS))
 
 
-ZOOM_BUTTON = (
-    '<button type="button" class="fp-zoom" data-fp-zoom aria-label="Show the diagram full screen" title="Full screen">'
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'
-    '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>'
-)
-"""The full-screen button at the bottom right of every diagram (``ZOOM_SCRIPT`` in docsite/build.py)."""
-
 
 def draw(source: str) -> str:
-    """One DiagramForge YAML diagram as an ``<img>`` with an SVG data URL, in the site's colours."""
+    """One DiagramForge YAML diagram as an ``<img>`` with an SVG data URL, in the site's colours, in
+    DesignForge's figure with its YAML."""
 
     from diagramforge.host import use_host
     from diagramforge.layout import build_scene
@@ -1586,10 +1513,11 @@ def draw(source: str) -> str:
     data = base64.b64encode(svg.encode("utf-8")).decode("ascii")
     alt = getattr(diagram, "alt", None) or getattr(diagram, "title", None) or "Diagram"
     narrow = " fp-figure-narrow" if re.search(r"^view: dsm$", source, re.MULTILINE) else ""
-    return (
-        f'<figure class="fp-figure{narrow} platform-diagram site-diagram"><img src="data:image/svg+xml;base64,{data}" '
-        f'alt="{escape(str(alt), quote=True)}">{ZOOM_BUTTON}</figure>\n'
-    )
+    img = f'<img src="data:image/svg+xml;base64,{data}" alt="{escape(str(alt), quote=True)}">'
+    # DesignForge's figure: the drawing with the YAML that draws it, Copy and full screen (DF-DEC-017).
+    from designforge.quartosite import figure_block
+
+    return figure_block(img, source.strip() + "\n", classes="platform-diagram" + narrow) + "\n"
 
 
 # ---------------------------------------------------------------------------------------------

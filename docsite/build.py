@@ -185,15 +185,17 @@ def rewrite(text: str, source: str, here: str) -> str:
     def html(match: re.Match[str]) -> str:
         return f'{match.group(1)}="{href_for(match.group(2), source, here)}"'
 
-    out, fence = [], ""
+    out, fence, fence_raw = [], "", False
     for line in text.splitlines(keepends=True):
         mark = re.match(r"\s*(`{3,}|~{3,})", line)
         if mark:
             fence = "" if fence and line.strip() == fence else (fence or mark.group(1))
+            fence_raw = bool(fence) and line.strip() == mark.group(1) + "{=html}"
             out.append(line)
             continue
         if fence:
-            out.append(line)
+            # A raw HTML block (the shared Project parts) keeps its links working; code stays as written.
+            out.append(_HREF.sub(html, line) if fence_raw else line)
             continue
         spans = [code.span() for code in sb.CODE_SPAN.finditer(line)]
         line = sb.LINK.sub(
@@ -728,7 +730,7 @@ def site_config(ctx: bp.Context, redirect_paths: Sequence[str]) -> str:
     from designforge.quartosite import theme_format, theme_resources
     from designforge.sitechrome import family_menu, source_item
 
-    html = theme_format(THEME, layer_name=LAYER, header=(FEED_LINK, ZOOM_SCRIPT))
+    html = theme_format(THEME, layer_name=LAYER, header=(FEED_LINK,))
     site = qs.Site(
         title=TITLE,
         url=SITE_URL,
@@ -755,18 +757,6 @@ def site_config(ctx: bp.Context, redirect_paths: Sequence[str]) -> str:
     )
     return qs.to_yaml(config)
 
-
-ZOOM_SCRIPT = (
-    "<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-fp-zoom]');if(!b)return;"
-    "var f=b.closest('figure');if(document.fullscreenElement){document.exitFullscreen();}"
-    "else if(f&&f.requestFullscreen){f.requestFullscreen();}});"
-    "document.addEventListener('click',function(e){var c=e.target.closest('[data-fp-topic]');if(!c)return;"
-    "var t=c.getAttribute('data-fp-topic');document.querySelectorAll('[data-fp-topic]').forEach(function(b){"
-    "b.setAttribute('aria-pressed',b===c?'true':'false');});document.querySelectorAll('.fp-dec-row').forEach(function(r){"
-    "r.hidden=!!t&&r.getAttribute('data-topic')!==t;});});</script>"
-)
-"""Opens a diagram's figure full screen from its button (``build_pages.ZOOM_BUTTON``; Escape closes
-it), and filters the Decisions table by topic (``build_pages.decisions_html``)."""
 
 FEED_LINK = '<link rel="alternate" type="application/atom+xml" title="Forge Platform releases" href="https://cesarcastrocuba.github.io/forge-platform/releases.xml">'
 

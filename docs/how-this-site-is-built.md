@@ -33,7 +33,8 @@ merge, the deployed site is checked page by page.
 
 ## What it publishes for other sites
 
-- `roadmap.json` (schema `forge-platform.roadmap/1`): the roadmap rows and their state, which the
-  forge sites show on their own Roadmap pages.
+- `roadmap.json` (schema `forge-platform.roadmap/1`): the roadmap rows and their state (an open row
+  also counts its conditions, `met` of `total`), which the forge sites show on their own Roadmap
+  pages with the same board as this site (CoreForge `projectsite.roadmap_board`).
 - `releases.xml`: an Atom feed of the latest releases of every repository.
 - `llms.txt`: the index of these pages for assistants.
