@@ -1605,6 +1605,13 @@ HEALTH_EVENTS = ("push", "schedule", "workflow_dispatch")
 FAILED = ("failure", "timed_out", "startup_failure", "action_required")
 
 
+def shown_registry(registry: Mapping[str, Any], catalog: Mapping[str, Any] | None) -> dict[str, Any]:
+    """The registry with each repository as the site shows it: a book or case site the catalog
+    publishes is active even when the registry still calls it pending."""
+
+    return {**registry, "repos": Context(registry=registry, platform={}, catalog=catalog).repos()}
+
+
 def fetch_health(registry: Mapping[str, Any], token: str | None = None) -> dict[str, dict[str, Any]]:
     """The last run of each workflow on every active repository's ``main``, from GitHub's API."""
 
@@ -1980,7 +1987,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.health:
         health = json.loads(args.health.read_text(encoding="utf-8"))
     else:
-        health = fetch_health(registry, os.environ.get("GITHUB_TOKEN")) or None
+        # Read every repository the site shows as active: the catalog can publish a book or case
+        # site the registry still calls pending, and its light would otherwise stay grey.
+        health = fetch_health(shown_registry(registry, catalog), os.environ.get("GITHUB_TOKEN")) or None
     if args.roadmap_facts:
         facts = json.loads(args.roadmap_facts.read_text(encoding="utf-8"))
     else:
