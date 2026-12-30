@@ -7,6 +7,10 @@ All notable changes to this repository are recorded here. The site is not versio
 
 ### Added
 
+- DiagramForge 0.12.0: its card and page name six diagram packs (`infrastructure` and `data` are new) and
+  45 types; `PLAT-DEC-014` records that a DocForge architecture document draws the architecture,
+  infrastructure and data diagram packs.
+
 - Each worked-case document lists its cases, read from the `cases-index.json` of the site's latest
   release; the links use the site address of the hub's catalog.
 

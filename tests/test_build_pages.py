@@ -328,7 +328,7 @@ def test_the_roadmap_board_and_the_decision_cards() -> None:
     assert "2026-12-17 23:00 UTC" in board
     cards = build_pages.decisions_html((ROOT / "docs" / "decisions.md").read_text(encoding="utf-8"))
     ids = re.findall(r'id="(plat-dec-\d+)"', cards)
-    assert ids[0] == "plat-dec-013" and ids == sorted(ids, reverse=True)
+    assert ids[0] == "plat-dec-014" and ids == sorted(ids, reverse=True)
     # The preamble (owner decision or approval, its date and quote) is folded, not the headline.
     assert "<p class=\"fp-big\">Owner decision" not in cards and "<p class=\"fp-big\">Owner approval" not in cards
 
@@ -510,7 +510,7 @@ def test_the_decisions_table_has_topics_a_filter_and_folded_rationale() -> None:
     assert rows and all(topic != "Other" for _, topic in rows)  # every decision has its topic
     assert f'aria-pressed="true">All · {len(rows)}</button>' in html
     assert "<strong>Why:</strong>" in html
-    assert [ident for ident, _, _ in build_pages.latest_decisions(source, 3)] == ["PLAT-DEC-013", "PLAT-DEC-012", "PLAT-DEC-011"]
+    assert [ident for ident, _, _ in build_pages.latest_decisions(source, 3)] == ["PLAT-DEC-014", "PLAT-DEC-013", "PLAT-DEC-012"]
 
 
 def test_the_home_shelf_puts_every_series_on_one_line() -> None:
