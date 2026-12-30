@@ -297,8 +297,8 @@ def test_a_pull_request_closed_without_merging_blocks_its_row() -> None:
     open_pr = {"files": {}, "prs": {"coreforge#28": {"merged_at": None, "state": "open"}}}
     assert build_pages.roadmap_state(roadmap_context([item], facts=open_pr), item)[0] == "In progress"
     board = build_pages.roadmap_board(roadmap_context([item], facts=facts))
-    assert "fp-col-blocked" in board
-    assert "fp-col-blocked" not in build_pages.roadmap_board(roadmap_context([item], facts=open_pr))
+    assert "site-col-blocked" in board
+    assert "site-col-blocked" not in build_pages.roadmap_board(roadmap_context([item], facts=open_pr))
 
 
 def test_the_roadmap_is_published_as_json_with_each_rows_state() -> None:
@@ -308,6 +308,9 @@ def test_the_roadmap_is_published_as_json_with_each_rows_state() -> None:
     assert data["schema"] == "forge-platform.roadmap/1"
     assert data["rows"] == [{"work": "w", "repositories": "DocForge", "column": "Done",
                              "state": "Done (2026-12-18): CoreForge pull request 9 merged.", "day": "2026-12-18"}]
+    open_pr = {"files": {}, "prs": {"coreforge#9": {"merged_at": None, "state": "open"}}}
+    row = json.loads(build_pages.roadmap_json(roadmap_context([item], facts=open_pr)))["rows"][0]
+    assert (row["column"], row["met"], row["total"]) == ("In progress", 0, 1)  # an open row counts its conditions
 
 
 def test_products_follow_the_forges_menu_order() -> None:
@@ -323,7 +326,7 @@ def test_products_follow_the_forges_menu_order() -> None:
 def test_the_roadmap_board_and_the_decision_cards() -> None:
     board = build_pages.roadmap_board(roadmap_context(ROADMAP))
     assert "<header><b>In progress</b>" in board and "<header><b>Planned</b>" in board
-    assert '<table class="fp-done">' in board
+    assert "<summary>Conditions</summary>" in board and 'class="site-bar"' in board
     assert "Not checked in this build" in board  # no releases in this context
     assert "2026-12-17 23:00 UTC" in board
     cards = build_pages.decisions_html((ROOT / "docs" / "decisions.md").read_text(encoding="utf-8"))
@@ -497,16 +500,17 @@ def test_a_release_summary_is_the_first_item_of_its_notes() -> None:
     assert long.endswith("…") and len(long) <= 160
 
 
-def test_every_diagram_has_a_full_screen_button() -> None:
+def test_every_diagram_shows_its_yaml_and_a_full_screen_button() -> None:
     source = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
     page = build_pages.render(source, context(), "docs/architecture.md")
-    assert page.count("data-fp-zoom") == page.count("<figure")
+    assert page.count("data-site-full") == page.count("<figure") == page.count('class="site-figure platform-diagram')
+    assert page.count('<pre class="site-figure-code">') == page.count("<figure")
 
 
 def test_the_decisions_table_has_topics_a_filter_and_folded_rationale() -> None:
     source = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
     html = build_pages.decisions_html(source, PLATFORM["decision_topics"])
-    rows = re.findall(r'<details class="fp-dec-row" id="(plat-dec-\d+)" data-topic="([^"]+)"', html)
+    rows = re.findall(r'<details class="site-dec-row" id="(plat-dec-\d+)" data-filter-value="([^"]+)"', html)
     assert rows and all(topic != "Other" for _, topic in rows)  # every decision has its topic
     assert f'aria-pressed="true">All · {len(rows)}</button>' in html
     assert "<strong>Why:</strong>" in html
