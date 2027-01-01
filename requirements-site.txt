@@ -5,6 +5,6 @@ coreforge[site] @ git+https://github.com/cesarcastrocuba/coreforge@1bdb39e9c0501
 # Draws the architecture diagram.
 diagramforge @ git+https://github.com/cesarcastrocuba/diagramforge@cac4dd175681497be8269baa41eaf892a190d9e7 # v0.14.0
 # DesignForge's other dependency (requirements-theme.txt installs DesignForge without it).
-jsonschema>=4.10,<5
+jsonschema>=4.26.0,<5
 # Tests of scripts/build_pages.py.
-pytest>=8
+pytest>=9.2.0
